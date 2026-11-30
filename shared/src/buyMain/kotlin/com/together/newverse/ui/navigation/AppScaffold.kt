@@ -3,7 +3,6 @@ package com.together.newverse.ui.navigation
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -48,8 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -90,7 +87,7 @@ import com.together.newverse.util.formatPrice
 import com.together.newverse.util.formatString
 import com.together.newverse.util.isKeyboardHidingBottomBar
 import com.together.newverse.util.keyboardPadding
-import com.together.newverse.util.rememberKeyboardManager
+import com.together.newverse.ui.modifier.clearFocusOnTap
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.a11y_basket_item_count
 import newverse.shared.generated.resources.a11y_hero_total
@@ -288,8 +285,6 @@ private fun AppScaffoldContent(
 
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
-    val focusManager = LocalFocusManager.current
-    val keyboardManager = rememberKeyboardManager()
 
     // Observe trigger to navigate to Profile and scroll to the access card
     LaunchedEffect(appState.triggerScrollToAccessInProfile) {
@@ -566,12 +561,10 @@ private fun AppScaffoldContent(
             }
         },
         modifier = Modifier
-            .pointerInput(Unit) {
-                detectTapGestures(onTap = {
-                    focusManager.clearFocus()
-                    keyboardManager.hide()
-                })
-            }
+            // Tapping the page rather than something on it puts the keyboard away.
+            // Listens on the Initial pass and decides on the Final one, which is
+            // what makes it reach a scaffold at all -- see `clearFocusOnTap`.
+            .clearFocusOnTap()
             .then(
                 if (scrollBehavior != null) {
                     Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)

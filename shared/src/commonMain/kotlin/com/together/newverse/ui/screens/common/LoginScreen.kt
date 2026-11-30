@@ -49,6 +49,7 @@ import com.together.newverse.data.config.Platform
 import com.together.newverse.ui.adaptive.constrainedContentWidth
 import com.together.newverse.ui.state.AuthScreenState
 import com.together.newverse.ui.components.AppLogoMark
+import com.together.newverse.ui.modifier.clearFocusOnTap
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.a11y_signing_in
 import newverse.shared.generated.resources.button_cancel
@@ -129,7 +130,9 @@ fun LoginScreen(
     }
 
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        // Rendered outside the scaffold, so it carries its own tap-to-dismiss. On an
+        // iPad there is no system back button to put the keyboard away with.
+        modifier = Modifier.fillMaxSize().clearFocusOnTap(),
         color = MaterialTheme.colorScheme.background
     ) {
     Column(

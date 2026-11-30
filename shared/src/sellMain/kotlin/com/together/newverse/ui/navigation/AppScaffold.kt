@@ -1,6 +1,5 @@
 package com.together.newverse.ui.navigation
 
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
@@ -17,8 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -45,8 +42,8 @@ import com.together.newverse.domain.model.OrderStatus
 import kotlin.time.Clock
 import com.together.newverse.util.DocumentPickerResult
 import com.together.newverse.util.LocalDocumentPicker
-import com.together.newverse.util.rememberKeyboardManager
 import com.together.newverse.util.keyboardPadding
+import com.together.newverse.ui.modifier.clearFocusOnTap
 import com.together.newverse.ui.theme.SystemNavigationBarScrim
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
@@ -216,8 +213,6 @@ private fun AppScaffoldContent(
     // only thing that says which of the two the seller is looking at.
     val isEditingArticle = currentRoute == NavRoutes.Sell.Create.route &&
         navBackStackEntry?.arguments?.read { getStringOrNull("articleId") } != null
-    val focusManager = LocalFocusManager.current
-    val keyboardManager = rememberKeyboardManager()
 
     // Selection mode states for product management
     var isSelectionMode by remember { mutableStateOf(false) }
@@ -242,13 +237,10 @@ private fun AppScaffoldContent(
     }
 
     Scaffold(
-        modifier = Modifier
-            .pointerInput(Unit) {
-                detectTapGestures(onTap = {
-                    focusManager.clearFocus()
-                    keyboardManager.hide()
-                })
-            },
+        // Tapping the page rather than something on it puts the keyboard away.
+        // Listens on the Initial pass and decides on the Final one, which is what
+        // makes it reach a scaffold at all -- see `clearFocusOnTap`.
+        modifier = Modifier.clearFocusOnTap(),
         topBar = {
             SellerTopBar(
                 currentRoute = currentRoute,

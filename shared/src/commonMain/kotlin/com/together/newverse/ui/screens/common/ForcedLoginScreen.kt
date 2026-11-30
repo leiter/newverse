@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import com.together.newverse.ui.adaptive.constrainedContentWidth
 import com.together.newverse.ui.state.AuthScreenState
 import com.together.newverse.ui.components.AppLogoMark
+import com.together.newverse.ui.modifier.clearFocusOnTap
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.a11y_signing_in
 import newverse.shared.generated.resources.button_sign_in
@@ -180,6 +181,9 @@ fun ForcedLoginScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
+            // Outside the scaffold, so it brings its own tap-to-dismiss; an iPad has
+            // no system back button to put the keyboard away with.
+            .clearFocusOnTap()
             .background(
                 Brush.verticalGradient(
                     colors = listOf(

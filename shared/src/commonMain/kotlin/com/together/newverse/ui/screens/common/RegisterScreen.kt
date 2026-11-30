@@ -35,6 +35,7 @@ import com.together.newverse.ui.adaptive.constrainedContentWidth
 import com.together.newverse.ui.state.AuthScreenState
 import com.together.newverse.ui.components.AppLogoMark
 import com.together.newverse.util.keyboardPadding
+import com.together.newverse.ui.modifier.clearFocusOnTap
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -141,6 +142,9 @@ fun RegisterScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            // Outside the scaffold, so it brings its own tap-to-dismiss; an iPad has
+            // no system back button to put the keyboard away with.
+            .clearFocusOnTap()
             .padding(paddingValues)
             // consumeWindowInsets first, so the navigation bar inset already in
             // paddingValues is not charged twice against the keyboard.
