@@ -1,6 +1,6 @@
 # Newverse Feature Status
 
-**Last Updated:** 2026-11-09
+**Last Updated:** 2026-11-30
 
 *Note: This file replaces the previous TODO.md. The TODO.md file in the root directory is now obsolete and should be deleted.*
 
@@ -253,6 +253,19 @@ The following features are planned but not yet implemented, or are only partiall
     - ~~The price mismatch: find which side ignores the chosen market.~~ Done 2026-11-04. **All five bugs from this block are fixed.** None of the five has been seen on a device since; the block closes when they have.
     - Follow-up this opened: the buyer is now shown an adjusted price with no explanation of it. `PriceBreakdown` exists and is used only in the seller's `PriceConditionEditor`, whose comment calls it "the same PriceBreakdown the buyer is meant to see" — the buy app has never shown it, on the shelf, the detail screen or in the basket. `ResolvedPrice` reaches all four catalogue surfaces now, so the data is in place wherever it is decided to go.
 
+- **Found while retaking the Play Store screenshots**
+  - **Status:** Open — observed 2026-11-24 on an Android 36 emulator (Pixel 9, 1080×2424, and a 2560×1600 tablet), **release** Buy build against **prod** (`bodenschaetze-a988e`), signed in as a real approved buyer. Nothing below is traced in the code yet.
+  - **Issue:**
+    - **A placed order asks to be saved the moment you log in.** Reported by the seller. Open the basket on a fresh sign-in while an open, already-placed order exists and it renders as "Bestellung (geändert)" with the box "Sie haben nicht gespeicherte Änderungen. Tippen Sie auf 'Bestellung aktualisieren', um sie zu speichern." and the update button — although nothing was touched. Confirmed in the screenshot run: the order for Freitag 27.11. showed it immediately after login, and a force-stop plus relaunch rendered the same order clean as "Bestelldetails" with "Bestellung bearbeiten" / "Bestellung stornieren". So the dirty flag is set while the order is loaded into the basket, not by an edit. Seen again on a 7" tablet from a clean install and a first sign-in, with the order byte-identical to what had just been saved from another device — so it is neither device- nor install-specific. **This is the worst of the four:** it invites a buyer to re-save an order they did not change, and it trains them to ignore the one prompt that marks a real unsaved edit.
+    - **The update confirmation never goes away.** After a genuine "Bestellung aktualisieren" the orange "✓ Bestellung erfolgreich aktualisiert!" banner stays on the basket. Switching to Bodenschätze and back does not clear it; only restarting the app does. Whatever holds that success state is not reset on navigation, so the next visit to the basket still claims the last write just happened.
+    - **The product detail's image pane stays empty for seconds on a tablet.** In the two-pane detail (Expanded width) the left half — half the screen — is blank beige for several seconds after opening while the photo loads, with no placeholder or progress. On the phone, where the image is a band at the top, the same delay is far less visible. Worth a placeholder or a crossfade; `Coil3` has both.
+    - **The login form was clipped in landscape, once.** On the tablet's first launch after install, everything below the Passwort field — "Anmelden", "Mit Google anmelden", "Als Gast fortfahren", "Passwort vergessen?" — was missing, leaving no way to sign in. Rotating to portrait and back restored the full form, and it did not recur on later launches. **Not reproduced**, so it is a lead rather than a finding: if it is real, it locks a tablet buyer out of the app on first run, which would make it the most serious of the four.
+  - **Tasks:**
+    - Find what marks the basket dirty when an order is loaded after sign-in, and separate "order loaded into basket" from "basket edited since load". That is the one a buyer meets every session.
+    - Clear the update-success state on navigation away from the basket (or give it a timeout), so it describes a write that just happened and nothing else.
+    - Give the tablet detail pane a placeholder while the image loads.
+    - Try to reproduce the clipped landscape login on a cold install; if it reproduces, it belongs in High Priority: Release, not here.
+
 - **Pickup time is not part of an order**
   - **Status:** Open — design, not a bug report. Traced 2026-11-04 while fixing the unsaved-default bug above; nothing here is started.
   - **Issue:** `BuyerProfile.defaultPickUpTime` is the only place a pickup time is ever
@@ -412,6 +425,69 @@ The following features are planned but not yet implemented, or are only partiall
   - **Tasks:**
     - Decide which of these the app should close and which stay the accountant's job.
     - A backup of `/sales` is the one with no design question in it.
+
+### Fixed 2026-11-30: Tapping the page did not put the keyboard away
+
+- **Status:** Fixed 2026-11-30 in `ui/modifier/ClearFocusOnTap.kt`, wired onto both
+  `AppScaffold`s and the login, register and forced-login screens. Verified on the
+  Huawei BAH-L09 (Android 7.0, API 24) with a sideloaded **release** build, and on a
+  Pixel 9 emulator at phone and at tablet metrics (1920×1200 @ 272 dpi).
+- **Symptom:** with the keyboard up, tapping anywhere on the page left it up. Reported
+  on the tablet, against the hero card's quantity field and the search field alike.
+  Two earlier attempts had changed nothing.
+- **Cause, part one — the gesture never fired.** Both attempts used
+  `detectTapGestures`, which waits on the **Main** pass: children first. A routed
+  screen is full of lists and scrollable columns, and they are asked before the
+  scaffold ever is, so on a scaffold the handler was never reached at all. Listening on
+  the **Initial** pass does reach it, but on its own it also fires for taps *on* the
+  text field and clears the focus the field has just taken — which stopped the hero
+  card folding on a tablet.
+- **Cause, part two — the field took the focus straight back.** This is the half that
+  made the bug tablet-only, and it is the device, not the layout: the same build at the
+  same metrics passed every run in the emulator. On the BAH-L09 the probe read
+  `focused=false`, then `focused=true` **16 ms later**, and only then did the hide land:
+
+  ```
+  HeroQtyFocus:    focused=false      ← clearFocus(force = true) landed
+  HeroQtyFocus:    focused=true       ← 16 ms later, the field had it back
+  ClearFocusOnTap: ...hid keyboard    ← our hide arrived after, and lost
+  ```
+
+  On API 24 the platform re-grants window focus to the `AndroidComposeView` after an
+  empty clear, Compose restores the element that last held focus, and the refocused
+  text field asks for the IME again — after the hide. **Both** hide paths were tried,
+  the Compose `SoftwareKeyboardController` and `InputMethodManager.hideSoftInputFromWindow`
+  with the window token, and both lose that race. Hiding harder is not the fix; the
+  `InputMethodManager` attempt was reverted because it bought nothing.
+- **Fix:** `Modifier.clearFocusOnTap()`, two decisions in one modifier.
+  - Take the down on the **Initial** pass, before any child can hide it; decide on the
+    **Final** pass, once every child has had its say. A gesture anyone consumed — a
+    button, a product card, a text field taking the caret, a list being scrolled — was
+    a tap on *something*, and focus is left where that child wants it. Only an
+    unclaimed gesture counts as a tap on the page. Nothing is consumed, so no child
+    loses a gesture.
+  - Hand focus to a **sink** on the same node — a `FocusRequester` plus a bare
+    `focusTarget()` — rather than only clearing it. There is then nothing for the
+    platform to restore. `focusTarget()` and not `focusable()`: no indication and no
+    semantics, so it adds no stop for a screen reader.
+- **Measured after the fix**, clean release build, probes removed, via
+  `adb shell dumpsys input_method | grep -o mInputShown=[a-z]*`: hero quantity field
+  `true` → tap empty space `false`; search field `true` → tap empty space `false`. The
+  grid still scrolls, cards still select, and the hero card unfolds again when focus
+  goes.
+- **Open, and worth a look on an iPad** (not tested — there is no Mac or iOS device in
+  this setup):
+  - `focusTarget()` at the scaffold root may add one extra **hardware-keyboard Tab
+    stop**, on iPad and on Android with a keyboard alike. It carries no semantics, so
+    VoiceOver and TalkBack are unaffected. If it shows up, gate `canFocus` so the sink
+    is focusable only in the instant it is handed focus.
+  - iOS lifts the focused element above the keyboard
+    (`OnFocusBehavior.FocusableAboveKeyboard`). Focus moving to a root-sized sink while
+    the keyboard is on its way out is the one interaction not reasoned through; the
+    worst case is a brief jitter during dismissal.
+  - The login and register screens are the one place this path *did* work before, via
+    the Main pass. They now go through the sink too, so they are what to check first on
+    an iOS build.
 
 ### Fixed 2026-11-16: Repositories swallowed CancellationException
 
