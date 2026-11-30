@@ -1,4 +1,7 @@
 New in this version:
 
-• More room to search: as soon as you tap the search field, the large product image at the top folds away and your results move up
-• Minor improvements and bug fixes
+• On iPad, the product card and the search field now sit side by side, so you see more of the range
+• Tap outside an input field to put the keyboard away
+• Faster start: the welcome screen only stays as long as it needs to
+• A steadier product card: nothing shifts when you enter an amount
+• A consistent brown frame on every page

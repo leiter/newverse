@@ -1,4 +1,7 @@
 Neu in dieser Version:
 
-• Mehr Platz beim Suchen: Sobald du ins Suchfeld tippst, klappt das große Produktbild oben weg und die Treffer rücken nach oben
-• Kleinere Verbesserungen und Fehlerbehebungen
+• Auf dem iPad stehen Produktkarte und Suchfeld jetzt nebeneinander – so ist mehr vom Sortiment zu sehen
+• Tippe neben ein Eingabefeld, um die Tastatur auszublenden
+• Schnellerer Start: Der Begrüßungsbildschirm bleibt nur so lange stehen wie nötig
+• Ruhigere Produktkarte: Beim Eingeben einer Menge verschiebt sich nichts mehr
+• Einheitlich brauner Rahmen auf allen Seiten
