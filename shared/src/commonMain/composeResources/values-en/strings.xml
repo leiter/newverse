@@ -1382,6 +1382,7 @@
     <!-- The seller's inbox -->
     <string name="inbox_title">Wishes</string>
     <string name="inbox_open">Customer wishes</string>
+    <string name="conversations_open">Customer messages</string>
     <string name="inbox_empty">No messages yet.</string>
     <string name="inbox_anonymous">No name given</string>
     <string name="inbox_delete">Delete message</string>

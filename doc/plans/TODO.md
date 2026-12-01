@@ -542,9 +542,16 @@ The following features are planned but not yet implemented, or are only partiall
 - **What happens now:** a buyer taps "Nachricht senden" on a contact row — from the
   brand menu, the About screen, or the access card on the buyer profile — and
   `BuyAppState.sellerConversationRoute()` opens the two-way thread under
-  `conversations/`. The seller sees it only if they walk to **Nachrichten**
-  (`Sell.Conversations`) and look. There is no badge, no count anywhere else in the
-  app, and no push. Unlike the SMS this replaced, nothing reaches their phone.
+  `conversations/`. The seller sees it only if they walk to Profil → Kontakte →
+  **"Nachrichten der Kunden"** and look. There is no badge, no count anywhere else
+  in the app, and no push. Unlike the SMS this replaced, nothing reaches their phone.
+- **Fixed on the way, 2026-12-01:** that button did not exist. `Sell.Conversations`
+  was registered in `NavGraph.kt` with **nothing navigating to it** — the only thing
+  that ever listed every route was `AppDrawer.kt`, which neither flavor uses any
+  more (the buy app's own `Buy.Messages` navigation is commented out at
+  `AppScaffold.kt:937`). The screen, the view model and the repository all worked;
+  the seller simply could not get there, and was being written to with no way to
+  answer. Found by trying to use the feature, not by reading it.
 - **Why this is not just a missing badge:** the seller has **two** message screens
   with nothing linking them. `Sell.Inbox` (`SellerInboxScreen`) shows the wishbox —
   what buyers typed into a published `QUICK_MESSAGE` box, stored at

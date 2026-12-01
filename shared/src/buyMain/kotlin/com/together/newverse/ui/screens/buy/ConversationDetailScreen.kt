@@ -33,7 +33,6 @@ import org.koin.compose.viewmodel.koinViewModel
 fun BuyerConversationDetailScreen(
     conversationId: String,
     otherParticipantName: String = "",
-    otherParticipantId: String = "",
     onNavigateBack: () -> Unit,
     viewModel: BuyerConversationViewModel = koinViewModel()
 ) {
@@ -118,7 +117,7 @@ fun BuyerConversationDetailScreen(
             MessageInput(
                 text = inputText,
                 onTextChange = { viewModel.updateInputText(it) },
-                onSend = { viewModel.sendMessage(otherParticipantId, otherParticipantName) },
+                onSend = { viewModel.sendMessage(otherParticipantName) },
                 enabled = !isSending
             )
         }

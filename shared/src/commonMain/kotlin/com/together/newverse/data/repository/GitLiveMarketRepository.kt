@@ -139,7 +139,7 @@ class GitLiveMarketRepository : MarketRepository {
                 begin = fields["begin"] as? String ?: "",
                 end = fields["end"] as? String ?: "",
                 dayIndex = (fields["dayIndex"] as? Number)?.toInt() ?: -1,
-                contacts = parseContacts(fields["contacts"]),
+                contacts = parseStoredContacts(fields["contacts"]),
                 // Absent means a record written before soft deletion existed, which
                 // was by definition a live market.
                 active = fields["active"] as? Boolean ?: true,
@@ -147,22 +147,6 @@ class GitLiveMarketRepository : MarketRepository {
                 priceConditions = parseConditions(fields["priceConditions"]),
                 pricingRevision = (fields["pricingRevision"] as? Number)?.toLong() ?: 0L
             )
-        }
-    }
-
-    private fun parseContacts(raw: Any?): List<SellerContact> {
-        val rows = when (raw) {
-            is List<*> -> raw
-            is Map<*, *> -> raw.values.toList()
-            else -> return emptyList()
-        }
-        return rows.mapNotNull { row ->
-            val fields = row as? Map<*, *> ?: return@mapNotNull null
-            val channel = com.together.newverse.domain.model.ContactChannel
-                .fromStored(fields["channel"] as? String) ?: return@mapNotNull null
-            val value = fields["value"] as? String ?: return@mapNotNull null
-            if (value.isBlank()) return@mapNotNull null
-            SellerContact(channel, value, fields["label"] as? String ?: "")
         }
     }
 

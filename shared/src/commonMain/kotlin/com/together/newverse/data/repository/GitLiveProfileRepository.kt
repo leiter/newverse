@@ -268,7 +268,7 @@ class GitLiveProfileRepository(
         // the state at connect time for the rest of the session, which is the staleness
         // this method exists to remove.
         val contacts = sellersRef.child(sellerId).child("contacts").valueEvents
-            .map { parseContacts(it.value) }
+            .map { parseStoredContacts(it.value) }
             .catch { e ->
                 // No contacts published, or the child unreadable: an empty list is the
                 // honest answer and lets the top bar hide its button. Failing the whole
@@ -323,7 +323,7 @@ class GitLiveProfileRepository(
             val id = (fields["id"] as? String)?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
             id to MarketContactRow(
                 name = fields["name"] as? String ?: "",
-                contacts = parseContacts(fields["contacts"])
+                contacts = parseStoredContacts(fields["contacts"])
             )
         }.toMap()
     }
@@ -659,7 +659,7 @@ class GitLiveProfileRepository(
                                 begin = marketData["begin"] as? String ?: "",
                                 end = marketData["end"] as? String ?: "",
                                 dayIndex = (marketData["dayIndex"] as? Number)?.toInt() ?: -1,
-                                contacts = parseContacts(marketData["contacts"]),
+                                contacts = parseStoredContacts(marketData["contacts"]),
                                 // `active`, `priceConditions` and `pricingRevision`
                                 // are still dropped here: /markets stays the source
                                 // for those. Delivery is carried because the checkout
@@ -687,38 +687,11 @@ class GitLiveProfileRepository(
                     sellerId = value["sellerId"] as? String ?: sellerId,
                     markets = markets,
                     urls = (value["urls"] as? List<*>)?.mapNotNull { it?.toString() } ?: emptyList(),
-                    contacts = parseContacts(value["contacts"]),
+                    contacts = parseStoredContacts(value["contacts"]),
                     closures = parseClosures(value["closures"])
                 )
             }
             else -> createMockSellerProfile(sellerId)
-        }
-    }
-
-    /**
-     * Read a stored contact list.
-     *
-     * A record whose channel this version does not know is dropped rather than
-     * guessed at, so a list written by a newer app degrades to the entries this one
-     * understands instead of failing to parse at all.
-     */
-    private fun parseContacts(data: Any?): List<SellerContact> {
-        val rows = when (data) {
-            is List<*> -> data
-            // RTDB returns a sparse list as a map keyed by index.
-            is Map<*, *> -> data.values.toList()
-            else -> return emptyList()
-        }
-        return rows.mapNotNull { row ->
-            val fields = row as? Map<*, *> ?: return@mapNotNull null
-            val channel = ContactChannel.fromStored(fields["channel"] as? String) ?: return@mapNotNull null
-            val value = fields["value"] as? String ?: return@mapNotNull null
-            if (value.isBlank()) return@mapNotNull null
-            SellerContact(
-                channel = channel,
-                value = value,
-                label = fields["label"] as? String ?: ""
-            )
         }
     }
 
