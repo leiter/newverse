@@ -39,6 +39,7 @@ import org.jetbrains.compose.resources.stringResource
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.contact_add
 import newverse.shared.generated.resources.contact_channel
+import newverse.shared.generated.resources.contact_channel_in_app_hint
 import newverse.shared.generated.resources.contact_label_hint
 import newverse.shared.generated.resources.contact_latitude
 import newverse.shared.generated.resources.contact_location_hint
@@ -131,7 +132,15 @@ private fun ContactRow(
                     expanded = channelMenuOpen,
                     onDismissRequest = { channelMenuOpen = false }
                 ) {
-                    ContactChannel.entries.forEach { channel ->
+                    // SMS is no longer offered, but a row that already is one keeps
+                    // its own entry in the list -- otherwise the picker would show a
+                    // blank for the channel the row actually has, and the seller
+                    // could not even see what they are editing. Rows stored before
+                    // IN_APP_MESSAGE existed go on working until the seller changes
+                    // them; nothing here rewrites them.
+                    ContactChannel.entries
+                        .filter { it != ContactChannel.SMS || contact.channel == ContactChannel.SMS }
+                        .forEach { channel ->
                         DropdownMenuItem(
                             text = { Text(channel.displayName()) },
                             onClick = {
@@ -152,7 +161,16 @@ private fun ContactRow(
             }
         }
 
-        if (contact.channel == ContactChannel.LOCATION) {
+        if (contact.channel.opensInApp) {
+            // Nothing to enter: the thread is addressed by the seller's own id. A
+            // field here would be a number the buy app never reads, so the row says
+            // what it does instead of asking for something it does not need.
+            Text(
+                text = stringResource(Res.string.contact_channel_in_app_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else if (contact.channel == ContactChannel.LOCATION) {
             LocationFields(
                 value = contact.value,
                 onValueChange = { onChange(contact.copy(value = it)) }

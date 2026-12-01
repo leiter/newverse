@@ -1,6 +1,7 @@
 package com.together.newverse.ui.screens.buy
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,8 +44,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
@@ -52,9 +57,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,6 +73,7 @@ import com.together.newverse.domain.model.OrderedProduct
 import com.together.newverse.ui.a11y.productPriceLabel
 import com.together.newverse.ui.adaptive.LocalWindowWidthClass
 import com.together.newverse.ui.adaptive.WindowWidthClass
+import com.together.newverse.ui.components.NoTextSelectionMenu
 import com.together.newverse.ui.components.ProductImage
 import com.together.newverse.util.formatPrice
 import com.together.newverse.util.formatString
@@ -135,6 +144,13 @@ fun ProductDetailScreen(
     // On Expanded windows (tablet landscape) show image and details side by side
     val isExpanded = LocalWindowWidthClass.current == WindowWidthClass.Expanded
 
+    // The amount sits beside the basket button on anything wider than a phone --
+    // tablet portrait as well as landscape, keyed off the width class and never off
+    // orientation, the same breakpoint the home screen splits its header at. A tablet
+    // turned on its side does not change the shape of this block. Only Compact stacks
+    // them: at 360 dp a German basket label beside a selector leaves neither usable.
+    val amountBesideAction = LocalWindowWidthClass.current != WindowWidthClass.Compact
+
     if (isExpanded) {
         Row(modifier = Modifier.fillMaxSize()) {
             ProductImageSection(
@@ -160,7 +176,8 @@ fun ProductDetailScreen(
                     onQuantityChange = { quantity = it },
                     onQuantityTextChange = { quantityText = it },
                     onAddToCart = onAddToCart,
-                    onRemoveFromCart = onRemoveFromCart
+                    onRemoveFromCart = onRemoveFromCart,
+                    amountBesideAction = amountBesideAction,
                 )
             }
         }
@@ -187,7 +204,8 @@ fun ProductDetailScreen(
                 onQuantityChange = { quantity = it },
                 onQuantityTextChange = { quantityText = it },
                 onAddToCart = onAddToCart,
-                onRemoveFromCart = onRemoveFromCart
+                onRemoveFromCart = onRemoveFromCart,
+                amountBesideAction = amountBesideAction,
             )
         }
     }
@@ -254,9 +272,14 @@ private fun ProductDetailsColumn(
     onQuantityTextChange: (String) -> Unit,
     onAddToCart: (Article, Double) -> Unit,
     onRemoveFromCart: (String) -> Unit,
+    /**
+     * Whether the window is wide enough to put the amount and the basket button in
+     * one row. Passed rather than read from the composition local, so the two
+     * layouts can each be rendered on their own.
+     */
+    amountBesideAction: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    val keyboardManager = rememberKeyboardManager()
 
     // --- Accessibility labels -------------------------------------------------
     // One spoken summary for the header: name, price per unit, and — once an
@@ -409,220 +432,438 @@ private fun ProductDetailsColumn(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Quantity Selector
-        Text(
-            text = stringResource(Res.string.products_detail_quantity),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.semantics { heading() }
-        )
+        // Amount and the basket action.
+        //
+        // On an Expanded window they sit in one row. The pane is about 565 dp there,
+        // and a selector stretched across all of it put the `-` and the `+` 469 dp
+        // apart with the number marooned between them. Side by side also keeps the
+        // button on the same line as the field, so the number pad can no longer push
+        // "In den Warenkorb" below the fold at the moment an amount has been typed.
+        //
+        // Phones keep the stack -- a German basket label beside a selector would
+        // leave neither enough room -- but the selector is capped there too instead
+        // of running to both edges.
+        if (amountBesideAction) {
+            QuantityHeading()
 
-        Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(8.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Minus button for piece-based products
-                if (!isWeightBased) {
-                    IconButton(
-                        onClick = {
-                            val newQuantity = (quantity - 1.0).coerceAtLeast(0.0)
-                            onQuantityChange(newQuantity)
-                            onQuantityTextChange(formatQuantityForDisplay(newQuantity, false))
-                        },
-                        modifier = Modifier
-                            .size(48.dp)
-                            .semantics { contentDescription = decreaseLabel }
-                    ) {
-                        Text(
-                            "-",
-                            style = MaterialTheme.typography.headlineMedium,
-                            modifier = Modifier.clearAndSetSemantics { }
-                        )
-                    }
-                } else {
-                    Spacer(modifier = Modifier.width(48.dp))
-                }
-
-                // Quantity Text Field
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        BasicTextField(
-                            value = quantityText,
-                            onValueChange = { newText ->
-                                var filtered = newText.filter { it.isDigit() || it == ',' || it == '.' }
-                                if (quantityText == "0" && filtered.length == 2) {
-                                    val nonZeroDigit = filtered.firstOrNull { it.isDigit() && it != '0' }
-                                    if (nonZeroDigit != null && filtered.count { it == '0' } == 1) {
-                                        filtered = nonZeroDigit.toString()
-                                    }
-                                }
-                                if (filtered.length > 1 && filtered.startsWith("0") && filtered.getOrNull(1)?.isDigit() == true) {
-                                    filtered = filtered.dropWhile { it == '0' }.ifEmpty { "0" }
-                                }
-                                if (filtered.count { it == ',' || it == '.' } <= 1) {
-                                    onQuantityTextChange(filtered)
-                                    onQuantityChange(filtered.replace(",", ".").toDoubleOrNull() ?: 0.0)
-                                }
-                            },
-                            textStyle = LocalTextStyle.current.copy(
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontSize = MaterialTheme.typography.headlineSmall.fontSize,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center
-                            ),
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = if (isWeightBased) KeyboardType.Decimal else KeyboardType.Number,
-                                imeAction = ImeAction.Done
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onDone = { keyboardManager.hide() }
-                            ),
-                            singleLine = true,
-                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                            modifier = Modifier
-                                .width(80.dp)
-                                .semantics { contentDescription = quantityFieldLabel }
-                        )
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        Text(
-                            text = article.unit,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.clearAndSetSemantics { }
-                        )
-                    }
-                }
-
-                // Plus button for piece-based products
-                if (!isWeightBased) {
-                    IconButton(
-                        onClick = {
-                            val newQuantity = quantity + 1.0
-                            onQuantityChange(newQuantity)
-                            onQuantityTextChange(formatQuantityForDisplay(newQuantity, false))
-                        },
-                        modifier = Modifier
-                            .size(48.dp)
-                            .semantics { contentDescription = increaseLabel }
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(24.dp))
-                    }
-                } else {
-                    Spacer(modifier = Modifier.width(48.dp))
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Action Buttons
-        if (isInBasket) {
-            // Update / Remove buttons for items in basket
-            // Both buttons stand the same height, whatever their labels do.
+            // The selector and the button stand the same height, whatever their
+            // contents do.
             //
-            // Each sized itself to its own text before, so "Warenkorb aktualisieren"
-            // wrapped to two lines and "Aus dem Warenkorb entfernen" to three, and the
-            // pair sat at different heights beside each other. IntrinsicSize.Min asks
-            // the row for the tallest label's height and fillMaxHeight gives it to
-            // both, so the longer label sets the height and the shorter one matches —
-            // rather than a fixed height that German would eventually outgrow.
+            // Left to themselves they do not: the selector is as tall as a 48.dp
+            // icon button plus its 8.dp padding, 64.dp, and the button asks for a
+            // minimum of 56.dp -- so the input sat lower than the thing beside it.
+            // Pinning both to one number would only move the problem to the first
+            // German label that wraps or the first buyer with large text. Instead the
+            // row takes the taller of the two minimums and `fillMaxHeight` gives it
+            // to both, the same way the update/remove pair below is matched.
+            //
+            // This is also why the heading sits above the row rather than inside a
+            // column beside the button: the row has to hold the selector and the
+            // button themselves to be able to measure one against the other.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                // Update button
-                val updateLabel = stringResource(Res.string.products_detail_update_cart)
-                val canUpdate = quantity != originalQuantity && quantity > 0
-                Button(
-                    onClick = { onAddToCart(article, quantity) },
-                    enabled = canUpdate,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .semantics {
-                            contentDescription = when {
-                                canUpdate -> updateLabel
-                                quantity <= 0 -> "$updateLabel, $chooseAmountReason"
-                                else -> "$updateLabel, $noChangesReason"
-                            }
-                        },
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Icon(Icons.Default.ShoppingCart, contentDescription = null, modifier = Modifier.size(20.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(updateLabel, maxLines = BUTTON_LABEL_MAX_LINES, overflow = TextOverflow.Ellipsis)
-                }
-
-                // Remove button
-                OutlinedButton(
-                    onClick = { onRemoveFromCart(article.id) },
+                QuantitySelector(
+                    quantity = quantity,
+                    quantityText = quantityText,
+                    unit = article.unit,
+                    isWeightBased = isWeightBased,
+                    fieldLabel = quantityFieldLabel,
+                    decreaseLabel = decreaseLabel,
+                    increaseLabel = increaseLabel,
+                    onQuantityChange = onQuantityChange,
+                    onQuantityTextChange = onQuantityTextChange,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error
-                    )
-                ) {
-                    Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(20.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(Res.string.products_detail_remove_from_cart),
-                        maxLines = BUTTON_LABEL_MAX_LINES,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                )
+
+                AddOrUpdateBasketButton(
+                    article = article,
+                    quantity = quantity,
+                    originalQuantity = originalQuantity,
+                    isInBasket = isInBasket,
+                    onAddToCart = onAddToCart,
+                    chooseAmountReason = chooseAmountReason,
+                    noChangesReason = noChangesReason,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .heightIn(min = 56.dp),
+                )
+            }
+
+            // Taking something out of the basket stays a labelled button on a line of
+            // its own: three controls in that row would crowd it, and a destructive
+            // action is the last thing to shrink to an icon.
+            if (isInBasket) {
+                Spacer(modifier = Modifier.height(12.dp))
+                RemoveFromBasketButton(
+                    onClick = { onRemoveFromCart(article.id) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         } else {
-            // Add to cart button for items not in basket
-            val addLabel = stringResource(Res.string.products_detail_add_to_cart)
-            Button(
-                onClick = { onAddToCart(article, quantity) },
-                enabled = quantity > 0,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    // A minimum, not a fixed height: at 56.dp a label that wrapped
-                    // would be cut off rather than wrapped.
-                    .heightIn(min = 56.dp)
-                    .semantics {
-                        contentDescription =
-                            if (quantity > 0) addLabel else "$addLabel, $chooseAmountReason"
-                    },
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Icon(Icons.Default.ShoppingCart, contentDescription = null, modifier = Modifier.size(24.dp))
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = addLabel,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = BUTTON_LABEL_MAX_LINES,
-                    overflow = TextOverflow.Ellipsis
+            QuantityHeading()
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            QuantitySelector(
+                quantity = quantity,
+                quantityText = quantityText,
+                unit = article.unit,
+                isWeightBased = isWeightBased,
+                fieldLabel = quantityFieldLabel,
+                decreaseLabel = decreaseLabel,
+                increaseLabel = increaseLabel,
+                onQuantityChange = onQuantityChange,
+                onQuantityTextChange = onQuantityTextChange,
+                modifier = Modifier.widthIn(max = QuantitySelectorMaxWidth),
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            if (isInBasket) {
+                // Both buttons stand the same height, whatever their labels do.
+                //
+                // Each sized itself to its own text before, so "Warenkorb
+                // aktualisieren" wrapped to two lines and "Aus dem Warenkorb
+                // entfernen" to three, and the pair sat at different heights beside
+                // each other. IntrinsicSize.Min asks the row for the tallest label's
+                // height and fillMaxHeight gives it to both, so the longer label sets
+                // the height and the shorter one matches -- rather than a fixed height
+                // that German would eventually outgrow.
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    AddOrUpdateBasketButton(
+                        article = article,
+                        quantity = quantity,
+                        originalQuantity = originalQuantity,
+                        isInBasket = true,
+                        onAddToCart = onAddToCart,
+                        chooseAmountReason = chooseAmountReason,
+                        noChangesReason = noChangesReason,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                    )
+                    RemoveFromBasketButton(
+                        onClick = { onRemoveFromCart(article.id) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                    )
+                }
+            } else {
+                AddOrUpdateBasketButton(
+                    article = article,
+                    quantity = quantity,
+                    originalQuantity = originalQuantity,
+                    isInBasket = false,
+                    onAddToCart = onAddToCart,
+                    chooseAmountReason = chooseAmountReason,
+                    noChangesReason = noChangesReason,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        // A minimum, not a fixed height: at 56.dp a label that
+                        // wrapped would be cut off rather than wrapped.
+                        .heightIn(min = 56.dp),
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+/**
+ * How wide the amount selector is allowed to get where it stands on its own.
+ *
+ * A selector that fills the width puts the `-` and the `+` at opposite edges with
+ * the number stranded in the middle, so the hand crosses the whole pane between
+ * typing an amount and adjusting it. Capped, the three sit together.
+ */
+private val QuantitySelectorMaxWidth = 280.dp
+
+/** The "Menge" label above the amount selector. */
+@Composable
+private fun QuantityHeading() {
+    Text(
+        text = stringResource(Res.string.products_detail_quantity),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.semantics { heading() }
+    )
+}
+
+/**
+ * The amount: `-`, an editable number with its unit, `+`.
+ *
+ * Behaves as the hero card's does, and for the same reasons:
+ *
+ * - **The whole container is the target.** The field is a few dozen dp wide inside a
+ *   container several hundred wide, and for a weight-based article there are no
+ *   `-`/`+` buttons to fill the rest, so most of it was dead space that had to be
+ *   missed to hit the digits. A tap anywhere puts the caret in the field.
+ * - **A tap on the container selects what is there**, so the first digit typed
+ *   replaces the old amount rather than landing beside it. A tap on the digits
+ *   themselves still only places the caret.
+ * - **No Copy/Paste popup**: an amount is a number nobody pastes, and the popup
+ *   covers the field it springs from and the button beside it.
+ *
+ * `pointerInput` rather than `clickable`, because `clickable` would add an
+ * unlabelled semantics stop around a field that already has a label, and a ripple
+ * across the whole container. Both consume the gesture, which is what the scaffold's
+ * `clearFocusOnTap` needs to see to leave the new focus alone.
+ */
+@Composable
+private fun QuantitySelector(
+    quantity: Double,
+    quantityText: String,
+    unit: String,
+    isWeightBased: Boolean,
+    fieldLabel: String,
+    decreaseLabel: String,
+    increaseLabel: String,
+    onQuantityChange: (Double) -> Unit,
+    onQuantityTextChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val keyboardManager = rememberKeyboardManager()
+    val focusRequester = remember { FocusRequester() }
+
+    // The caller owns the text; this holds the caret with it. Rebuilt whenever the
+    // text changes from outside -- `-`, `+`, another article -- with the caret at the
+    // end, because typing goes through the same path and at offset 0 the second digit
+    // typed would appear in front of the first.
+    var field by remember(quantityText) {
+        mutableStateOf(TextFieldValue(quantityText, TextRange(quantityText.length)))
+    }
+
+    // Held in a handle that survives recomposition: the `pointerInput` block below is
+    // created once, and would otherwise keep writing into the `field` state of the
+    // composition it was made in -- which is replaced on every amount change.
+    val focusAndSelectAll by rememberUpdatedState({
+        focusRequester.requestFocus()
+        field = field.copy(selection = TextRange(0, field.text.length))
+    })
+
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = modifier
+            .fillMaxWidth()
+            .pointerInput(Unit) {
+                detectTapGestures { focusAndSelectAll() }
+            }
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                // Explicit, so that when the caller stretches the selector to match
+                // the button beside it the contents are centred in the new height
+                // rather than left sitting at the top of it.
+                .fillMaxHeight()
+                .padding(8.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Minus button for piece-based products
+            if (!isWeightBased) {
+                IconButton(
+                    onClick = {
+                        val newQuantity = (quantity - 1.0).coerceAtLeast(0.0)
+                        onQuantityChange(newQuantity)
+                        onQuantityTextChange(formatQuantityForDisplay(newQuantity, false))
+                    },
+                    modifier = Modifier
+                        .size(48.dp)
+                        .semantics { contentDescription = decreaseLabel }
+                ) {
+                    Text(
+                        "-",
+                        style = MaterialTheme.typography.headlineMedium,
+                        modifier = Modifier.clearAndSetSemantics { }
+                    )
+                }
+            } else {
+                Spacer(modifier = Modifier.width(48.dp))
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                NoTextSelectionMenu {
+                    BasicTextField(
+                        value = field,
+                        onValueChange = { newValue ->
+                            var filtered = newValue.text.filter { it.isDigit() || it == ',' || it == '.' }
+                            if (field.text == "0" && filtered.length == 2) {
+                                val nonZeroDigit = filtered.firstOrNull { it.isDigit() && it != '0' }
+                                if (nonZeroDigit != null && filtered.count { it == '0' } == 1) {
+                                    filtered = nonZeroDigit.toString()
+                                }
+                            }
+                            if (filtered.length > 1 && filtered.startsWith("0") && filtered.getOrNull(1)?.isDigit() == true) {
+                                filtered = filtered.dropWhile { it == '0' }.ifEmpty { "0" }
+                            }
+                            if (filtered.count { it == ',' || it == '.' } <= 1) {
+                                // Keep the caret the person's own edit put there when
+                                // nothing was filtered out; when something was, the
+                                // offsets no longer line up with the text.
+                                field = if (filtered == newValue.text) {
+                                    newValue
+                                } else {
+                                    TextFieldValue(filtered, TextRange(filtered.length))
+                                }
+                                onQuantityTextChange(filtered)
+                                onQuantityChange(filtered.replace(",", ".").toDoubleOrNull() ?: 0.0)
+                            }
+                        },
+                        textStyle = LocalTextStyle.current.copy(
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontSize = MaterialTheme.typography.headlineSmall.fontSize,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        ),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = if (isWeightBased) KeyboardType.Decimal else KeyboardType.Number,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { keyboardManager.hide() }
+                        ),
+                        singleLine = true,
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        modifier = Modifier
+                            .width(80.dp)
+                            .focusRequester(focusRequester)
+                            .semantics { contentDescription = fieldLabel }
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Text(
+                    text = unit,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clearAndSetSemantics { }
+                )
+            }
+
+            // Plus button for piece-based products
+            if (!isWeightBased) {
+                IconButton(
+                    onClick = {
+                        val newQuantity = quantity + 1.0
+                        onQuantityChange(newQuantity)
+                        onQuantityTextChange(formatQuantityForDisplay(newQuantity, false))
+                    },
+                    modifier = Modifier
+                        .size(48.dp)
+                        .semantics { contentDescription = increaseLabel }
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(24.dp))
+                }
+            } else {
+                Spacer(modifier = Modifier.width(48.dp))
+            }
+        }
+    }
+}
+
+/**
+ * "In den Warenkorb", or "Warenkorb aktualisieren" once the article is in it.
+ *
+ * One composable for both, so the two layouts -- stacked and side by side -- each
+ * place the same button rather than keeping a copy of it.
+ */
+@Composable
+private fun AddOrUpdateBasketButton(
+    article: Article,
+    quantity: Double,
+    originalQuantity: Double,
+    isInBasket: Boolean,
+    onAddToCart: (Article, Double) -> Unit,
+    chooseAmountReason: String,
+    noChangesReason: String,
+    modifier: Modifier = Modifier,
+) {
+    if (isInBasket) {
+        val updateLabel = stringResource(Res.string.products_detail_update_cart)
+        val canUpdate = quantity != originalQuantity && quantity > 0
+        Button(
+            onClick = { onAddToCart(article, quantity) },
+            enabled = canUpdate,
+            modifier = modifier.semantics {
+                contentDescription = when {
+                    canUpdate -> updateLabel
+                    quantity <= 0 -> "$updateLabel, $chooseAmountReason"
+                    else -> "$updateLabel, $noChangesReason"
+                }
+            },
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Icon(Icons.Default.ShoppingCart, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(updateLabel, maxLines = BUTTON_LABEL_MAX_LINES, overflow = TextOverflow.Ellipsis)
+        }
+    } else {
+        val addLabel = stringResource(Res.string.products_detail_add_to_cart)
+        Button(
+            onClick = { onAddToCart(article, quantity) },
+            enabled = quantity > 0,
+            modifier = modifier.semantics {
+                contentDescription =
+                    if (quantity > 0) addLabel else "$addLabel, $chooseAmountReason"
+            },
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Icon(Icons.Default.ShoppingCart, contentDescription = null, modifier = Modifier.size(24.dp))
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = addLabel,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = BUTTON_LABEL_MAX_LINES,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/** "Aus dem Warenkorb entfernen". */
+@Composable
+private fun RemoveFromBasketButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.error
+        )
+    ) {
+        Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(20.dp))
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = stringResource(Res.string.products_detail_remove_from_cart),
+            maxLines = BUTTON_LABEL_MAX_LINES,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

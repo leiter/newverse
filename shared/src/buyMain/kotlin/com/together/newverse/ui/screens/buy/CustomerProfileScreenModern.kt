@@ -91,6 +91,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.together.newverse.ui.adaptive.constrainedContentWidth
 import com.together.newverse.domain.model.AccessStatus
 import com.together.newverse.domain.model.Invitation
 import com.together.newverse.ui.screens.buy.components.AccessRequestSheet
@@ -230,6 +231,13 @@ fun CustomerProfileScreenModern(
     accessRequestDraft: AccessRequestDraft? = null,
     accessStatus: AccessStatus = AccessStatus.NONE,
     sellerContacts: List<SellerContact> = emptyList(),
+    /**
+     * What to do about a contact row the app answers itself rather than handing to
+     * the platform -- `ContactChannel.IN_APP_MESSAGE`. Null means there is no thread
+     * to address, and such rows are then left out rather than drawn dead. See
+     * `sellerConversationRoute`.
+     */
+    onOpenInAppMessage: (() -> Unit)? = null,
     buyerId: String = "",
     orderReminder: OrderReminderSettings = OrderReminderSettings(),
     /** The ordering week of the buyer's market, which the reminder card describes. */
@@ -413,6 +421,15 @@ fun CustomerProfileScreenModern(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        // On a tablet in landscape this page is 1280 dp wide, and a
+                        // card of profile fields stretched across all of it is a line
+                        // of text no one can follow and a label miles from its value.
+                        // Capped and centred at the same width as the forms this page
+                        // sits beside -- login, register, the seller's own profile --
+                        // so the gutters match. A no-op on a phone, which is narrower
+                        // than the cap. The gradient banner behind this stays full
+                        // width: it is the page's background, not its content.
+                        .constrainedContentWidth()
                         .verticalScroll(scrollState)
                         .padding(20.dp)
                         .padding(bottom = if (isEditing) 80.dp else 0.dp),
@@ -541,6 +558,7 @@ fun CustomerProfileScreenModern(
                             // Always the seller-level list here: an unapproved buyer
                             // has no market eligibility, so no contextual market.
                             sellerContacts = sellerContacts,
+                            onOpenInAppMessage = onOpenInAppMessage,
                             onRequestAccess = {
                                 onAction(BuySellerAction.RequestAccess)
                             },
@@ -1358,7 +1376,11 @@ private fun SaveBottomBar(
     ) {
         Row(
             modifier = Modifier
-                .fillMaxWidth()
+                // The surface behind the bar spans the window -- it carries the
+                // shadow that lifts it off the page -- but the two buttons are
+                // held to the width of the content they belong to. At weight(1f)
+                // across a landscape tablet they were 600 dp wide each.
+                .constrainedContentWidth()
                 .padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -1760,6 +1782,8 @@ private fun AccessStatusCard(
     buyerId: String,
     isRequestingAccess: Boolean = false,
     sellerContacts: List<SellerContact> = emptyList(),
+    /** See [CustomerProfileScreenModern]; null leaves in-app rows out. */
+    onOpenInAppMessage: (() -> Unit)? = null,
     onRequestAccess: () -> Unit = {},
     onScanQrCode: () -> Unit = {}
 ) {
@@ -1854,7 +1878,16 @@ private fun AccessStatusCard(
             // order yet and wants to ask how to become a customer — and they are
             // exactly who the top-bar shortcut is hidden from. Put it here, where
             // the question arises, rather than leaving them to find About.
-            if (accessStatus != AccessStatus.APPROVED && sellerContacts.isNotEmpty()) {
+            // A row the app answers itself is only worth drawing when there is
+            // somewhere to send it. Deliberately offered to an unapproved buyer:
+            // this card exists for the person who cannot order yet and wants to ask
+            // how to become a customer, and a thread they can be answered in is
+            // exactly what they need -- and is far less exposed than the seller's
+            // phone number, since it lives in the app and can be blocked.
+            val shownContacts = sellerContacts.filter {
+                !it.channel.opensInApp || onOpenInAppMessage != null
+            }
+            if (accessStatus != AccessStatus.APPROVED && shownContacts.isNotEmpty()) {
                 val uriHandler = LocalUriHandler.current
                 Spacer(modifier = Modifier.height(8.dp))
                 // FlowRow, not Row: the seller sets how many contact channels
@@ -1870,9 +1903,16 @@ private fun AccessStatusCard(
                     // on each other rather than hanging them from the top.
                     itemVerticalAlignment = Alignment.CenterVertically
                 ) {
-                    sellerContacts.forEach { contact ->
+                    shownContacts.forEach { contact ->
                         val label = contact.label.ifBlank { contact.channel.displayName() }
-                        TextButton(onClick = { uriHandler.openUri(contact.toUri()) }) {
+                        val open: () -> Unit = {
+                            if (contact.channel.opensInApp) {
+                                onOpenInAppMessage?.invoke()
+                            } else {
+                                uriHandler.openUri(contact.toUri())
+                            }
+                        }
+                        TextButton(onClick = open) {
                             Icon(
                                 contact.channel.icon(),
                                 contentDescription = null,

@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import com.together.newverse.ui.components.StockFilterChipRow
 import com.together.newverse.ui.components.StockSortMenu
+import com.together.newverse.ui.components.NoTextSelectionMenu
 import com.together.newverse.domain.model.ProductPricing
 import com.together.newverse.domain.model.RefillNeed
 import com.together.newverse.domain.model.OrderShortfall
@@ -491,15 +492,19 @@ private fun BookingDialog(
             ) {
                 Text(text = editor.productName, style = MaterialTheme.typography.titleSmall)
 
-                OutlinedTextField(
-                    value = editor.quantityInput,
-                    onValueChange = onQuantityChange,
-                    label = { Text(stringResource(Res.string.stock_quantity)) },
-                    suffix = { if (editor.unit.isNotEmpty()) Text(editor.unit) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
+                // No Copy/Paste popup on the amount. The note field below keeps its own:
+                // that one is prose, and prose gets pasted.
+                NoTextSelectionMenu {
+                    OutlinedTextField(
+                        value = editor.quantityInput,
+                        onValueChange = onQuantityChange,
+                        label = { Text(stringResource(Res.string.stock_quantity)) },
+                        suffix = { if (editor.unit.isNotEmpty()) Text(editor.unit) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                }
 
                 // Only offered where a scale could actually be connected.
                 if (state.scaleStatus.isPossibleHere) {

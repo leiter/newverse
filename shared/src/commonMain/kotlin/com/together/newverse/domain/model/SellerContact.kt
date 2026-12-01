@@ -24,7 +24,13 @@ data class SellerContact(
      * withheld exactly like a blank number rather than offered and apologised for.
      */
     val isUsable: Boolean
-        get() = value.isNotBlank() && (channel != ContactChannel.LOCATION || latLng != null)
+        get() = when (channel) {
+            // Nothing is stored for it and nothing needs to be: the thread is
+            // addressed by the seller's own id, which the buy app already holds.
+            ContactChannel.IN_APP_MESSAGE -> true
+            ContactChannel.LOCATION -> value.isNotBlank() && latLng != null
+            else -> value.isNotBlank()
+        }
 
     /**
      * The coordinates this contact carries, or null when it is not a location or
@@ -39,7 +45,14 @@ data class SellerContact(
      * The scheme comes from [channel], never from stored data: a seller who could
      * store a raw URI could make the buy app open an arbitrary scheme.
      */
-    fun toUri(): String = channel.scheme + channel.normalize(value)
+    fun toUri(): String {
+        // A channel the app answers itself has no URI to hand out, and handing out
+        // an empty one would open whatever the platform does with "". Callers branch
+        // on [ContactChannel.opensInApp] before they get here; this is the backstop
+        // that turns a missed branch into a visible failure rather than a silent one.
+        require(!channel.opensInApp) { "$channel is answered in the app and has no URI" }
+        return channel.scheme + channel.normalize(value)
+    }
 }
 
 /**
@@ -50,7 +63,14 @@ data class SellerContact(
  * skipped rather than crashed on, so a record written by a newer app version simply
  * does not appear in an older one — the same degradation as `storedOrderOrigin`.
  */
-enum class ContactChannel(val scheme: String) {
+enum class ContactChannel(
+    val scheme: String,
+    /**
+     * Whether the buy app answers this channel itself instead of handing a URI to
+     * the platform. See [IN_APP_MESSAGE]; everything else is false.
+     */
+    val opensInApp: Boolean = false,
+) {
     PHONE("tel:"),
 
     /**
@@ -62,7 +82,31 @@ enum class ContactChannel(val scheme: String) {
      * handler for `sms:`, which opens the messaging app with the number filled in
      * and nothing sent, so the buyer still writes and sends it themselves.
      */
+    /**
+     * **No longer offered to sellers.** Kept so that rows already stored keep
+     * working: a seller who put their mobile here before [IN_APP_MESSAGE] existed
+     * still has a buyer-facing button that does what it always did. New rows are
+     * made with [IN_APP_MESSAGE] instead -- see the channel picker in
+     * `ContactListEditor`.
+     */
     SMS("sms:"),
+
+    /**
+     * A message written and answered inside the app, rather than handed to the
+     * phone's messaging app.
+     *
+     * It carries no value: the thread is addressed by the seller's own id, which the
+     * buy app already holds as `connectedSellerId`, so there is no number to enter,
+     * to normalize or to get wrong. The scheme is empty and [opensInApp] is true,
+     * which is what stops it reaching the platform's URI handler -- the same shape
+     * `ActionKind.QUICK_MESSAGE` uses for the same reason.
+     *
+     * Unlike an SMS, what the buyer sends lands in the seller's conversation list and
+     * can be answered there, and the reply reaches the buyer under "Nachrichten"
+     * rather than in a thread on their SIM. It is also the only contact channel that
+     * costs the buyer nothing and works on a tablet with no mobile service.
+     */
+    IN_APP_MESSAGE("", opensInApp = true),
 
     /**
      * A line that is only ever a mailbox — call it and leave the order.
@@ -103,6 +147,9 @@ enum class ContactChannel(val scheme: String) {
      */
     fun normalize(raw: String): String = when (this) {
         PHONE, SMS, ANSWERING_MACHINE, WHATSAPP, SIGNAL -> raw.filter { it.isDigit() || it == '+' }
+        // Stores nothing. Whatever an older row or a stray edit left in the field is
+        // dropped rather than carried around as a value nothing reads.
+        IN_APP_MESSAGE -> ""
         EMAIL -> raw.trim()
         WEB -> raw.trim().removePrefix("https://").removePrefix("http://")
         INSTAGRAM -> raw.trim().removePrefix("@")

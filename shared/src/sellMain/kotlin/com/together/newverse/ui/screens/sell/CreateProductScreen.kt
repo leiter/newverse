@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.together.newverse.domain.model.ProductUnit
+import com.together.newverse.ui.components.NoTextSelectionMenu
 import com.together.newverse.ui.adaptive.constrainedContentWidth
 import com.together.newverse.domain.model.TaxRate
 import com.together.newverse.ui.state.SellAction
@@ -267,17 +268,23 @@ fun CreateProductScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedTextField(
-                    value = price,
-                    onValueChange = viewModel::onPriceChange,
-                    label = { Text(stringResource(Res.string.create_product_price_required)) },
-                    prefix = { Text(stringResource(Res.string.create_product_price_prefix)) },
-                    keyboardOptions = decimalKeyboard,
-                    isError = fieldError(ValidationError.PriceRequired) != null,
-                    supportingText = fieldError(ValidationError.PriceRequired)?.let { { Text(it) } },
-                    modifier = Modifier.weight(1f),
-                    singleLine = true
-                )
+                // Prices, factors and weights are typed, so the Copy/Paste popup
+                // only ever covers the field it springs from. The article number
+                // and the free-text fields keep theirs -- those do get pasted, out
+                // of a supplier's list.
+                NoTextSelectionMenu {
+                    OutlinedTextField(
+                        value = price,
+                        onValueChange = viewModel::onPriceChange,
+                        label = { Text(stringResource(Res.string.create_product_price_required)) },
+                        prefix = { Text(stringResource(Res.string.create_product_price_prefix)) },
+                        keyboardOptions = decimalKeyboard,
+                        isError = fieldError(ValidationError.PriceRequired) != null,
+                        supportingText = fieldError(ValidationError.PriceRequired)?.let { { Text(it) } },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true
+                    )
+                }
 
                 // Unit Selector
                 UnitSelector(
@@ -289,30 +296,36 @@ fun CreateProductScreen(
             }
 
             // Acquire Price (optional)
-            OutlinedTextField(
-                value = acquirePrice,
-                onValueChange = viewModel::onAcquirePriceChange,
-                label = { Text(stringResource(Res.string.create_product_acquire_price)) },
-                prefix = { Text(stringResource(Res.string.create_product_price_prefix)) },
-                keyboardOptions = decimalKeyboard,
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
-            )
+            // No Copy/Paste popup on a number field.
+            NoTextSelectionMenu {
+                OutlinedTextField(
+                    value = acquirePrice,
+                    onValueChange = viewModel::onAcquirePriceChange,
+                    label = { Text(stringResource(Res.string.create_product_acquire_price)) },
+                    prefix = { Text(stringResource(Res.string.create_product_price_prefix)) },
+                    keyboardOptions = decimalKeyboard,
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+            }
 
             // Markup Factor + Tax Rate
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedTextField(
-                    value = markupPercent,
-                    onValueChange = viewModel::onMarkupChange,
-                    label = { Text(stringResource(Res.string.create_product_markup_factor)) },
-                    suffix = { Text("%") },
-                    keyboardOptions = decimalKeyboard,
-                    modifier = Modifier.weight(1f),
-                    singleLine = true
-                )
+                // No Copy/Paste popup on a number field.
+                NoTextSelectionMenu {
+                    OutlinedTextField(
+                        value = markupPercent,
+                        onValueChange = viewModel::onMarkupChange,
+                        label = { Text(stringResource(Res.string.create_product_markup_factor)) },
+                        suffix = { Text("%") },
+                        keyboardOptions = decimalKeyboard,
+                        modifier = Modifier.weight(1f),
+                        singleLine = true
+                    )
+                }
 
                 TaxRateSelector(
                     selectedTaxRate = taxRate,
@@ -323,30 +336,36 @@ fun CreateProductScreen(
             }
 
             // Refill threshold (optional): empty means this article is not watched
-            OutlinedTextField(
-                value = reorderLevel,
-                onValueChange = viewModel::onReorderLevelChange,
-                label = { Text(stringResource(Res.string.create_product_reorder_level)) },
-                suffix = { if (unit.isNotEmpty()) Text(unit) },
-                supportingText = { Text(stringResource(Res.string.create_product_reorder_level_hint)) },
-                keyboardOptions = decimalKeyboard,
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
-            )
+            // No Copy/Paste popup on a number field.
+            NoTextSelectionMenu {
+                OutlinedTextField(
+                    value = reorderLevel,
+                    onValueChange = viewModel::onReorderLevelChange,
+                    label = { Text(stringResource(Res.string.create_product_reorder_level)) },
+                    suffix = { if (unit.isNotEmpty()) Text(unit) },
+                    supportingText = { Text(stringResource(Res.string.create_product_reorder_level_hint)) },
+                    keyboardOptions = decimalKeyboard,
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+            }
 
             // Weight per piece (required for countable units)
             val unitEnum = ProductUnit.fromDisplayName(unit)
             if (unitEnum?.isCountable == true) {
-                OutlinedTextField(
-                    value = weightPerPiece,
-                    onValueChange = viewModel::onWeightPerPieceChange,
-                    label = { Text(stringResource(Res.string.create_product_weight_required)) },
-                    keyboardOptions = decimalKeyboard,
-                    isError = fieldError(ValidationError.WeightRequired) != null,
-                    supportingText = fieldError(ValidationError.WeightRequired)?.let { { Text(it) } },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
+                // No Copy/Paste popup on a number field.
+                NoTextSelectionMenu {
+                    OutlinedTextField(
+                        value = weightPerPiece,
+                        onValueChange = viewModel::onWeightPerPieceChange,
+                        label = { Text(stringResource(Res.string.create_product_weight_required)) },
+                        keyboardOptions = decimalKeyboard,
+                        isError = fieldError(ValidationError.WeightRequired) != null,
+                        supportingText = fieldError(ValidationError.WeightRequired)?.let { { Text(it) } },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                }
             }
 
             // Category Selector (required)

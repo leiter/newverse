@@ -1167,6 +1167,8 @@
     <string name="contact_label_hint">Label (optional)</string>
     <string name="contact_channel_phone">Phone</string>
     <string name="contact_channel_sms">SMS</string>
+    <string name="contact_channel_in_app">In-app message</string>
+    <string name="contact_channel_in_app_hint">Nothing to enter — buyers write to you here, inside the app.</string>
     <string name="contact_channel_answering_machine">Answering machine</string>
     <string name="contact_channel_email">Email</string>
     <string name="contact_channel_whatsapp">WhatsApp</string>

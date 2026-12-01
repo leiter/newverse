@@ -43,7 +43,14 @@ fun NavGraphBuilder.commonNavGraph(
         AboutScreenModern(
             onBackClick = { navController.popBackStack() },
             // The directory: every buyer, demo included, sees all of it.
-            contacts = appState.sellerContacts
+            contacts = appState.sellerContacts,
+            // Resolved here rather than inside the screen: About is common code and
+            // has no buy navigation to reach for. Null while there is no thread to
+            // address -- a guest, or the seller config still loading -- and the row
+            // is then left out rather than drawn dead.
+            onOpenInAppMessage = appState.sellerConversationRoute()?.let { route ->
+                { navController.navigate(route) }
+            }
         )
     }
 

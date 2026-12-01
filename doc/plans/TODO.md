@@ -1,6 +1,6 @@
 # Newverse Feature Status
 
-**Last Updated:** 2026-11-30
+**Last Updated:** 2026-12-01
 
 *Note: This file replaces the previous TODO.md. The TODO.md file in the root directory is now obsolete and should be deleted.*
 
@@ -534,6 +534,68 @@ The following features are planned but not yet implemented, or are only partiall
     designed for.
   - A lint rule would keep this from coming back; the project has no detekt or
     ktlint setup to hang one on.
+
+### Medium Priority: The seller is not told an in-app message arrived
+
+- **Status:** Open — deferred 2026-12-01, the day `ContactChannel.IN_APP_MESSAGE`
+  shipped. The channel works; nothing announces it.
+- **What happens now:** a buyer taps "Nachricht senden" on a contact row — from the
+  brand menu, the About screen, or the access card on the buyer profile — and
+  `BuyAppState.sellerConversationRoute()` opens the two-way thread under
+  `conversations/`. The seller sees it only if they walk to **Nachrichten**
+  (`Sell.Conversations`) and look. There is no badge, no count anywhere else in the
+  app, and no push. Unlike the SMS this replaced, nothing reaches their phone.
+- **Why this is not just a missing badge:** the seller has **two** message screens
+  with nothing linking them. `Sell.Inbox` (`SellerInboxScreen`) shows the wishbox —
+  what buyers typed into a published `QUICK_MESSAGE` box, stored at
+  `seller_inbox/{sellerId}` — and is reached from a button on the profile screen.
+  `Sell.Conversations` shows threads and is reached from the nav drawer. A seller who
+  has learned to check the wishbox has learned the wrong screen.
+
+- **Considered and rejected: route the in-app message into the wishbox instead.**
+  Tempting, because the seller already looks there. It does not work, and the reason
+  is in the rules rather than the code. `seller_inbox/{sellerId}/{messageId}` in
+  `firebase/database.rules.json` gives the buyer **create and nothing else** — no
+  edit, no delete, and no read — while the seller may only read and delete. It is a
+  letterbox with no slot on the inside, and `SellerInboxMessage`'s own KDoc calls
+  that one-way-ness deliberate. A buyer writing there would get no answer, no
+  delivery state and no history. On the access card that defeats the purpose: that
+  card is shown to the **unapproved** buyer asking how to become a customer, and a
+  reply is the whole point. `"$other": { ".validate": false }` and the
+  `QUICK_MESSAGE | CHOICE` whitelist on `requestKind` also mean no `conversationId`
+  field and no new kind without a rules deploy.
+
+- **Tasks, in the order worth doing them:**
+  - **Fill in `SellAppState.unreadMessageCount`** (`SellAppState.kt:45`). It is
+    declared today and *never written and never read* — a dead field. The count
+    already exists: `ConversationListScreen.kt:95` computes it per thread from
+    `Conversation.unreadCounts`. Sum it in `SellAppViewModel` and badge the
+    **Nachrichten** drawer entry. No rules change, no duplicated text, the reply path
+    untouched. This is plainly what the field was put there for.
+  - **Then consider merging the two screens** into one "Nachrichten" list: wishbox
+    rows and threads together, newest first, threads openable and wishbox rows only
+    deletable. One place to look, and honest about the asymmetry. The cost is a
+    harder mental model — some rows answer, some do not — so it needs a visible mark
+    on the one-way rows, not just a different icon.
+  - **Do not mirror the message into the wishbox as a notification flag.** It needs
+    no rules deploy (reuse `requestKind: QUICK_MESSAGE`, put the hint in `prompt` —
+    every field is already allowed), which is exactly what makes it tempting. But it
+    stores the buyer's text twice, lets the seller delete the flag while the thread
+    stays unread, and forces a choice between mirroring only the first message and
+    letting one chatty buyer flood the inbox. `SellerInboxMessage`'s KDoc argues
+    against this class of derived duplicate already.
+  - **Separately, and needed before this reaches buyers:** `checkIfBlocked` in
+    `GitLiveMessageRepository` reads `buyer_blocked`, whose read rule is
+    `$buyerId === auth.uid` — so a *buyer* checking whether the seller blocked them is
+    denied. Pre-existing and affecting conversations generally, but the contact row
+    now puts buyers on that path. See whether the check belongs on the buyer side at
+    all.
+  - **Push is the real answer and is already designed elsewhere:** the reminder
+    engine in `doc/design/order-ready-notification-design.md`. An unread-message type
+    belongs in its per-type opt-outs rather than in a notification of its own.
+- **Not verified on a device.** The whole channel was built and tested but never run
+  on the tablet — the debug build cannot install over the release-signed app without
+  an uninstall that wipes the FirebaseAuth session.
 
 ### Medium Priority: Warn before deleting an article a buyer has ordered
 
