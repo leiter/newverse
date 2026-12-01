@@ -3,6 +3,7 @@ package com.together.newverse.ui.screens.buy
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.together.newverse.data.repository.BlockedException
+import com.together.newverse.domain.model.Conversation
 import com.together.newverse.domain.model.Message
 import com.together.newverse.domain.repository.AuthRepository
 import com.together.newverse.domain.repository.MessageRepository
@@ -69,7 +70,20 @@ class BuyerConversationViewModel(
         _inputText.value = text
     }
 
-    fun sendMessage(recipientId: String, recipientName: String) {
+    /**
+     * Send what is typed to the other party in this thread.
+     *
+     * The recipient is derived from the conversation id rather than passed in. It
+     * used to be a parameter, and every caller left it at its empty default: the
+     * message itself still landed, because it carries only the *sender*, but
+     * `user_conversations/{recipient}` never got its index entry -- and that index
+     * is the whole of the other side's conversation list. So a message was stored
+     * that the person it was addressed to had no way to see.
+     *
+     * [recipientName] is only what to file the name under, and blank is survivable;
+     * the id is not.
+     */
+    fun sendMessage(recipientName: String) {
         val text = _inputText.value.trim()
         if (text.isEmpty()) return
 
@@ -80,10 +94,19 @@ class BuyerConversationViewModel(
         viewModelScope.launch {
             _isSending.value = true
 
+            val recipientId = Conversation.otherParticipantIn(conversationId, senderId)
+            if (recipientId.isEmpty()) {
+                // Not a thread this user is part of, by the same test the rules
+                // apply. Sending would be refused anyway; say so instead.
+                Log.e(TAG) { "Refusing to send: $senderId is not a participant of $conversationId" }
+                _isSending.value = false
+                return@launch
+            }
+
             messageRepository.sendMessage(
                 conversationId = conversationId,
                 senderId = senderId,
-                senderName = "",
+                senderName = authRepository.getCurrentUserInfo()?.displayName.orEmpty(),
                 recipientId = recipientId,
                 recipientName = recipientName,
                 text = text
