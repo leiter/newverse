@@ -16,10 +16,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Badge
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -88,6 +90,7 @@ import com.together.newverse.util.formatString
 import com.together.newverse.util.isKeyboardHidingBottomBar
 import com.together.newverse.util.keyboardPadding
 import com.together.newverse.ui.modifier.clearFocusOnTap
+import newverse.shared.generated.resources.nav_messages
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.a11y_basket_item_count
 import newverse.shared.generated.resources.a11y_hero_total
@@ -929,35 +932,35 @@ private fun AppScaffoldContent(
                     // has no real orders, so nothing to be told about, and a free
                     // channel into a small business from every anonymous installer is
                     // the same inbound noise problem.
-//                    if (appState.canContactSeller &&
-//                        (currentRoute == NavRoutes.Buy.Profile.route || currentRoute == NavRoutes.Home.route)
-//                    ) {
-//                        Box(modifier = Modifier.padding(end = 8.dp)) {
-//                            IconButton(onClick = {
-//                                navController.navigate(NavRoutes.Buy.Messages.route) {
-//                                    launchSingleTop = true
-//                                }
-//                            }) {
-//                                Icon(
-//                                    imageVector = Icons.Default.Email,
-//                                    contentDescription = stringResource(Res.string.nav_messages),
-//                                    tint = topBarColors.content
-//                                )
-//                            }
-//                            if (appState.unreadMessageCount > 0) {
-//                                Badge(
-//                                    containerColor = MaterialTheme.colorScheme.tertiary,
-//                                    contentColor = MaterialTheme.colorScheme.onTertiary,
-//                                    modifier = Modifier.align(Alignment.TopEnd)
-//                                ) {
-//                                    Text(
-//                                        text = appState.unreadMessageCount.toString(),
-//                                        style = MaterialTheme.typography.labelSmall
-//                                    )
-//                                }
-//                            }
-//                        }
-//                    }
+                    if (appState.canContactSeller &&
+                        (currentRoute == NavRoutes.Buy.Profile.route || currentRoute == NavRoutes.Home.route)
+                    ) {
+                        Box(modifier = Modifier.padding(end = 8.dp)) {
+                            IconButton(onClick = {
+                                navController.navigate(NavRoutes.Buy.Messages.route) {
+                                    launchSingleTop = true
+                                }
+                            }) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.Message,
+                                    contentDescription = stringResource(Res.string.nav_messages),
+                                    tint = topBarColors.content
+                                )
+                            }
+                            if (appState.unreadMessageCount > 0) {
+                                Badge(
+                                    containerColor = MaterialTheme.colorScheme.tertiary,
+                                    contentColor = MaterialTheme.colorScheme.onTertiary,
+                                    modifier = Modifier.align(Alignment.TopEnd)
+                                ) {
+                                    Text(
+                                        text = appState.unreadMessageCount.toString(),
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
+                            }
+                        }
+                    }
 
                     // The basket, last and therefore outermost -- and it stays last.
                     // Everything above it either comes and goes with the route or is
