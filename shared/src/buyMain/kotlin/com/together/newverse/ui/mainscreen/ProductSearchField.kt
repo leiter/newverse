@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.together.newverse.ui.components.NoTextSelectionMenu
 import com.together.newverse.util.rememberKeyboardManager
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.cd_product_search
@@ -52,58 +53,62 @@ fun ProductSearchField(
     val keyboardManager = rememberKeyboardManager()
     val focusManager = LocalFocusManager.current
 
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = modifier
-            .onFocusChanged { onFocusChanged(it.isFocused) }
-            .semantics { contentDescription = label },
-        placeholder = { Text(stringResource(Res.string.products_search_placeholder)) },
-        leadingIcon = {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(
-                    onClick = {
-                        // Gives focus up as well as emptying the field. The caller
-                        // folds the hero card away while this field is focused, and
-                        // on a tablet a tap on the page does not reliably take focus
-                        // off it -- so without this the X is pressed, the search is
-                        // over, and the card the buyer wants back stays folded with
-                        // no way left to ask for it.
-                        onClear()
-                        keyboardManager.hide()
-                        focusManager.clearFocus()
+    // A search term is typed, not pasted, and the Copy/Paste popup lands right
+    // on top of the suggestions below the field.
+    NoTextSelectionMenu {
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            modifier = modifier
+                .onFocusChanged { onFocusChanged(it.isFocused) }
+                .semantics { contentDescription = label },
+            placeholder = { Text(stringResource(Res.string.products_search_placeholder)) },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(
+                        onClick = {
+                            // Gives focus up as well as emptying the field. The caller
+                            // folds the hero card away while this field is focused, and
+                            // on a tablet a tap on the page does not reliably take focus
+                            // off it -- so without this the X is pressed, the search is
+                            // over, and the card the buyer wants back stays folded with
+                            // no way left to ask for it.
+                            onClear()
+                            keyboardManager.hide()
+                            focusManager.clearFocus()
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Clear,
+                            contentDescription = stringResource(Res.string.products_search_clear),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Clear,
-                        contentDescription = stringResource(Res.string.products_search_clear),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
-            }
-        },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        // The IME's search key gives focus up as well as hiding the keyboard. Hiding
-        // alone would leave the field focused, and the caller watching focus would
-        // keep the hero card folded away with the keyboard already gone.
-        keyboardActions = KeyboardActions(
-            onSearch = {
-                keyboardManager.hide()
-                focusManager.clearFocus()
-            }
-        ),
-        shape = RoundedCornerShape(12.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant
+            },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            // The IME's search key gives focus up as well as hiding the keyboard. Hiding
+            // alone would leave the field focused, and the caller watching focus would
+            // keep the hero card folded away with the keyboard already gone.
+            keyboardActions = KeyboardActions(
+                onSearch = {
+                    keyboardManager.hide()
+                    focusManager.clearFocus()
+                }
+            ),
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant
+            )
         )
-    )
+    }
 }

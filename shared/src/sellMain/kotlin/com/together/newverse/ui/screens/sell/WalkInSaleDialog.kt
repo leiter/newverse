@@ -39,6 +39,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.together.newverse.ui.components.NoTextSelectionMenu
 import com.together.newverse.domain.model.Money
 import com.together.newverse.domain.model.Sale
 import com.together.newverse.domain.model.SellerArticle
@@ -112,24 +113,32 @@ private fun WalkInSaleContent(
         state.lines.forEachIndexed { index, line ->
             Text(text = line.article.article.productName, style = MaterialTheme.typography.bodyLarge)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = line.quantityInput,
-                    onValueChange = { onQuantityChange(index, it) },
-                    label = { Text(stringResource(Res.string.walkin_quantity)) },
-                    suffix = { Text(line.article.article.unit) },
-                    singleLine = true,
-                    keyboardOptions = decimal,
-                    modifier = Modifier.weight(1f)
-                )
-                OutlinedTextField(
-                    value = line.priceInput,
-                    onValueChange = { onPriceChange(index, it) },
-                    label = { Text(stringResource(Res.string.walkin_price)) },
-                    suffix = { Text("€") },
-                    singleLine = true,
-                    keyboardOptions = decimal,
-                    modifier = Modifier.weight(1f)
-                )
+                // Amount and charged price are typed at the stall, often in a hurry,
+                // and the popup covers the row below. The article search keeps none
+                // either; note fields elsewhere do keep theirs.
+                NoTextSelectionMenu {
+                    OutlinedTextField(
+                        value = line.quantityInput,
+                        onValueChange = { onQuantityChange(index, it) },
+                        label = { Text(stringResource(Res.string.walkin_quantity)) },
+                        suffix = { Text(line.article.article.unit) },
+                        singleLine = true,
+                        keyboardOptions = decimal,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                // No Copy/Paste popup on a number field.
+                NoTextSelectionMenu {
+                    OutlinedTextField(
+                        value = line.priceInput,
+                        onValueChange = { onPriceChange(index, it) },
+                        label = { Text(stringResource(Res.string.walkin_price)) },
+                        suffix = { Text("€") },
+                        singleLine = true,
+                        keyboardOptions = decimal,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
                 IconButton(onClick = { onRemove(index) }) {
                     Icon(
                         Icons.Default.Delete,
@@ -171,13 +180,16 @@ private fun WalkInSaleContent(
         HorizontalDivider()
 
         // Catalog search
-        OutlinedTextField(
-            value = state.query,
-            onValueChange = onQueryChange,
-            label = { Text(stringResource(Res.string.walkin_search)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
+        // A search term is typed, not pasted.
+        NoTextSelectionMenu {
+            OutlinedTextField(
+                value = state.query,
+                onValueChange = onQueryChange,
+                label = { Text(stringResource(Res.string.walkin_search)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
         if (state.lines.isEmpty()) {
             Text(stringResource(Res.string.walkin_hint), style = MaterialTheme.typography.bodySmall)
         }

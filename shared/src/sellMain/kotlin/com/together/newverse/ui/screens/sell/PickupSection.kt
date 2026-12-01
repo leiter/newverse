@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.together.newverse.domain.model.Money
+import com.together.newverse.ui.components.NoTextSelectionMenu
 import com.together.newverse.util.OrderDateUtils
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.*
@@ -171,17 +172,20 @@ private fun PickupEditorDialog(
                     Column {
                         Text(line.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedTextField(
-                                value = line.input,
-                                onValueChange = { onQuantityChange(index, it) },
-                                singleLine = true,
-                                suffix = { Text(line.unit) },
-                                supportingText = {
-                                    Text(stringResource(Res.string.pickup_ordered, formatAmount(line.orderedQuantity), line.unit))
-                                },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                modifier = Modifier.weight(1f)
-                            )
+                            // No Copy/Paste popup on a number field.
+                            NoTextSelectionMenu {
+                                OutlinedTextField(
+                                    value = line.input,
+                                    onValueChange = { onQuantityChange(index, it) },
+                                    singleLine = true,
+                                    suffix = { Text(line.unit) },
+                                    supportingText = {
+                                        Text(stringResource(Res.string.pickup_ordered, formatAmount(line.orderedQuantity), line.unit))
+                                    },
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                             Spacer(Modifier.width(8.dp))
                             TextButton(onClick = { onMissing(index) }) {
                                 Text(stringResource(Res.string.pickup_missing))

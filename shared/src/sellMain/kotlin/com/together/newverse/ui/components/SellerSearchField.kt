@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import com.together.newverse.ui.components.NoTextSelectionMenu
 import com.together.newverse.util.rememberKeyboardManager
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.cd_product_search
@@ -63,33 +64,36 @@ fun SellerSearchField(
 
     LaunchedEffect(autoFocus) { if (autoFocus) focusRequester.requestFocus() }
 
-    TextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = modifier
-            .focusRequester(focusRequester)
-            .semantics { contentDescription = label },
-        placeholder = { Text(stringResource(Res.string.products_search_placeholder)) },
-        trailingIcon = {
-            if (showClearButton && query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(
-                        imageVector = Icons.Default.Clear,
-                        contentDescription = stringResource(Res.string.products_search_clear)
-                    )
+    // As in the buy flavor's search: a search term is typed, not pasted.
+    NoTextSelectionMenu {
+        TextField(
+            value = query,
+            onValueChange = onQueryChange,
+            modifier = modifier
+                .focusRequester(focusRequester)
+                .semantics { contentDescription = label },
+            placeholder = { Text(stringResource(Res.string.products_search_placeholder)) },
+            trailingIcon = {
+                if (showClearButton && query.isNotEmpty()) {
+                    IconButton(onClick = { onQueryChange("") }) {
+                        Icon(
+                            imageVector = Icons.Default.Clear,
+                            contentDescription = stringResource(Res.string.products_search_clear)
+                        )
+                    }
                 }
-            }
-        },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { keyboardManager.hide() }),
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = Color.Transparent,
-            unfocusedContainerColor = Color.Transparent,
-            disabledContainerColor = Color.Transparent,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            cursorColor = MaterialTheme.colorScheme.onSurface
+            },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { keyboardManager.hide() }),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+                disabledContainerColor = Color.Transparent,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                cursorColor = MaterialTheme.colorScheme.onSurface
+            )
         )
-    )
+    }
 }

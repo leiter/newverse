@@ -65,6 +65,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.together.newverse.domain.model.Article
+import com.together.newverse.ui.components.NoTextSelectionMenu
 import com.together.newverse.ui.components.HeroProductCardSkeleton
 import com.together.newverse.ui.components.ProductCardSkeleton
 import com.together.newverse.ui.state.MainScreenState
@@ -398,41 +399,44 @@ private fun HeroProductCard(
                                     modifier = Modifier.widthIn(min = 48.dp, max = 80.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    BasicTextField(
-                                        value = quantityText,
-                                        onValueChange = { newText ->
-                                            // Allow only valid input (numbers, comma, dot)
-                                            val filtered = newText.filter { it.isDigit() || it == ',' || it == '.' }
-                                            if (filtered.count { it == ',' || it == '.' } <= 1) {
-                                                quantityText = filtered
-                                                // Parse and update quantity
-                                                val parsedQuantity = filtered.replace(",", ".").toDoubleOrNull()
-                                                if (parsedQuantity != null) {
-                                                    onQuantityChange(parsedQuantity)
+                                    // No Copy/Paste popup on the amount, as on the buy flavor's hero card.
+                                    NoTextSelectionMenu {
+                                        BasicTextField(
+                                            value = quantityText,
+                                            onValueChange = { newText ->
+                                                // Allow only valid input (numbers, comma, dot)
+                                                val filtered = newText.filter { it.isDigit() || it == ',' || it == '.' }
+                                                if (filtered.count { it == ',' || it == '.' } <= 1) {
+                                                    quantityText = filtered
+                                                    // Parse and update quantity
+                                                    val parsedQuantity = filtered.replace(",", ".").toDoubleOrNull()
+                                                    if (parsedQuantity != null) {
+                                                        onQuantityChange(parsedQuantity)
+                                                    }
                                                 }
-                                            }
-                                        },
-                                        textStyle = LocalTextStyle.current.copy(
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            fontSize = MaterialTheme.typography.titleMedium.fontSize,
-                                            fontWeight = FontWeight.Bold,
-                                            textAlign = TextAlign.Center
-                                        ),
-                                        keyboardOptions = KeyboardOptions(
-                                            keyboardType = if (isWeightBased) KeyboardType.Decimal else KeyboardType.Number,
-                                            imeAction = ImeAction.Done
-                                        ),
-                                        keyboardActions = KeyboardActions(
-                                            onDone = {
-                                                keyboardManager.hide()
-                                            }
-                                        ),
-                                        singleLine = true,
-                                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 4.dp)
-                                    )
+                                            },
+                                            textStyle = LocalTextStyle.current.copy(
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                fontSize = MaterialTheme.typography.titleMedium.fontSize,
+                                                fontWeight = FontWeight.Bold,
+                                                textAlign = TextAlign.Center
+                                            ),
+                                            keyboardOptions = KeyboardOptions(
+                                                keyboardType = if (isWeightBased) KeyboardType.Decimal else KeyboardType.Number,
+                                                imeAction = ImeAction.Done
+                                            ),
+                                            keyboardActions = KeyboardActions(
+                                                onDone = {
+                                                    keyboardManager.hide()
+                                                }
+                                            ),
+                                            singleLine = true,
+                                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 4.dp)
+                                        )
+                                    }
                                 }
 
                                 // Unit label - only show for weight-based products
