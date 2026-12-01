@@ -308,14 +308,14 @@
     "conversations": {
       "$conversationId": {
         ".read": "auth != null && ($conversationId.beginsWith(auth.uid + '_') || $conversationId.endsWith('_' + auth.uid))",
-        ".write": "auth != null && ($conversationId.beginsWith(auth.uid + '_') || $conversationId.endsWith('_' + auth.uid))"
+        ".write": "auth != null && ($conversationId.beginsWith(auth.uid + '_') || $conversationId.endsWith('_' + auth.uid)) && !root.child('buyer_blocked').child($conversationId.replace(auth.uid, '').replace('_', '')).child(auth.uid).exists()"
       }
     },
     "messages": {
       "$conversationId": {
         ".read": "auth != null && ($conversationId.beginsWith(auth.uid + '_') || $conversationId.endsWith('_' + auth.uid))",
         "$messageId": {
-          ".write": "auth != null && ($conversationId.beginsWith(auth.uid + '_') || $conversationId.endsWith('_' + auth.uid)) && (data.exists() ? data.child('senderId').val() === auth.uid : newData.hasChildren(['senderId', 'timestamp']) && newData.child('senderId').val() === auth.uid)",
+          ".write": "auth != null && ($conversationId.beginsWith(auth.uid + '_') || $conversationId.endsWith('_' + auth.uid)) && (data.exists() ? data.child('senderId').val() === auth.uid : newData.hasChildren(['senderId', 'timestamp']) && newData.child('senderId').val() === auth.uid && !root.child('buyer_blocked').child($conversationId.replace(auth.uid, '').replace('_', '')).child(auth.uid).exists())",
           "isRead": {
             ".write": "auth != null && ($conversationId.beginsWith(auth.uid + '_') || $conversationId.endsWith('_' + auth.uid))",
             ".validate": "newData.isBoolean() && newData.parent().child('senderId').exists()"
@@ -340,7 +340,10 @@
     "buyer_blocked": {
       "$buyerId": {
         ".read": "auth != null && $buyerId === auth.uid",
-        ".write": "auth != null && $buyerId === auth.uid"
+        ".write": "auth != null && $buyerId === auth.uid",
+        "$blockedId": {
+          ".read": "auth != null && ($buyerId === auth.uid || $blockedId === auth.uid)"
+        }
       }
     }
   }

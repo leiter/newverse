@@ -112,6 +112,75 @@ describe("conversations and messages", () => {
     );
   });
 
+  // --- blocking ------------------------------------------------------------
+  //
+  // The client asks buyer_blocked before sending, but a client can be modified
+  // and the answer was unreadable to the only party it concerned. Enforcement has
+  // to live here, where it cannot be skipped. The rules recover the other
+  // participant from the conversation id, since a message carries only its sender.
+
+  it("denies a blocked sender posting a new message", async () => {
+    await seed(env, (db) => db.ref(`buyer_blocked/${SELLER}/${ALICE}`).set(true));
+    await assertFails(
+      asUser(env, ALICE).ref(`messages/${aliceSeller}/msg2`).set({
+        id: "msg2", senderId: ALICE, senderName: "Alice",
+        text: "let me back in", timestamp: 3, isRead: false
+      })
+    );
+  });
+
+  it("denies a blocked sender bumping the conversation preview instead", async () => {
+    // Refusing only the message would leave the seller's list spammable through
+    // the last-message line.
+    await seed(env, (db) => db.ref(`buyer_blocked/${SELLER}/${ALICE}`).set(true));
+    await assertFails(
+      asUser(env, ALICE).ref(`conversations/${aliceSeller}/lastMessage`).set("let me back in")
+    );
+  });
+
+  it("still lets a sender nobody blocked post", async () => {
+    await seed(env, (db) => db.ref(`buyer_blocked/${SELLER}/${BOB}`).set(true));
+    await assertSucceeds(
+      asUser(env, ALICE).ref(`messages/${aliceSeller}/msg2`).set({
+        id: "msg2", senderId: ALICE, senderName: "Alice",
+        text: "and the apples?", timestamp: 3, isRead: false
+      })
+    );
+  });
+
+  it("does not stop the blocker from answering", async () => {
+    await seed(env, (db) => db.ref(`buyer_blocked/${SELLER}/${ALICE}`).set(true));
+    await assertSucceeds(
+      asUser(env, SELLER).ref(`messages/${aliceSeller}/msg2`).set({
+        id: "msg2", senderId: SELLER, senderName: "Seller",
+        text: "sorry, no", timestamp: 3, isRead: false
+      })
+    );
+  });
+
+  it("lets a blocked person read the one key that is about them", async () => {
+    // So the app can say why the send failed instead of showing a dead box.
+    await seed(env, (db) => db.ref(`buyer_blocked/${SELLER}/${ALICE}`).set(true));
+    await assertSucceeds(
+      asUser(env, ALICE).ref(`buyer_blocked/${SELLER}/${ALICE}`).once("value")
+    );
+  });
+
+  it("denies that same person reading the whole block list", async () => {
+    await seed(env, (db) => db.ref(`buyer_blocked/${SELLER}/${ALICE}`).set(true));
+    await assertFails(asUser(env, ALICE).ref(`buyer_blocked/${SELLER}`).once("value"));
+  });
+
+  it("denies reading whether somebody else is blocked", async () => {
+    await seed(env, (db) => db.ref(`buyer_blocked/${SELLER}/${BOB}`).set(true));
+    await assertFails(asUser(env, ALICE).ref(`buyer_blocked/${SELLER}/${BOB}`).once("value"));
+  });
+
+  it("keeps the block list writable only by its owner", async () => {
+    await assertFails(asUser(env, ALICE).ref(`buyer_blocked/${SELLER}/${BOB}`).set(true));
+    await assertSucceeds(asUser(env, SELLER).ref(`buyer_blocked/${SELLER}/${ALICE}`).set(true));
+  });
+
   it("allows a participant to index a conversation for both sides", async () => {
     const bobSeller = conversationId(BOB, SELLER);
     const bob = asUser(env, BOB);
