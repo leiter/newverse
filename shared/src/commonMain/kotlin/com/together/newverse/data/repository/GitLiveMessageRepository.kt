@@ -263,34 +263,40 @@ class GitLiveMessageRepository : MessageRepository {
 
     // ===== Private helpers =====
 
-    private suspend fun getConversationSnapshot(conversationId: String): DataSnapshot? {
-        var result: DataSnapshot? = null
-        conversationsRef.child(conversationId).valueEvents.collect { snap ->
-            result = if (snap.exists) snap else null
-            return@collect
-        }
-        return result
-    }
+    // `valueEvents` is a live subscription and never completes, so reading one value
+    // out of it means taking the first and letting go -- `first()`. These three used
+    // `collect { ... return@collect }`, which returns from the *lambda* and leaves the
+    // collection running, so each of them suspended for ever on a node the caller
+    // could read. Nothing threw and nothing logged; the work simply stopped at the
+    // call, and every statement after it in the caller never ran. That is what left a
+    // sent message with no `user_conversations` entry on either side -- the index the
+    // other person's conversation list is built from -- and `markAsRead` zeroing its
+    // own count and then stopping before it marked a single message.
 
-    private suspend fun getMessagesSnapshot(conversationId: String): DataSnapshot? {
-        var result: DataSnapshot? = null
-        messagesRef.child(conversationId).valueEvents.collect { snap ->
-            result = if (snap.exists) snap else null
-            return@collect
-        }
-        return result
-    }
+    private suspend fun getConversationSnapshot(conversationId: String): DataSnapshot? =
+        conversationsRef.child(conversationId).valueEvents.first().takeIf { it.exists }
 
+    private suspend fun getMessagesSnapshot(conversationId: String): DataSnapshot? =
+        messagesRef.child(conversationId).valueEvents.first().takeIf { it.exists }
+
+    /**
+     * Add one to [userId]'s unread count on this conversation.
+     *
+     * Read-then-write rather than a transaction, which is what it was before and is
+     * honest about what it is: two people writing at the same instant can lose a
+     * count. A lost count shows a smaller badge, which is worth less than the
+     * complexity here -- but it is a real limit, not an oversight.
+     */
     private suspend fun incrementUnreadCount(conversationId: String, userId: String) {
         try {
             val countRef = conversationsRef.child(conversationId)
                 .child("unreadCounts").child(userId)
-            var currentCount = 0
-            countRef.valueEvents.collect { snap ->
-                currentCount = try {
-                    if (snap.exists) snap.value<Int>() else 0
-                } catch (e: Exception) { 0 }
-                return@collect
+            val snap = countRef.valueEvents.first()
+            val currentCount = try {
+                if (snap.exists) snap.value<Int>() else 0
+            } catch (e: Exception) {
+                e.rethrowIfCancellation()
+                0
             }
             countRef.setValue(currentCount + 1)
         } catch (e: Exception) {
