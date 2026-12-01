@@ -231,6 +231,13 @@ fun CustomerProfileScreenModern(
     accessRequestDraft: AccessRequestDraft? = null,
     accessStatus: AccessStatus = AccessStatus.NONE,
     sellerContacts: List<SellerContact> = emptyList(),
+    /**
+     * What to do about a contact row the app answers itself rather than handing to
+     * the platform -- `ContactChannel.IN_APP_MESSAGE`. Null means there is no thread
+     * to address, and such rows are then left out rather than drawn dead. See
+     * `sellerConversationRoute`.
+     */
+    onOpenInAppMessage: (() -> Unit)? = null,
     buyerId: String = "",
     orderReminder: OrderReminderSettings = OrderReminderSettings(),
     /** The ordering week of the buyer's market, which the reminder card describes. */
@@ -551,6 +558,7 @@ fun CustomerProfileScreenModern(
                             // Always the seller-level list here: an unapproved buyer
                             // has no market eligibility, so no contextual market.
                             sellerContacts = sellerContacts,
+                            onOpenInAppMessage = onOpenInAppMessage,
                             onRequestAccess = {
                                 onAction(BuySellerAction.RequestAccess)
                             },
@@ -1774,6 +1782,8 @@ private fun AccessStatusCard(
     buyerId: String,
     isRequestingAccess: Boolean = false,
     sellerContacts: List<SellerContact> = emptyList(),
+    /** See [CustomerProfileScreenModern]; null leaves in-app rows out. */
+    onOpenInAppMessage: (() -> Unit)? = null,
     onRequestAccess: () -> Unit = {},
     onScanQrCode: () -> Unit = {}
 ) {
@@ -1868,7 +1878,16 @@ private fun AccessStatusCard(
             // order yet and wants to ask how to become a customer — and they are
             // exactly who the top-bar shortcut is hidden from. Put it here, where
             // the question arises, rather than leaving them to find About.
-            if (accessStatus != AccessStatus.APPROVED && sellerContacts.isNotEmpty()) {
+            // A row the app answers itself is only worth drawing when there is
+            // somewhere to send it. Deliberately offered to an unapproved buyer:
+            // this card exists for the person who cannot order yet and wants to ask
+            // how to become a customer, and a thread they can be answered in is
+            // exactly what they need -- and is far less exposed than the seller's
+            // phone number, since it lives in the app and can be blocked.
+            val shownContacts = sellerContacts.filter {
+                !it.channel.opensInApp || onOpenInAppMessage != null
+            }
+            if (accessStatus != AccessStatus.APPROVED && shownContacts.isNotEmpty()) {
                 val uriHandler = LocalUriHandler.current
                 Spacer(modifier = Modifier.height(8.dp))
                 // FlowRow, not Row: the seller sets how many contact channels
@@ -1884,9 +1903,16 @@ private fun AccessStatusCard(
                     // on each other rather than hanging them from the top.
                     itemVerticalAlignment = Alignment.CenterVertically
                 ) {
-                    sellerContacts.forEach { contact ->
+                    shownContacts.forEach { contact ->
                         val label = contact.label.ifBlank { contact.channel.displayName() }
-                        TextButton(onClick = { uriHandler.openUri(contact.toUri()) }) {
+                        val open: () -> Unit = {
+                            if (contact.channel.opensInApp) {
+                                onOpenInAppMessage?.invoke()
+                            } else {
+                                uriHandler.openUri(contact.toUri())
+                            }
+                        }
+                        TextButton(onClick = open) {
                             Icon(
                                 contact.channel.icon(),
                                 contentDescription = null,

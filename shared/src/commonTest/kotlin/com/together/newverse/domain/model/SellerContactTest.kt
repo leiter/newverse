@@ -2,6 +2,7 @@ package com.together.newverse.domain.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -30,6 +31,48 @@ class SellerContactTest {
     @Test
     fun `instagram drops the at sign`() {
         assertEquals("https://instagram.com/stall", SellerContact(ContactChannel.INSTAGRAM, "@stall").toUri())
+    }
+
+    // ===== The channel the app answers itself =====
+
+    @Test
+    fun `an in-app row is offered although it stores nothing`() {
+        // Every other channel is withheld when its value is blank. This one has no
+        // value to fill in: the thread is addressed by the seller's own id.
+        assertTrue(SellerContact(ContactChannel.IN_APP_MESSAGE).isUsable)
+    }
+
+    @Test
+    fun `an in-app row has no URI to hand to the platform`() {
+        val contact = SellerContact(ContactChannel.IN_APP_MESSAGE)
+        assertTrue(contact.channel.opensInApp)
+        assertFailsWith<IllegalArgumentException> { contact.toUri() }
+    }
+
+    @Test
+    fun `an in-app row keeps nothing a stray edit left in the value`() {
+        assertEquals("", ContactChannel.IN_APP_MESSAGE.normalize("0170 123 45 67"))
+    }
+
+    @Test
+    fun `only the in-app channel is answered in the app`() {
+        // The guard in toUri is keyed off this flag, so a new channel that forgets to
+        // set it would quietly start handing an empty URI to the platform.
+        assertEquals(
+            listOf(ContactChannel.IN_APP_MESSAGE),
+            ContactChannel.entries.filter { it.opensInApp }
+        )
+    }
+
+    @Test
+    fun `two in-app rows on seller and market collapse into one`() {
+        // They carry no value to tell apart, so the directory's dedupe must not show
+        // the buyer the same button twice.
+        val directory = SellerContactDirectory(
+            sellerContacts = listOf(SellerContact(ContactChannel.IN_APP_MESSAGE)),
+            marketContacts = mapOf("m1" to listOf(SellerContact(ContactChannel.IN_APP_MESSAGE))),
+        )
+        assertEquals(1, directory.resolveFor("m1").size)
     }
 
     // ===== Texting and mailbox lines are phone numbers with a different promise =====

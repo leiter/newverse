@@ -1005,7 +1005,16 @@ private fun AppScaffoldContent(
                         }
                     }
                     val onOpenContact: (SellerContact) -> Unit = { contact ->
-                        actionUriHandler.openUri(contact.toUri())
+                        // A channel the app answers itself never reaches the platform's
+                        // URI handler -- see ContactChannel.IN_APP_MESSAGE. A null route
+                        // means there is no thread to address yet (no buyer id, or the
+                        // seller config has not loaded), and the row does nothing rather
+                        // than navigating into a conversation keyed on an empty uid.
+                        if (contact.channel.opensInApp) {
+                            appState.sellerConversationRoute()?.let { navController.navigate(it) }
+                        } else {
+                            actionUriHandler.openUri(contact.toUri())
+                        }
                     }
                     val onOpenBrandOverride: (SellerUiAction) -> Unit = { action ->
                         actionUriHandler.openUri(action.toUri())

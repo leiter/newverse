@@ -73,6 +73,7 @@ import newverse.shared.generated.resources.app_tagline_full
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.together.newverse.domain.model.ContactChannel
+import com.together.newverse.domain.model.SellerContact
 import com.together.newverse.domain.model.SellerContactDirectory
 import com.together.newverse.ui.components.displayName
 import com.together.newverse.ui.components.icon
@@ -90,9 +91,22 @@ fun AboutScreenModern(
      * and shown to every buyer. The top bar is the shortcut and is narrower.
      */
     contacts: SellerContactDirectory = SellerContactDirectory(),
+    /**
+     * What to do about a contact the app answers itself rather than handing to the
+     * platform -- `ContactChannel.IN_APP_MESSAGE`, which opens the buyer's thread
+     * with the seller.
+     *
+     * Null means this build has nowhere to send it, and such rows are then left out
+     * of the list entirely rather than drawn as a button that does nothing. That is
+     * the sell flavor, which shows this same screen and whose user *is* the seller,
+     * and a buy build that has no seller or no signed-in buyer to address a thread
+     * with.
+     */
+    onOpenInAppMessage: (() -> Unit)? = null,
 ) {
     val scrollState = rememberScrollState()
     val uriHandler = LocalUriHandler.current
+
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -125,7 +139,11 @@ fun AboutScreenModern(
                 HeroSection()
 
                 // Contact Card
-                ContactCard(uriHandler = uriHandler, contacts = contacts)
+                ContactCard(
+                    uriHandler = uriHandler,
+                    contacts = contacts,
+                    onOpenInAppMessage = onOpenInAppMessage,
+                )
 
                 // Legal Information Card
                 LegalInfoCard()
@@ -205,7 +223,28 @@ private fun HeroSection() {
 private fun ContactCard(
     uriHandler: androidx.compose.ui.platform.UriHandler,
     contacts: SellerContactDirectory,
+    /** See [AboutScreenModern]; null leaves in-app rows out of the list. */
+    onOpenInAppMessage: (() -> Unit)? = null,
 ) {
+    // One decision about a row, made once for the two places that draw one.
+    val isShown: (SellerContact) -> Boolean = { contact ->
+        contact.isUsable && (!contact.channel.opensInApp || onOpenInAppMessage != null)
+    }
+    val openContact: (SellerContact) -> Unit = { contact ->
+        if (contact.channel.opensInApp) {
+            onOpenInAppMessage?.invoke()
+        } else {
+            uriHandler.openUri(contact.toUri())
+        }
+    }
+    // Whether anything would actually be drawn, which is not the same question as
+    // `SellerContactDirectory.isEmpty`: a directory holding nothing but an in-app row
+    // is not empty, and yet in a build with nowhere to send one -- the sell flavor,
+    // which shows this same screen -- every row would be filtered out and the card
+    // would stand there with a heading and no contacts. The fallback numbers belong
+    // in that case too.
+    val hasShownContacts = contacts.sellerContacts.any(isShown) ||
+        contacts.marketContacts.values.any { list -> list.any(isShown) }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -250,7 +289,7 @@ private fun ContactCard(
             val fallbackPhone = stringResource(Res.string.about_phone)
             val fallbackEmail = stringResource(Res.string.about_email)
 
-            if (contacts.isEmpty) {
+            if (!hasShownContacts) {
                 // Nothing published yet: the bundled defaults. Dial what is shown.
                 ContactLine(
                     icon = Icons.Default.Phone,
@@ -270,12 +309,17 @@ private fun ContactCard(
                     onClick = { uriHandler.openUri(ContactChannel.EMAIL.scheme + fallbackEmail) }
                 )
             } else {
-                contacts.sellerContacts.filter { it.isUsable }.forEach { contact ->
+                contacts.sellerContacts.filter(isShown).forEach { contact ->
                     ContactLine(
                         icon = contact.channel.icon(),
-                        text = contact.label.ifBlank { contact.value },
+                        // An in-app row stores no value, so the channel's own name is
+                        // all there is to fall back on when the seller left the label
+                        // blank -- a row reading "" would otherwise be a blank line.
+                        text = contact.label.ifBlank {
+                            contact.value.ifBlank { contact.channel.displayName() }
+                        },
                         actionLabel = contact.channel.displayName(),
-                        onClick = { uriHandler.openUri(contact.toUri()) }
+                        onClick = { openContact(contact) }
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                 }
@@ -283,7 +327,7 @@ private fun ContactCard(
                 // Each market as its own group — a stall's number only means
                 // something next to the stall's name.
                 contacts.marketContacts.forEach { (marketId, marketContacts) ->
-                    val usable = marketContacts.filter { it.isUsable }
+                    val usable = marketContacts.filter(isShown)
                     if (usable.isEmpty()) return@forEach
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
@@ -296,9 +340,11 @@ private fun ContactCard(
                     usable.forEach { contact ->
                         ContactLine(
                             icon = contact.channel.icon(),
-                            text = contact.label.ifBlank { contact.value },
+                            text = contact.label.ifBlank {
+                                contact.value.ifBlank { contact.channel.displayName() }
+                            },
                             actionLabel = contact.channel.displayName(),
-                            onClick = { uriHandler.openUri(contact.toUri()) }
+                            onClick = { openContact(contact) }
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                     }

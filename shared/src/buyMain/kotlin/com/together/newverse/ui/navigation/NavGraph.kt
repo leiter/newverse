@@ -149,6 +149,9 @@ fun NavGraph(
                 accessRequestDraft = appState.accessRequestDraft,
                 accessStatus = appState.accessStatus,
                 sellerContacts = appState.sellerContacts.sellerContacts.filter { it.isUsable },
+                onOpenInAppMessage = appState.sellerConversationRoute()?.let { route ->
+                    { navController.navigate(route) }
+                },
                 buyerId = appState.customerProfile.profile?.id ?: "",
                 orderReminder = appState.orderReminder,
                 reminderSchedule = appState.reminderSchedule,
