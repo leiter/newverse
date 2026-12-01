@@ -185,6 +185,7 @@ fun NavGraphBuilder.navGraph(
             isSaving = isSaving.value,
             onNotificationSettingsClick = onNavigateToNotificationSettings,
             onOpenInbox = { navController.navigate(NavRoutes.Sell.Inbox.route) },
+            onOpenConversations = { navController.navigate(NavRoutes.Sell.Conversations.route) },
             onLogout = onLogout,
             canChangePassword = appState.canChangePassword,
             changePasswordState = appState.changePassword,

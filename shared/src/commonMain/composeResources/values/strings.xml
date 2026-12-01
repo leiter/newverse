@@ -1441,6 +1441,7 @@
     <!-- Posteingang des Verkäufers -->
     <string name="inbox_title">Wünsche</string>
     <string name="inbox_open">Wünsche der Kunden</string>
+    <string name="conversations_open">Nachrichten der Kunden</string>
     <string name="inbox_empty">Noch keine Nachrichten.</string>
     <string name="inbox_anonymous">Ohne Namen</string>
     <string name="inbox_delete">Nachricht löschen</string>

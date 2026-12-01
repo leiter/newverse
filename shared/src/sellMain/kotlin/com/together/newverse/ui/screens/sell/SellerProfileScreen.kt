@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -48,6 +49,7 @@ import com.together.newverse.ui.state.core.AsyncState
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.button_save
 import newverse.shared.generated.resources.contact_section_market
+import newverse.shared.generated.resources.conversations_open
 import newverse.shared.generated.resources.contact_section_seller
 import newverse.shared.generated.resources.eligibility_title
 import newverse.shared.generated.resources.eligibility_summary_all
@@ -74,6 +76,12 @@ fun SellerProfileScreen(
     onNotificationSettingsClick: () -> Unit = {},
     /** Opens what customers have sent through a published message box. */
     onOpenInbox: () -> Unit = {},
+    /**
+     * Open the seller's conversation list. Separate from [onOpenInbox]: that one is
+     * the wishbox, which the seller can only read and delete, while this is the
+     * two-way thread a buyer opens from an `IN_APP_MESSAGE` contact row.
+     */
+    onOpenConversations: () -> Unit = {},
     onLogout: () -> Unit = {},
     /** Hidden unless the account is backed by a password. */
     canChangePassword: Boolean = false,
@@ -226,7 +234,8 @@ fun SellerProfileScreen(
                         isSaving = isSaving,
                         expanded = contactsExpanded,
                         onExpandedChange = { contactsExpanded = it },
-                        onSave = onSaveSellerContacts
+                        onSave = onSaveSellerContacts,
+                        onOpenConversations = onOpenConversations
                     )
 
                     // Sits beside the contacts, since both are things the seller
@@ -1079,6 +1088,7 @@ private fun SellerContactsCard(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     onSave: (List<SellerContact>) -> Unit,
+    onOpenConversations: () -> Unit = {},
 ) {
     // Re-seeded whenever the stored list changes, so a save elsewhere is picked up
     // rather than silently overwritten by a stale draft.
@@ -1108,6 +1118,24 @@ private fun SellerContactsCard(
             modifier = Modifier.align(Alignment.End)
         ) {
             Text(stringResource(Res.string.button_save))
+        }
+
+        // The replies, where the contact row that invites them is -- the same
+        // reasoning that puts the wishbox button inside the published-actions card.
+        // A "Nachricht in der App" row the seller publishes sends buyers into a
+        // thread, and until this button existed the thread was unreachable: the
+        // destination was registered in the nav graph with nothing navigating to it,
+        // and `AppDrawer`, which once listed every route, is no longer used by
+        // either flavor. The seller was being written to and could not answer.
+        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+        TextButton(onClick = onOpenConversations) {
+            Icon(
+                Icons.AutoMirrored.Filled.Message,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(stringResource(Res.string.conversations_open))
         }
     }
 }
