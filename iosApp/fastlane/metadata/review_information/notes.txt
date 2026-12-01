@@ -13,5 +13,7 @@ in the app -- customers pay on collection or delivery.
 The app is available in German and English and follows the device
 language.
 
-New in 1.0.3: when the search field on the home screen is tapped, the
-large product image at the top folds away so more results are visible.
+New in 1.0.4: on iPad, the home screen places the product card beside the
+search field. Tapping an empty area of a page dismisses the keyboard. The
+splash screen no longer has a minimum display time. There are no changes
+to accounts, data collection or payment.
