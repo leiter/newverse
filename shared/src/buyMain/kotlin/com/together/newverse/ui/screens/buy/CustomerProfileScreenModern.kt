@@ -91,6 +91,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.together.newverse.ui.adaptive.constrainedContentWidth
 import com.together.newverse.domain.model.AccessStatus
 import com.together.newverse.domain.model.Invitation
 import com.together.newverse.ui.screens.buy.components.AccessRequestSheet
@@ -413,6 +414,15 @@ fun CustomerProfileScreenModern(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        // On a tablet in landscape this page is 1280 dp wide, and a
+                        // card of profile fields stretched across all of it is a line
+                        // of text no one can follow and a label miles from its value.
+                        // Capped and centred at the same width as the forms this page
+                        // sits beside -- login, register, the seller's own profile --
+                        // so the gutters match. A no-op on a phone, which is narrower
+                        // than the cap. The gradient banner behind this stays full
+                        // width: it is the page's background, not its content.
+                        .constrainedContentWidth()
                         .verticalScroll(scrollState)
                         .padding(20.dp)
                         .padding(bottom = if (isEditing) 80.dp else 0.dp),
@@ -1358,7 +1368,11 @@ private fun SaveBottomBar(
     ) {
         Row(
             modifier = Modifier
-                .fillMaxWidth()
+                // The surface behind the bar spans the window -- it carries the
+                // shadow that lifts it off the page -- but the two buttons are
+                // held to the width of the content they belong to. At weight(1f)
+                // across a landscape tablet they were 600 dp wide each.
+                .constrainedContentWidth()
                 .padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
