@@ -920,47 +920,54 @@ private fun AppScaffoldContent(
                     // contacts, and About with them. See [BrandAction], and the seat
                     // itself further down beside the stand-in basket.
 
-                    // The way into the conversation with the seller, on Profile and
-                    // Home beside the contact shortcut.
+                    // Hidden 2026-12-02, on request: the top-bar way into the buyer's
+                    // message list (Buy.Messages), second from the right on Home and
+                    // Profile. The seller is reached through the "in app message"
+                    // contact row (brand menu, About, the access card), which opens the
+                    // same thread. To restore, uncomment the block below; the route, the
+                    // screen and the unread count it badges are all intact.
                     //
-                    // Restored because the seller can now start a conversation the
-                    // buyer did not ask for — "part of your order is short" — and a
-                    // message with no visible way in is a message the seller believes
-                    // was read. `doc/guides/stock-driven-availability-design.md` § "Telling a buyer their order is short".
-                    //
-                    // Gated on approval like the contact shortcut: an unapproved buyer
-                    // has no real orders, so nothing to be told about, and a free
-                    // channel into a small business from every anonymous installer is
-                    // the same inbound noise problem.
-                    if (appState.canContactSeller &&
-                        (currentRoute == NavRoutes.Buy.Profile.route || currentRoute == NavRoutes.Home.route)
-                    ) {
-                        Box(modifier = Modifier.padding(end = 8.dp)) {
-                            IconButton(onClick = {
-                                navController.navigate(NavRoutes.Buy.Messages.route) {
-                                    launchSingleTop = true
-                                }
-                            }) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.Message,
-                                    contentDescription = stringResource(Res.string.nav_messages),
-                                    tint = topBarColors.content
-                                )
-                            }
-                            if (appState.unreadMessageCount > 0) {
-                                Badge(
-                                    containerColor = MaterialTheme.colorScheme.tertiary,
-                                    contentColor = MaterialTheme.colorScheme.onTertiary,
-                                    modifier = Modifier.align(Alignment.TopEnd)
-                                ) {
-                                    Text(
-                                        text = appState.unreadMessageCount.toString(),
-                                        style = MaterialTheme.typography.labelSmall
-                                    )
-                                }
-                            }
-                        }
-                    }
+                    // // The way into the conversation with the seller, on Profile and
+                    // // Home beside the contact shortcut.
+                    // //
+                    // // Restored because the seller can now start a conversation the
+                    // // buyer did not ask for — "part of your order is short" — and a
+                    // // message with no visible way in is a message the seller believes
+                    // // was read. `doc/guides/stock-driven-availability-design.md` § "Telling a buyer their order is short".
+                    // //
+                    // // Gated on approval like the contact shortcut: an unapproved buyer
+                    // // has no real orders, so nothing to be told about, and a free
+                    // // channel into a small business from every anonymous installer is
+                    // // the same inbound noise problem.
+                    // if (appState.canContactSeller &&
+                    //     (currentRoute == NavRoutes.Buy.Profile.route || currentRoute == NavRoutes.Home.route)
+                    // ) {
+                    //     Box(modifier = Modifier.padding(end = 8.dp)) {
+                    //         IconButton(onClick = {
+                    //             navController.navigate(NavRoutes.Buy.Messages.route) {
+                    //                 launchSingleTop = true
+                    //             }
+                    //         }) {
+                    //             Icon(
+                    //                 imageVector = Icons.AutoMirrored.Filled.Message,
+                    //                 contentDescription = stringResource(Res.string.nav_messages),
+                    //                 tint = topBarColors.content
+                    //             )
+                    //         }
+                    //         if (appState.unreadMessageCount > 0) {
+                    //             Badge(
+                    //                 containerColor = MaterialTheme.colorScheme.tertiary,
+                    //                 contentColor = MaterialTheme.colorScheme.onTertiary,
+                    //                 modifier = Modifier.align(Alignment.TopEnd)
+                    //             ) {
+                    //                 Text(
+                    //                     text = appState.unreadMessageCount.toString(),
+                    //                     style = MaterialTheme.typography.labelSmall
+                    //                 )
+                    //             }
+                    //         }
+                    //     }
+                    // }
 
                     // The basket, last and therefore outermost -- and it stays last.
                     // Everything above it either comes and goes with the route or is
