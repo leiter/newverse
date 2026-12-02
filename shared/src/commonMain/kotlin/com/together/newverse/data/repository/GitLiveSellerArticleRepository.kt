@@ -5,6 +5,7 @@ import com.together.newverse.domain.model.ArticlePublication
 import com.together.newverse.domain.model.SellerArticle
 import com.together.newverse.domain.repository.AuthRepository
 import com.together.newverse.domain.repository.SellerArticleRepository
+import com.together.newverse.data.firebase.updateChildrenAt
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.database.DataSnapshot
 import dev.gitlive.firebase.database.database
@@ -32,7 +33,6 @@ class GitLiveSellerArticleRepository(
     }
 
     private val database = Firebase.database
-    private val rootRef = database.reference()
 
     override fun observeSellerArticles(sellerId: String): Flow<List<SellerArticle>> {
         require(sellerId.isNotEmpty()) { "sellerId must not be empty" }
@@ -105,7 +105,7 @@ class GitLiveSellerArticleRepository(
             val update = articles.zip(ids).fold(emptyMap<String, Any?>()) { acc, (article, id) ->
                 acc + ArticleNodes.saveUpdate(sellerId, id, article)
             }
-            rootRef.updateChildren(update)
+            updateChildrenAt("", update)
 
             val withSellerData = articles.count { it.sellerData != null }
             Log.d(TAG) { "saveSellerArticles: saved ${ids.size} article(s), $withSellerData with seller-only data" }
@@ -127,7 +127,7 @@ class GitLiveSellerArticleRepository(
             }
             if (publication.isEmpty()) return Result.success(Unit)
 
-            rootRef.updateChildren(ArticleNodes.publicationUpdate(sellerId, publication))
+            updateChildrenAt("", ArticleNodes.publicationUpdate(sellerId, publication))
             Log.d(TAG) { "setArticlePublication: ${publication.size} article(s) -> $publication" }
             Result.success(Unit)
         } catch (e: Exception) {
@@ -142,7 +142,7 @@ class GitLiveSellerArticleRepository(
             if (authRepository.getCurrentUserId() == null) {
                 return Result.failure(Exception("User not authenticated"))
             }
-            rootRef.updateChildren(ArticleNodes.deleteUpdate(sellerId, articleId))
+            updateChildrenAt("", ArticleNodes.deleteUpdate(sellerId, articleId))
             Result.success(Unit)
         } catch (e: Exception) {
             e.rethrowIfCancellation()

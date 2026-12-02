@@ -9,6 +9,7 @@ import com.together.newverse.domain.model.SellerContact
 import com.together.newverse.domain.repository.MarketRepository
 import com.together.newverse.util.Log
 import com.together.newverse.util.rethrowIfCancellation
+import com.together.newverse.data.firebase.setValueAt
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.database.database
 import kotlinx.coroutines.flow.Flow
@@ -65,7 +66,7 @@ class GitLiveMarketRepository : MarketRepository {
     override suspend fun saveMarket(sellerId: String, market: Market): Result<Unit> {
         return try {
             require(market.id.isNotEmpty()) { "a market needs an id before it can be saved" }
-            marketsRef.child(sellerId).child(market.id).setValue(marketToMap(market))
+            setValueAt("markets/$sellerId/${market.id}", marketToMap(market))
             Result.success(Unit)
         } catch (e: Exception) {
             e.rethrowIfCancellation()
@@ -76,7 +77,7 @@ class GitLiveMarketRepository : MarketRepository {
 
     override suspend fun deactivateMarket(sellerId: String, marketId: String): Result<Unit> {
         return try {
-            marketsRef.child(sellerId).child(marketId).child("active").setValue(false)
+            setValueAt("markets/$sellerId/$marketId/active", false)
             Result.success(Unit)
         } catch (e: Exception) {
             e.rethrowIfCancellation()
@@ -96,7 +97,7 @@ class GitLiveMarketRepository : MarketRepository {
             // Add-only. A market already in the node was written by the app or the
             // migration script, and is newer than whatever the profile list holds.
             val missing = legacy.filter { it.id.isNotEmpty() && it.id !in existing }
-            missing.forEach { marketsRef.child(sellerId).child(it.id).setValue(marketToMap(it)) }
+            missing.forEach { setValueAt("markets/$sellerId/${it.id}", marketToMap(it)) }
 
             if (missing.isNotEmpty()) {
                 Log.d(TAG) { "migrateLegacyMarkets: moved ${missing.size} market(s) for $sellerId" }

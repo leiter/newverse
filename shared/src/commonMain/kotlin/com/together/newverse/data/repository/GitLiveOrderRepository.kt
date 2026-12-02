@@ -16,6 +16,8 @@ import com.together.newverse.domain.model.statusAfterTransition
 import com.together.newverse.domain.repository.AuthRepository
 import com.together.newverse.domain.repository.OrderRepository
 import com.together.newverse.domain.repository.ProfileRepository
+import com.together.newverse.data.firebase.setValueAt
+import com.together.newverse.data.firebase.updateChildrenAt
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.database.DataSnapshot
 import dev.gitlive.firebase.database.database
@@ -65,6 +67,8 @@ class GitLiveOrderRepository(
     private val demoOrdersRootRef = database.reference(DEMO_ORDERS_ROOT)
 
     private fun rootRef(isDemo: Boolean) = if (isDemo) demoOrdersRootRef else ordersRootRef
+
+    private fun rootName(isDemo: Boolean) = if (isDemo) DEMO_ORDERS_ROOT else ORDERS_ROOT
 
     // Cache for orders
     private val ordersCache = mutableMapOf<String, Order>()
@@ -299,7 +303,7 @@ class GitLiveOrderRepository(
             val dateRef = rootRef(order.origin.isDemo).child(targetSellerId).child(dateString)
 
             // Determine order ID and reference based on whether this is a new order
-            val (orderId, orderRef) = if (order.id.isEmpty()) {
+            val (orderId, _) = if (order.id.isEmpty()) {
                 // New order: use push() to get Firebase auto-generated ID
                 val newOrderRef = dateRef.push()
                 val newOrderId = newOrderRef.key ?: "order_${Clock.System.now().toEpochMilliseconds()}"
@@ -321,8 +325,9 @@ class GitLiveOrderRepository(
             // Convert to map for Firebase
             val orderMap = orderToMap(finalOrder)
 
-            // Save to GitLive Firebase using setValue
-            orderRef.setValue(orderMap)
+            // Through setValueAt: the order carries booleans (notFavourite), which
+            // GitLive would store as numbers from iOS.
+            setValueAt("${rootName(order.origin.isDemo)}/$targetSellerId/$dateString/$orderId", orderMap)
 
             // File it in the buyer's index, which is the only way they can find it.
             indexOrderForBuyer(dateString, orderId)
@@ -371,8 +376,7 @@ class GitLiveOrderRepository(
             val orderMap = orderToMap(placed)
 
             // Save to GitLive Firebase using the existing order ID
-            val orderRef = rootRef(placed.origin.isDemo).child(targetSellerId).child(dateString).child(placed.id)
-            orderRef.setValue(orderMap)
+            setValueAt("${rootName(placed.origin.isDemo)}/$targetSellerId/$dateString/${placed.id}", orderMap)
 
             // An edit has to file the order too. It used to assume the entry was already
             // there from placing it, which fails for an order that was deleted and saved
@@ -429,7 +433,7 @@ class GitLiveOrderRepository(
                     val orderMap = orderToMap(cancelledOrder)
 
                     // Save back to Firebase
-                    orderRef.setValue(orderMap)
+                    setValueAt(path, orderMap)
 
                     // Update cache
                     ordersCache[orderId] = cancelledOrder
@@ -799,8 +803,7 @@ class GitLiveOrderRepository(
         return try {
             Log.d(TAG) { "hideOrderForSeller: START - orderId=$orderId" }
 
-            val orderRef = ordersRootRef.child(sellerId).child(date).child(orderId).child("hiddenBySeller")
-            orderRef.setValue(true)
+            setValueAt("$ORDERS_ROOT/$sellerId/$date/$orderId/hiddenBySeller", true)
 
             Log.d(TAG) { "hideOrderForSeller: Success" }
             Result.success(true)
@@ -821,8 +824,7 @@ class GitLiveOrderRepository(
         return try {
             Log.d(TAG) { "hideOrderForBuyer: START - orderId=$orderId, isDemo=$isDemo" }
 
-            val orderRef = rootRef(isDemo).child(sellerId).child(date).child(orderId).child("hiddenByBuyer")
-            orderRef.setValue(true)
+            setValueAt("${rootName(isDemo)}/$sellerId/$date/$orderId/hiddenByBuyer", true)
 
             Log.d(TAG) { "hideOrderForBuyer: Success" }
             Result.success(true)
@@ -966,7 +968,7 @@ class GitLiveOrderRepository(
                 return Result.success(result)
             }
 
-            rootRef.updateChildren(update)
+            updateChildrenAt("", update)
 
             Log.d(TAG) {
                 "transitionDemoOrders: moved ${transitioned.size} order(s), $expired past pickup dropped, " +

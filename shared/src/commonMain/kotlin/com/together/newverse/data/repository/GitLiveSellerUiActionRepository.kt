@@ -10,6 +10,7 @@ import com.together.newverse.domain.model.SellerUiAction
 import com.together.newverse.domain.repository.SellerUiActionRepository
 import com.together.newverse.util.Log
 import com.together.newverse.util.rethrowIfCancellation
+import com.together.newverse.data.firebase.setValueAt
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.database.database
 import kotlinx.coroutines.flow.Flow
@@ -100,7 +101,7 @@ class GitLiveSellerUiActionRepository : SellerUiActionRepository {
                 // can hold. For an ANNOUNCE this only trims.
                 value = typed.kind.normalize(typed.value).take(SellerUiAction.MAX_VALUE_LENGTH)
             )
-            actionsRef.child(sellerId).child(id).setValue(actionToMap(stored))
+            setValueAt("seller_ui_actions/$sellerId/$id", actionToMap(stored))
             Log.d(TAG) { "saveAction: $id -> ${stored.location} for $sellerId" }
             Result.success(stored)
         } catch (e: Exception) {

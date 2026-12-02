@@ -14,6 +14,7 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import com.together.newverse.util.Log
 import com.together.newverse.util.rethrowIfCancellation
+import com.together.newverse.data.firebase.setValueAt
 
 /**
  * Firebase Realtime Database implementation of MessageRepository.
@@ -127,14 +128,19 @@ class GitLiveMessageRepository : MessageRepository {
             // Write the message as a single map. The security rules only accept a
             // message that arrives complete with its senderId; writing field by
             // field would be rejected from the second field onwards.
+            //
+            // No `isRead` in it: a message nobody has marked is unread, so the field
+            // is only ever written by markAsRead. It used to be sent as `false`, and
+            // the rule on `isRead` accepts only a boolean -- which iOS does not send
+            // through GitLive (see setValueAt), so every message from iOS was refused
+            // whole, appeared for a moment and vanished.
             messagesRef.child(conversationId).child(messageId).setValue(
                 mapOf(
                     "id" to messageId,
                     "senderId" to senderId,
                     "senderName" to senderName,
                     "text" to text,
-                    "timestamp" to now,
-                    "isRead" to false
+                    "timestamp" to now
                 )
             )
 
@@ -188,8 +194,9 @@ class GitLiveMessageRepository : MessageRepository {
                     // Mark as read if message is from other user and not yet read
                     if (msgSenderId != userId && !isRead) {
                         val msgId = child.key ?: return@forEach
-                        messagesRef.child(conversationId).child(msgId)
-                            .child("isRead").setValue(true)
+                        // Through setValueAt, so iOS writes a real boolean: the
+                        // rule on `isRead` refuses anything else.
+                        setValueAt("messages/$conversationId/$msgId/isRead", true)
                     }
                 } catch (e: Exception) {
                     e.rethrowIfCancellation()
@@ -372,16 +379,33 @@ class GitLiveMessageRepository : MessageRepository {
         )
     }
 
+    /**
+     * Every field is read as optional, because "missing" does not look the same on
+     * both platforms. On Android `value<String>()` of an absent child throws, and the
+     * old `catch` supplied the fallback. On iOS it returns `null` -- typed as a
+     * non-null `String` -- so no fallback ran: a message without an `id` got a null
+     * id, two of them made the list's item keys collide, and the conversation screen
+     * crashed on opening. A message without `senderId` is still skipped, as before.
+     */
     private fun parseMessage(conversationId: String, snapshot: DataSnapshot): Message {
+        val senderId = snapshot.optional<String>("senderId")
+            ?: throw IllegalStateException("message ${snapshot.key} has no senderId")
         return Message(
-            id = try { snapshot.child("id").value<String>() } catch (e: Exception) { snapshot.key ?: "" },
+            id = snapshot.optional<String>("id")?.takeIf { it.isNotEmpty() } ?: snapshot.key.orEmpty(),
             conversationId = conversationId,
-            senderId = snapshot.child("senderId").value<String>(),
-            senderName = try { snapshot.child("senderName").value<String>() } catch (e: Exception) { "" },
-            text = snapshot.child("text").value<String>(),
-            timestamp = snapshot.child("timestamp").value<Long>(),
-            isRead = try { snapshot.child("isRead").value<Boolean>() } catch (e: Exception) { false }
+            senderId = senderId,
+            senderName = snapshot.optional<String>("senderName").orEmpty(),
+            text = snapshot.optional<String>("text").orEmpty(),
+            timestamp = snapshot.optional<Long>("timestamp") ?: 0L,
+            // Absent means unread: new messages are written without it.
+            isRead = snapshot.optional<Boolean>("isRead") ?: false
         )
+    }
+
+    private inline fun <reified T> DataSnapshot.optional(name: String): T? = try {
+        child(name).takeIf { it.exists }?.value<T?>()
+    } catch (e: Exception) {
+        null
     }
 }
 

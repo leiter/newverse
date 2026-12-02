@@ -22,6 +22,8 @@ import com.together.newverse.domain.repository.AuthRepository
 import com.together.newverse.domain.repository.ProfileRepository
 import com.together.newverse.util.Log
 import com.together.newverse.util.rethrowIfCancellation
+import com.together.newverse.data.firebase.setValueAt
+import com.together.newverse.data.firebase.updateChildrenAt
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.database.DataSnapshot
 import dev.gitlive.firebase.database.database
@@ -209,7 +211,10 @@ class GitLiveProfileRepository(
             // Save to GitLive Firebase. updateChildren (not setValue) so this only touches
             // the fields this profile model knows about, leaving sibling children written
             // by other flows - e.g. linkedSellerIds from submitAccessRequest - untouched.
-            buyersRef.child(userId).updateChildren(profileMap)
+            //
+            // Through updateChildrenAt: the profile carries booleans (anonymous,
+            // isSelfPickup), which GitLive would store as numbers from iOS.
+            updateChildrenAt("buyer_profile/$userId", profileMap)
 
             // Update local cache
             val previousDisplayName = _buyerProfile.value?.displayName
@@ -394,8 +399,9 @@ class GitLiveProfileRepository(
             // Convert to map for Firebase
             val profileMap = sellerProfileToMap(profile)
 
-            // Save to GitLive Firebase
-            sellersRef.child(profile.id).setValue(profileMap)
+            // Through setValueAt: each market carries allowsDelivery, which GitLive
+            // would store as a number from iOS.
+            setValueAt("seller_profile/${profile.id}", profileMap)
 
             // Update cache
             sellerProfileCache[profile.id] = profile
