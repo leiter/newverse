@@ -21,6 +21,9 @@ const WEEKDAY_ORDER = [
 /** The market the visitor last looked at, so a reload does not reset the choice. */
 const STORAGE_KEY = "sortiment.market";
 
+/** The app's drawable, copied into this folder. See placeholder(). */
+const PLACEHOLDER = "place_holder_landscape.png";
+
 let catalogue = null;
 
 async function start() {
@@ -236,28 +239,44 @@ function priceFor(article, market) {
 }
 
 function photo(article) {
-  if (article.imageUrl) {
-    const img = document.createElement("img");
-    img.className = "photo";
-    img.loading = "lazy";
-    img.decoding = "async";
-    img.src = article.imageUrl;
-    // The name below carries the meaning; the photograph is decoration. An empty
-    // alt is what tells a screen reader to skip it rather than read a URL.
-    img.alt = "";
-    // A Storage URL whose token was rotated would otherwise leave a broken icon.
-    img.addEventListener("error", () => img.replaceWith(placeholder(article)));
-    return img;
-  }
-  return placeholder(article);
+  if (!article.imageUrl) return placeholder();
+
+  const img = document.createElement("img");
+  img.className = "photo";
+  img.loading = "lazy";
+  img.decoding = "async";
+  img.src = article.imageUrl;
+  // The name below carries the meaning; the photograph is decoration. An empty
+  // alt is what tells a screen reader to skip it rather than read a URL.
+  img.alt = "";
+  // A Storage URL whose token was rotated would otherwise leave a broken icon.
+  // The app does the same thing: SubcomposeAsyncImage falls back to the very same
+  // drawable on an error as it uses for an article with no picture at all.
+  img.addEventListener("error", () => img.replaceWith(placeholder()));
+  return img;
 }
 
-function placeholder(article) {
-  const box = document.createElement("div");
-  box.className = "photo-missing";
-  box.setAttribute("aria-hidden", "true");
-  box.textContent = (article.name || "?").trim().charAt(0).toUpperCase();
-  return box;
+/**
+ * The app's own placeholder, copied byte for byte from
+ * `shared/src/commonMain/composeResources/drawable/place_holder_landscape.png`
+ * (`ProductImage`, both its empty-url and its error branch). A test fails if the two
+ * files drift apart.
+ *
+ * Decorative: `aria-hidden` rather than alt text, because a screen reader announcing
+ * "a market stall" for every article without a photograph is noise, not information.
+ */
+function placeholder() {
+  const img = document.createElement("img");
+  img.className = "photo";
+  img.src = PLACEHOLDER;
+  img.alt = "";
+  img.setAttribute("aria-hidden", "true");
+  img.loading = "lazy";
+  img.decoding = "async";
+  // Whatever happens, this one does not get replaced again: a placeholder that
+  // fails to load must not start a loop.
+  img.addEventListener("error", () => img.remove(), { once: true });
+  return img;
 }
 
 function renderAsOf() {

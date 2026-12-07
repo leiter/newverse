@@ -178,20 +178,6 @@ main {
   display: block;
 }
 
-/* Stands in for a photograph that does not exist yet: the first letter of the
-   name on a soil-coloured tile, rather than a broken-image icon. */
-.card .photo-missing {
-  width: 100%;
-  height: 120px;
-  border-radius: 12px;
-  background: var(--surface-variant);
-  color: var(--potato);
-  display: grid;
-  place-items: center;
-  font-size: 2.25rem;
-  font-weight: 600;
-  user-select: none;
-}
 
 .card h3 {
   font-size: 1rem;

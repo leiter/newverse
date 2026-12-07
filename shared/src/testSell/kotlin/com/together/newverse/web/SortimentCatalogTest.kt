@@ -211,6 +211,30 @@ class SortimentCatalogTest {
         assertTrue(impressumJson().contains("Marco"), "and it reaches the document")
     }
 
+    /**
+     * The page's placeholder is the app's placeholder.
+     *
+     * `ProductImage` shows `place_holder_landscape.png` both for an article with no
+     * picture and for one whose Storage URL fails; the page copies that file so it
+     * can serve it as a static asset. A copy drifts unless something notices, and a
+     * shop window falling back to a different picture than the app is exactly the
+     * kind of small wrongness nobody reports.
+     */
+    @Test
+    fun `the page falls back to the same picture the app does`() {
+        val root = repoRoot()
+        val inApp = File(root, "shared/src/commonMain/composeResources/drawable/place_holder_landscape.png")
+        val onPage = File(root, "web/sortiment/place_holder_landscape.png")
+
+        assertTrue(inApp.isFile, "the app's placeholder is where ProductImage expects it")
+        assertTrue(onPage.isFile, "the page carries its own copy to serve")
+        assertTrue(
+            inApp.readBytes().contentEquals(onPage.readBytes()),
+            "web/sortiment/place_holder_landscape.png has drifted from the app's drawable; " +
+                "copy it across again"
+        )
+    }
+
     // --- the document ---------------------------------------------------------
 
     private fun catalogJson(

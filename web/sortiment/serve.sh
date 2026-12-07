@@ -19,7 +19,7 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 
 if [ ! -f "${DIR}/catalog.json" ]; then
 	echo "catalog.json fehlt. Erzeugen mit:" >&2
-	echo "  ./gradlew :shared:testSellDebugUnitTest --tests '*SortimentCatalogTest'" >&2
+	echo "  ./gradlew :shared:testSellDebugUnitTest --tests '*SortimentCatalogTest' --rerun" >&2
 	exit 1
 fi
 

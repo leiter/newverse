@@ -80,5 +80,5 @@ __pycache__/
 # The generated Sortiment catalogue. Not committed on purpose: a run against the
 # production dump would otherwise put the live shelf and its prices into git by
 # accident. Regenerate it with
-#   ./gradlew :shared:testSellDebugUnitTest --tests '*SortimentCatalogTest'
+#   ./gradlew :shared:testSellDebugUnitTest --tests '*SortimentCatalogTest' --rerun
 web/sortiment/catalog.json

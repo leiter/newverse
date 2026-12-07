@@ -288,6 +288,19 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
+
+            // Gradle's own -D properties do not reach the test JVM. The Sortiment
+            // generator (SortimentCatalogTest) is configured that way -- which dump
+            // to read, whose catalogue it is -- so without this forwarding the
+            // documented `-Dsortiment.articles=...` silently does nothing and the
+            // generator quietly falls back to the sample fixtures. Named explicitly
+            // rather than forwarding everything: the whole environment leaking into
+            // a test run is how a test starts passing for a reason nobody can see.
+            all { test ->
+                for (key in listOf("sortiment.articles", "sortiment.markets", "sortiment.seller")) {
+                    System.getProperty(key)?.let { test.systemProperty(key, it) }
+                }
+            }
         }
     }
 

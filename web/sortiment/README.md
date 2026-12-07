@@ -13,12 +13,18 @@ screen, as four static files. Design and the decisions behind it:
 ## Look at it
 
 ```bash
-./gradlew :shared:testSellDebugUnitTest --tests '*SortimentCatalogTest'   # writes catalog.json
+./gradlew :shared:testSellDebugUnitTest --tests '*SortimentCatalogTest' --rerun   # writes catalog.json
 web/sortiment/serve.sh                                                    # http://localhost:8099
 ```
 
 `file://` will not work: `app.js` fetches `catalog.json`, which a `file://` origin
 refuses as cross-origin. Hence the one-line server.
+
+**`--rerun` is not optional.** The dumps the generator reads are not declared Gradle
+inputs, so without it Gradle finds the test task up to date, skips it, and leaves
+whatever `catalog.json` was there before — which looks exactly like a generator that
+ran and produced the wrong answer. The flag reruns that task alone; `--rerun-tasks`
+would rebuild the world.
 
 With no exported data present it builds the page from the committed fixtures in
 `sample/` — invented articles and two invented markets, one of them carrying price
@@ -30,11 +36,14 @@ buildable on a clean checkout with no credentials.
 ```bash
 firebase database:get /articles/<sellerId> --project prod > tmp/prod-articles.json
 firebase database:get /markets/<sellerId>  --project prod > tmp/prod-markets.json
-./gradlew :shared:testSellDebugUnitTest --tests '*SortimentCatalogTest'
+./gradlew :shared:testSellDebugUnitTest --tests '*SortimentCatalogTest' --rerun
 ```
 
 Those two paths are the defaults; override with `-Dsortiment.articles=…`,
-`-Dsortiment.markets=…`, `-Dsortiment.seller=…`. Use `--project dev` for the dev
+`-Dsortiment.markets=…`, `-Dsortiment.seller=…` (forwarded to the test JVM by the
+`testOptions` block in `shared/build.gradle.kts` — Gradle does not pass its own `-D`
+properties through, so without that forwarding the override would silently do
+nothing). Use `--project dev` for the dev
 database. The seller id is read from the dump when it is keyed by one seller, and is
 never defaulted to a hardcoded production id — that is the trap `DEFAULT_SELLER_ID`
 fell into on 2026-10-08, when a dev id in a release build showed an empty catalogue.
