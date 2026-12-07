@@ -52,6 +52,25 @@ The export uses admin credentials through the Firebase CLI, so the page's existe
 needs no security-rule change: `/articles` stays at `.read: auth != null` and nothing
 public-facing ever touches the database.
 
+## Check the photographs before publishing
+
+```bash
+./gradlew :shared:testSellDebugUnitTest --tests '*SortimentCatalogTest' --rerun \
+    -Dsortiment.checkImages=true
+```
+
+Off by default, because a unit test that reaches the network is one that fails on a
+train. It only reports; it never fails the build.
+
+`Article.imageUrl` is a Firebase Storage download URL with a token in it. The object
+can be deleted or the token rotated long after the article row last changed, so
+**nothing in the database knows the picture has gone** — the row still looks complete.
+The first production run found **five of thirty returning 403**: Braeburn Apfel,
+Charneaux, Goldmarie Kartoffel, Havelländer Sauerkraut, Karelia Kartoffel. The page
+falls back to the placeholder for those, and so does the buy app, which is the louder
+half of the finding: buyers see the same gap today. Fixing it means re-uploading the
+photo in the seller app; nothing on this page can repair it.
+
 ## What the live data looks like
 
 First run against the production dump, 2026-12-07: **30 articles on sale out of 99**,

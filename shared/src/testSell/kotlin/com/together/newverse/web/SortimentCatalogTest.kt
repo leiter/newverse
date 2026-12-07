@@ -9,6 +9,8 @@ import com.together.newverse.domain.model.ResolvedPrice
 import com.together.newverse.domain.model.resolvePrice
 import com.together.newverse.util.formatPrice
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import javax.xml.parsers.DocumentBuilderFactory
 import java.time.Instant
 import java.time.ZoneId
@@ -109,6 +111,8 @@ class SortimentCatalogTest {
         println()
         println("  -> ${out.path}")
         println("     ansehen mit: web/sortiment/serve.sh")
+
+        reportUnreachableImages(onSale)
     }
 
     /** The page may only ever quote what [resolvePrice] says, per market. */
@@ -233,6 +237,61 @@ class SortimentCatalogTest {
             "web/sortiment/place_holder_landscape.png has drifted from the app's drawable; " +
                 "copy it across again"
         )
+    }
+
+    /**
+     * Which product photographs the page cannot actually load.
+     *
+     * Off unless `-Dsortiment.checkImages=true`, because a unit test that reaches the
+     * network is a test that fails on a train. On purpose it only *reports*: a
+     * revoked image is the seller's to fix by re-uploading, not a reason to refuse to
+     * build the page, and the page already falls back to the same placeholder the app
+     * uses.
+     *
+     * Worth running before publishing. `Article.imageUrl` is a Firebase Storage
+     * download URL with a token in it; the object can be deleted or the token rotated
+     * long after the article row stops changing, so nothing in the database knows the
+     * picture has gone. The first production run found five of thirty returning 403 —
+     * and the buy app shows the same gap for them, which is the louder half of the
+     * finding.
+     */
+    private fun reportUnreachableImages(articles: List<Article>) {
+        if (System.getProperty("sortiment.checkImages") != "true") {
+            println("  Bilder nicht geprüft (-Dsortiment.checkImages=true prüft sie)")
+            return
+        }
+
+        val broken = articles.filter { it.imageUrl.isNotBlank() }
+            .mapNotNull { article ->
+                val status = statusOf(article.imageUrl)
+                if (status in 200..399) null else article.productName to status
+            }
+
+        println()
+        if (broken.isEmpty()) {
+            println("  Bilder: alle ${articles.count { it.imageUrl.isNotBlank() }} erreichbar")
+            return
+        }
+        println("  Bilder: ${broken.size} von ${articles.size} nicht erreichbar —")
+        println("  diese zeigen das Platzhalterbild, in der App genauso wie auf der Seite:")
+        for ((name, status) in broken) println("    ${status.toString().padEnd(5)} $name")
+    }
+
+    /** `-1` when the host could not be reached at all, which is not the same as a 404. */
+    private fun statusOf(url: String): Int = try {
+        (URL(url).openConnection() as HttpURLConnection).run {
+            requestMethod = "HEAD"
+            connectTimeout = 10_000
+            readTimeout = 10_000
+            instanceFollowRedirects = true
+            try {
+                responseCode
+            } finally {
+                disconnect()
+            }
+        }
+    } catch (e: Exception) {
+        -1
     }
 
     // --- the document ---------------------------------------------------------
@@ -506,9 +565,22 @@ class SortimentCatalogTest {
      * generator nobody will run.
      */
     private fun inputFile(root: File, property: String, default: String, sampleName: String): File {
-        val configured = File(root, System.getProperty(property) ?: default)
+        val configured = resolve(root, System.getProperty(property) ?: default)
         if (configured.isFile) return configured
         return File(root, "$SAMPLE_DIR/$sampleName")
+    }
+
+    /**
+     * A configured path, relative to the repository or absolute.
+     *
+     * `File(parent, child)` treats an absolute child as relative anyway, so
+     * `-Dsortiment.articles=/tmp/dump.json` resolved to `<repo>/tmp/dump.json`, found
+     * nothing, and fell back to the sample fixtures without a word -- a page that
+     * looks generated and is not.
+     */
+    private fun resolve(root: File, path: String): File {
+        val asGiven = File(path)
+        return if (asGiven.isAbsolute) asGiven else File(root, path)
     }
 
     /** The dump's own age, which is the age of the answer the page gives. */

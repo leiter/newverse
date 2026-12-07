@@ -297,7 +297,9 @@ android {
             // rather than forwarding everything: the whole environment leaking into
             // a test run is how a test starts passing for a reason nobody can see.
             all { test ->
-                for (key in listOf("sortiment.articles", "sortiment.markets", "sortiment.seller")) {
+                for (key in listOf(
+                    "sortiment.articles", "sortiment.markets", "sortiment.seller", "sortiment.checkImages",
+                )) {
                     System.getProperty(key)?.let { test.systemProperty(key, it) }
                 }
             }
