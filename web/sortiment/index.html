@@ -36,8 +36,11 @@
 
 <main>
   <section class="markets" id="market-section" hidden>
-    <label for="market">Markt</label>
-    <select id="market"></select>
+    <label for="market" id="market-label">Markt</label>
+    <!-- One market is not a choice: the dropdown is hidden and the name is written
+         out here instead, so the page never shows an empty combobox. -->
+    <p class="market-single" id="market-single" hidden></p>
+    <select id="market" hidden></select>
     <p class="market-when" id="market-when"></p>
   </section>
 

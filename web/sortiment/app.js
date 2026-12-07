@@ -49,11 +49,25 @@ async function start() {
 
 function buildMarketPicker() {
   const markets = catalogue.markets || [];
-  // One market is not a choice, and no market is not a picker: in both cases the
-  // dropdown would be furniture that explains nothing.
-  if (markets.length < 2) {
-    if (markets.length === 1) describeMarket(markets[0]);
-    document.getElementById("market-section").hidden = markets.length !== 1;
+  const section = document.getElementById("market-section");
+
+  // No market at all: nothing to say, so no furniture saying it.
+  if (markets.length === 0) {
+    section.hidden = true;
+    return;
+  }
+
+  // Exactly one: the name is written out and the dropdown stays hidden. An empty
+  // <select> with a single invisible option reads as a broken control, which is
+  // what the seller's live data produced -- two of their three markets are
+  // deactivated, so only one survives the active filter.
+  if (markets.length === 1) {
+    const single = document.getElementById("market-single");
+    single.textContent = markets[0].name;
+    single.hidden = false;
+    document.getElementById("market-label").htmlFor = "";
+    section.hidden = false;
+    describeMarket(markets[0]);
     return;
   }
 
@@ -74,7 +88,8 @@ function buildMarketPicker() {
     render();
   });
 
-  document.getElementById("market-section").hidden = false;
+  select.hidden = false;
+  section.hidden = false;
   describeMarket(selectedMarket());
 }
 

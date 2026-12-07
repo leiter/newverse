@@ -43,6 +43,26 @@ The export uses admin credentials through the Firebase CLI, so the page's existe
 needs no security-rule change: `/articles` stays at `.read: auth != null` and nothing
 public-facing ever touches the database.
 
+## What the live data looks like
+
+First run against the production dump, 2026-12-07: **30 articles on sale out of 99**,
+and **one** market — the seller's three markets include two deactivated ones, and
+deactivated markets are dropped, not listed. So on real data there is no picker: the
+single market's name is written out instead, and the dropdown stays hidden.
+
+That active market carries **no price conditions**, so every published price is the
+base price. The per-market pricing path is therefore exercised by the sample fixtures
+and by `every published price is the real resolved price`, not by production data —
+worth knowing before assuming the market picker has been seen working on the real
+catalogue.
+
+One consequence of matching the app exactly: the **BIO badge almost never fires**.
+`ModernProductCard` derives it from the product *name*, and this catalogue puts the
+certification in `detailInfo` instead ("EG-Bio Spanien", "Waldpferdehof Demeter"). The
+page is right to agree with the app, but on this data the badge is close to dead
+weight — if it should fire on `detailInfo` too, that is a change to the app's rule
+first and to the generator second, never to the page alone.
+
 ## The files
 
 | File | What it is |

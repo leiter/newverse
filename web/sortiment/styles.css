@@ -342,3 +342,10 @@ footer p {
 #vat {
   color: var(--ink);
 }
+
+.market-single {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+}

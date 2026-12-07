@@ -97,7 +97,7 @@ class SortimentCatalogTest {
         println()
         println("Sortiment aus ${articlesFile.path}")
         println("  Stand:    ${asOf(articlesFile)}")
-        println("  Verkäufer: $sellerId")
+        println("  Verkäufer: " + sellerId.ifEmpty { "nicht im Dump benannt (-Dsortiment.seller=... setzt ihn)" })
         println("  Märkte:   ${markets.size} (${markets.joinToString { it.name }})")
         println("  Artikel:  ${onSale.size} im Verkauf von ${articles.size}")
         println()
@@ -465,7 +465,12 @@ class SortimentCatalogTest {
         val keys = root.keys.filterIsInstance<String>()
         val looksLikeSellerNode = keys.size == 1 && root[keys.single()] is Map<*, *> &&
             (root[keys.single()] as Map<*, *>).values.all { it is Map<*, *> }
-        return if (looksLikeSellerNode) keys.single() else SAMPLE_SELLER
+        // A dump taken at /articles/<sellerId> is keyed by article and names nobody,
+        // which is the usual shape and perfectly fine to read -- the rows are already
+        // the seller's. What is not fine is writing a *guess* into the document's
+        // provenance field: an id that is not the one the data came from is worse
+        // than an empty one, because it reads as a fact.
+        return if (looksLikeSellerNode) keys.single() else ""
     }
 
     /**
