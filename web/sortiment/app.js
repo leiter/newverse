@@ -46,7 +46,6 @@ let catalogue = null;
 const view = { q: "", category: "", sort: DEFAULT_SORT, marketId: "" };
 
 async function start() {
-  hidePlaceholderStoreLinks();
   try {
     // Cache-busted on purpose: a refreshed catalogue has to reach a returning
     // visitor, and the document is small enough that this costs nothing.
@@ -759,13 +758,6 @@ function impressumRow(label, value) {
     row.appendChild(document.createTextNode(line));
   });
   return row;
-}
-
-/** A store link that still carries its placeholder id is removed, not shown. */
-function hidePlaceholderStoreLinks() {
-  for (const link of document.querySelectorAll(".stores a")) {
-    if (link.getAttribute("href").includes("APPLE_APP_ID")) link.remove();
-  }
 }
 
 /* localStorage throws in a few privacy configurations; the choice is not worth a

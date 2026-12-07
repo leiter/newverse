@@ -292,6 +292,38 @@ class SortimentCatalogTest {
     }
 
     /**
+     * Both store badges point at an app, not at a placeholder.
+     *
+     * The App Store id lived nowhere in this repo until 2026-12-07 and the badge was a
+     * literal APPLE_APP_ID that app.js deleted at load. A half-written store link is
+     * the kind of thing that survives a review precisely because the page looks right:
+     * the badge simply is not there. So the page is asserted instead -- a numeric id
+     * for Apple, the real applicationId for Play, and no placeholder left anywhere.
+     *
+     * This is a page check, not a network one: a unit test that asks Apple whether the
+     * app is still listed is a unit test that fails on a train.
+     */
+    @Test
+    fun bothStoreBadgesPointAtAnApp() {
+        val page = File(repoRoot(), "web/sortiment/index.html").readText()
+
+        assertTrue(
+            Regex("https://apps\\.apple\\.com/[a-z]{2}/app/id\\d+").containsMatchIn(page),
+            "the App Store badge carries a numeric app id"
+        )
+        assertTrue(
+            page.contains("https://play.google.com/store/apps/details?id=com.together.buy"),
+            "the Play badge carries the buy flavor's applicationId"
+        )
+        for (leftover in listOf("APPLE_APP_ID", "APP_ID_HERE", "app/id0")) {
+            assertTrue(
+                !page.contains(leftover),
+                "no store link still carries the placeholder " + leftover
+            )
+        }
+    }
+
+    /**
      * The VAT sentence has to be true of the rows it is printed beside.
      *
      * [VAT_SENTENCE] says every price includes VAT. An article carrying a zero rate

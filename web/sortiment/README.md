@@ -221,10 +221,14 @@ preview has to be absolute — a scraper does not run JavaScript — so they alr
 shared link previews as nothing; after it does, `og:url` and `og:image` are the two
 lines to verify first.
 
-Also still missing: the **App Store link**. The numeric app id is recorded nowhere in
-this repo, so `index.html` carries a placeholder and `app.js` removes any store link
-still containing `APPLE_APP_ID` — a badge that 404s is worse than no badge. The Google
-Play link is complete.
+Both store links are complete. The App Store id was missing from this repo until
+2026-12-07, when it was read from **Apple's public lookup API**
+(`itunes.apple.com/lookup?bundleId=com.together.buy`) rather than typed from memory:
+**6757431931**, `Bodenschätze` 1.0.3, published 2026-11-25. The href deliberately
+leaves the name slug out — `apps.apple.com/de/app/id<number>` redirects to whatever the
+app is currently called, so renaming it in App Store Connect cannot break the link.
+Only the **buy** app is published; `com.together.sell` returns no result, which is
+right: the page is a shop window for buyers.
 
 When it is deployed, §3 of the design doc has the server side: two vhosts copied from
 `doc/apache2-jukestar.conf`, the dev host behind the basic-auth snippet pattern of

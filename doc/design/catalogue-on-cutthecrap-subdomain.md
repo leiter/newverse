@@ -458,8 +458,9 @@ Small, and none of them blocks starting.
 2. ~~**Does `detailInfo` appear on the page**~~ **Closed 2026-12-07: yes**, under the
    card and in the article dialog — and it is searchable, which the app's own search
    is not (§5a).
-3. ~~**Does the page link into the app**~~ **Closed 2026-12-07:** the Play badge, and
-   the App Store badge once its numeric id is known. Plus the two legal pages the
+3. ~~**Does the page link into the app**~~ **Closed 2026-12-07:** both store badges —
+   Play, and the App Store on id 6757431931, read from Apple's public lookup API by
+   bundle id rather than copied by hand. Plus the two legal pages the
    About screen opens (`docs/de/privacy.html`, `terms.html`), linked rather than
    copied. No link to `cutthecrap.link/connect`: that is an invite redirect for a
    buyer somebody already invited, not a front door.
