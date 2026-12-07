@@ -335,3 +335,382 @@ footer p {
   font-weight: 600;
   color: var(--ink);
 }
+
+/* --- market block ------------------------------------------------------- */
+
+.market-next {
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.market-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--outline);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.market-list li + li {
+  margin-top: 6px;
+}
+
+.map-link,
+.legal a {
+  color: var(--green);
+}
+
+/* --- search, chips, sort ------------------------------------------------ */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  margin-bottom: 14px;
+}
+
+.search {
+  position: relative;
+  flex: 1 1 260px;
+}
+
+.search input {
+  font: inherit;
+  width: 100%;
+  min-height: 44px; /* touch target */
+  padding: 10px 40px 10px 14px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--outline);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+
+.search input:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+
+/* The native clear button is hidden so the one control is the same everywhere;
+   Safari and Chrome disagree about whether and where they draw it. */
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+#search-clear {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+#search-clear:hover,
+#search-clear:focus-visible {
+  color: var(--ink);
+  background: var(--surface-variant);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  font: inherit;
+  font-size: 0.9rem;
+  min-height: 36px;
+  padding: 6px 14px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--outline);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--green);
+}
+
+/* Selected is a filled chip, not coloured text: the palette's orange and green are
+   fills. See doc/guides/theme.md. */
+.chip[aria-pressed="true"] {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--card);
+  font-weight: 600;
+}
+
+.sorting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.sorting select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface-variant);
+  border: 1px solid var(--outline);
+  border-radius: 10px;
+  padding: 8px 10px;
+  min-height: 40px;
+}
+
+.result-count {
+  margin: 0 0 14px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.reset {
+  font: inherit;
+  margin-left: 6px;
+  padding: 8px 14px;
+  min-height: 40px;
+  color: var(--ink);
+  background: var(--surface-variant);
+  border: 1px solid var(--outline);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* Present for a screen reader, absent for everyone else: the search field needs a
+   label, and a placeholder is not one. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- the card's name is a link to the article -------------------------- */
+
+.card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card h3 a:hover,
+.card h3 a:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--green);
+}
+
+/* --- one article, large ------------------------------------------------ */
+
+#detail {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius);
+  overflow: auto;
+}
+
+#detail::backdrop {
+  background: rgba(27, 42, 22, 0.55);
+}
+
+.detail-close-form {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 8px 0;
+  background: var(--card);
+}
+
+.detail-close-form button {
+  font: inherit;
+  width: 40px;
+  height: 40px;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--muted);
+  background: var(--surface-variant);
+  border: 1px solid var(--outline);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+#detail-body {
+  padding: 0 20px 24px;
+}
+
+#detail-body h2 {
+  margin: 12px 0 4px;
+  font-size: 1.2rem;
+}
+
+.detail-photo {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--surface-variant);
+  display: block;
+}
+
+.detail-price {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.detail-row {
+  margin: 12px 0 0;
+  font-size: 0.95rem;
+}
+
+.detail-row .label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 14px 0 0;
+  font-size: 0.85rem;
+}
+
+/* --- printed as a price list for the stall ----------------------------- */
+
+/*
+ * What a printed copy is for: the list on paper next to the till, or in a letterbox.
+ * So the furniture goes -- banner, bars, controls, badges, photographs -- and what is
+ * left is the market, the date the data was taken, the articles with their prices,
+ * and the two things that must stand beside a public price: the VAT sentence and the
+ * Impressum. A filtered list prints what is on screen, which is the useful behaviour.
+ */
+@media print {
+  :root {
+    --paper: #fff;
+    --card: #fff;
+    --ink: #000;
+    --muted: #333;
+    --green: #000;
+    --outline: #999;
+    --surface-variant: #fff;
+    --shadow: none;
+  }
+
+  .local-note,
+  .topbar,
+  .controls,
+  .stores,
+  .legal,
+  .market-list,
+  .card .photo,
+  .bio,
+  dialog {
+    display: none !important;
+  }
+
+  body {
+    font-size: 11pt;
+  }
+
+  main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .markets {
+    border: 0;
+    padding: 0;
+    margin-bottom: 8pt;
+  }
+
+  .category {
+    margin-bottom: 10pt;
+    break-inside: avoid;
+  }
+
+  .category > h2 {
+    font-size: 12pt;
+    border-bottom: 1pt solid #000;
+  }
+
+  /* One article per line, name left, price right: a list to read down, not a grid
+     of cards to look at. */
+  .grid {
+    display: block;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8pt;
+    padding: 1pt 0;
+    border: 0;
+    border-bottom: 0.5pt dotted #999;
+    border-radius: 0;
+    break-inside: avoid;
+  }
+
+  .card h3 {
+    margin: 0;
+    flex: 1 1 auto;
+    font-size: 11pt;
+    font-weight: 400;
+  }
+
+  .card .detail,
+  .card .why {
+    display: none;
+  }
+
+  .price-row {
+    flex: 0 0 auto;
+    gap: 4pt;
+  }
+
+  .price {
+    font-size: 11pt;
+  }
+
+  footer {
+    margin-top: 10pt;
+    padding-top: 6pt;
+  }
+
+  .impressum {
+    border: 0;
+    padding: 0;
+  }
+
+  a {
+    text-decoration: none;
+    color: #000;
+  }
+}

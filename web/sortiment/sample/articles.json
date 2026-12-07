@@ -94,5 +94,21 @@
     "taxRate": 0.07,
     "scarcity": "UNKNOWN",
     "mode": -1
+  },
+  "a-honig": {
+    "id": "a-honig",
+    "productId": "",
+    "productName": "Blütenhonig vom Hof",
+    "available": true,
+    "unit": "Glas",
+    "price": 7.5,
+    "weightPerPiece": 0.5,
+    "imageUrl": "",
+    "category": "",
+    "searchTerms": "Honig,Imker,Blüte",
+    "detailInfo": "500-g-Glas, Schleuderung vom Juni. Pfand auf das Glas.",
+    "taxRate": 0.07,
+    "scarcity": "PLENTIFUL",
+    "mode": -1
   }
 }

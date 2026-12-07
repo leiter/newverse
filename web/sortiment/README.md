@@ -71,6 +71,47 @@ falls back to the placeholder for those, and so does the buy app, which is the l
 half of the finding: buyers see the same gap today. Fixing it means re-uploading the
 photo in the seller app; nothing on this page can repair it.
 
+## Finding things on the page
+
+A search box, category chips and a sort order, plus a dialog for one article. All of
+it is filtering a list the generator already wrote: **no request leaves the page** and
+nothing is recomputed, least of all a price.
+
+Everything the visitor chooses is in the URL, because a shop window is something people
+send each other:
+
+| | |
+|---|---|
+| `?q=kartoffeln` | the search box |
+| `?kategorie=Obst` | the selected chip (`Weiteres` is the bucket for an article with no category) |
+| `?sortierung=name` \| `preis-auf` \| `preis-ab` | sort order, within each category |
+| `?markt=<marketId>` | which market's prices; beats the remembered choice |
+| `#artikel-<id>` | opens that article, large |
+
+Written with `replaceState` while typing, so six letters do not leave six entries in the
+history. The article fragment is the exception and is a real entry, so **Back closes the
+dialog**.
+
+**What the search matches, and what it deliberately does not.** The app
+(`Article.matchesQuery`) searches the product name, the category and `searchTerms`. This
+page searches the name, the category and `detailInfo` — everything the visitor can
+already read on the card, and nothing else. `searchTerms` is a public field but it is
+not published here, so the shopper synonyms the seller typed ("Porree" for Lauch,
+"Pastinaken", "Kopfsalat") find the article in the app and find nothing on the page.
+That is a decision about what belongs in a `view-source:`, and
+`thePageSearchesTheVisibleTextOnly` is where it is written down.
+
+Umlauts fold both ways: "Kräuter", "kraeuter" and "krauter" all find the same article.
+The fold table lives in the generator and is **shipped in `catalog.json`** as `fold`;
+`app.js` applies it to what the visitor types. One table, not two.
+
+## Printing it
+
+`Strg`/`⌘` + `P` gives the stall a price list: no banner, no bars, no controls, no
+photographs — just the market, the date the data was taken, one article per line with
+its price, then the VAT sentence and the Impressum. A filtered list prints what is on
+screen, so "Kartoffeln, sortiert nach Preis" prints as exactly that.
+
 ## What the live data looks like
 
 First run against the production dump, 2026-12-07: **30 articles on sale out of 99**,
@@ -97,7 +138,7 @@ first and to the generator second, never to the page alone.
 |---|---|
 | `index.html` | The page. No framework, no web font, no CDN, no analytics. |
 | `styles.css` | The Bodenschätze palette, taken from the app's `Color.kt`. Light and the Nachterde dark scheme. |
-| `app.js` | ~200 lines: fetch, group by category, swap market, render. **No arithmetic.** |
+| `app.js` | fetch, search, filter, sort, group by category, swap market, render, one article large. **No arithmetic.** |
 | `catalog.json` | Generated. Everything the page knows. |
 | `sample/` | Fixtures, so the page builds with no live data. |
 | `serve.sh` | `python3 -m http.server`, bound to localhost. |
@@ -173,6 +214,12 @@ Two further things that are decisions rather than obligations:
 - Per-market price differences become **publicly comparable**, including each
   condition's note in the seller's own words. Inside the app a buyer sees one market;
   here they see the spread (§5).
+
+One more thing to check in that same change: the **`og:` tags** in `index.html`. A link
+preview has to be absolute — a scraper does not run JavaScript — so they already name
+`https://bodenschaetze.cutthecrap.link/`, which does not resolve. Until it does, a
+shared link previews as nothing; after it does, `og:url` and `og:image` are the two
+lines to verify first.
 
 Also still missing: the **App Store link**. The numeric app id is recorded nowhere in
 this repo, so `index.html` carries a placeholder and `app.js` removes any store link

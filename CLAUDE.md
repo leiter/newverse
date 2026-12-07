@@ -262,7 +262,10 @@ account is created only if they tap "Continue as Guest".
   The public web surface is a **static Sortiment page** instead, meant for
   `bodenschaetze.cutthecrap.link`. Built and working **locally** since 2026-12-07 in
   `web/sortiment/` (read its README first); **not deployed**, and local-only by
-  decision until the PAngV items are answered. Prices are precomputed on the JVM by
+  decision until the PAngV items are answered. It carries the read-only browse half of
+  the buy app's overview screen — search, category chips, sort, an article dialog,
+  shareable links — and §5a of the design doc records the four places it differs from
+  the app on purpose. Prices are precomputed on the JVM by
   `SortimentCatalogTest` with the real `resolvePrice` — never re-implement a price
   rule in the page's JavaScript. Design:
   `doc/design/catalogue-on-cutthecrap-subdomain.md`.

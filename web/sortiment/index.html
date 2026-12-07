@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bodenschätze — Sortiment</title>
 <meta name="description" content="Das Sortiment vom Marktstand Bodenschätze: was diese Woche am Stand liegt.">
+<meta name="theme-color" content="#5A3E2B">
 <!--
   The static Sortiment page. Design: doc/design/catalogue-on-cutthecrap-subdomain.md
 
@@ -16,9 +17,24 @@
   NOT DEPLOYED. Local only for now, by decision: see README.md in this folder. The
   moment it is served from a public hostname the three PAngV items in §7.2 of the
   design doc apply -- a Grundpreis, a sentence about VAT, and a reachable Impressum.
-  Hence the local-only banner below, which must come out in the same change that
-  adds them, never before.
+  Two of the three are done; the Grundpreis is not. Hence the local-only banner
+  below, which must come out in the same change that adds it, never before.
 -->
+<!--
+  Link preview. These have to be absolute -- a scraper does not run JavaScript and
+  cannot resolve a relative path against a page it fetched -- so they name the
+  hostname §1 of the design doc decided on, which does not resolve yet. Check them
+  in the same change that removes the banner above: a stale og:url is a link preview
+  pointing at nothing.
+-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bodenschätze">
+<meta property="og:title" content="Bodenschätze — Sortiment">
+<meta property="og:description" content="Was diese Woche am Stand liegt: Obst, Gemüse und Kartoffeln vom Marktstand Bodenschätze in Berlin.">
+<meta property="og:url" content="https://bodenschaetze.cutthecrap.link/">
+<meta property="og:image" content="https://bodenschaetze.cutthecrap.link/place_holder_landscape.png">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -42,10 +58,47 @@
     <p class="market-single" id="market-single" hidden></p>
     <select id="market" hidden></select>
     <p class="market-when" id="market-when"></p>
+    <p class="market-next" id="market-next"></p>
+    <!-- Every active market, for a visitor deciding where to go rather than what to
+         buy. Hidden while there is only one, because it would repeat the line above. -->
+    <ul class="market-list" id="market-list" hidden></ul>
   </section>
 
+  <!-- Search, category chips and sort order. The page filters in the same order the
+       app does (SharedStateTypes.kt: query, then category, then -- here only -- a
+       sort), so the result cannot depend on which control was touched last. -->
+  <section class="controls" id="controls" hidden>
+    <div class="search">
+      <label for="search" class="visually-hidden">Im Sortiment suchen</label>
+      <input
+        type="search"
+        id="search"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="search"
+        placeholder="Suchen — z. B. Kartoffeln">
+      <button type="button" id="search-clear" hidden aria-label="Suche löschen">×</button>
+    </div>
+
+    <div class="chips" id="chips" role="group" aria-label="Kategorie"></div>
+
+    <div class="sorting">
+      <label for="sort">Sortierung</label>
+      <select id="sort">
+        <option value="name">Name A–Z</option>
+        <option value="preis-auf">Preis aufsteigend</option>
+        <option value="preis-ab">Preis absteigend</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- The one live region on the page. It says how much is on screen, which is the
+       useful sentence; announcing the whole grid on every keystroke is not. -->
+  <p class="result-count" id="result-count" role="status" aria-live="polite"></p>
+
   <!-- Filled by app.js from catalog.json, grouped by Article.category. -->
-  <div id="catalogue" aria-live="polite">
+  <div id="catalogue">
     <p class="empty">Sortiment wird geladen …</p>
   </div>
 
@@ -63,6 +116,17 @@
     <!-- Filled from catalog.json, which reads it out of the app's own strings.xml,
          so the About screen and this page cannot disagree about who is selling. -->
     <section class="impressum" id="impressum" hidden></section>
+
+    <!--
+      The same pages the app's About screen opens, not a second copy of them.
+      theLegalLinksAreTheOnesTheAppUses fails if these drift from the URL in
+      AboutScreenModern.kt or if the file behind one of them disappears.
+    -->
+    <nav class="legal" aria-label="Rechtliches">
+      <a href="https://leiter.github.io/newverse/de/privacy.html">Datenschutz</a>
+      <a href="https://leiter.github.io/newverse/de/terms.html">Nutzungsbedingungen</a>
+    </nav>
+
     <nav class="stores" aria-label="App laden">
       <a href="https://play.google.com/store/apps/details?id=com.together.buy">
         Android — Google Play
@@ -78,6 +142,19 @@
     </nav>
   </footer>
 </main>
+
+<!--
+  One article, large. The read-only half of the app's ProductDetailScreen: picture,
+  name, price per unit, why this market's price differs, category, description. Not
+  the quantity selector, not the basket buttons, not the favourite heart, and not the
+  scarcity band (§7.1 -- it never leaves the database).
+-->
+<dialog id="detail" aria-labelledby="detail-name">
+  <form method="dialog" class="detail-close-form">
+    <button value="close" aria-label="Schließen">×</button>
+  </form>
+  <div id="detail-body"></div>
+</dialog>
 
 <script src="app.js"></script>
 </body>

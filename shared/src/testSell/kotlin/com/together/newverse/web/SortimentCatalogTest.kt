@@ -6,6 +6,8 @@ import com.together.newverse.domain.model.Article
 import com.together.newverse.domain.model.Market
 import com.together.newverse.domain.model.PriceCause
 import com.together.newverse.domain.model.ResolvedPrice
+import com.together.newverse.domain.model.matchesQuery
+import com.together.newverse.domain.model.presentCategories
 import com.together.newverse.domain.model.resolvePrice
 import com.together.newverse.util.formatPrice
 import java.io.File
@@ -161,6 +163,135 @@ class SortimentCatalogTest {
     }
 
     /**
+     * The search box matches what the visitor can see, and nothing else.
+     *
+     * Two assertions in one, because they are two halves of a single decision
+     * (see [searchText]):
+     *
+     * - **Everything visible is findable.** Typing a word off the card — the name, the
+     *   category heading, a word of the description — finds the article. The first two
+     *   are also true in the app; the third is the page going further.
+     * - **Nothing invisible is published.** A `searchTerms` word that appears nowhere
+     *   on the card is not in the document, so it cannot be searched for *and* cannot
+     *   be read out of `catalog.json`. That is the trade: in the app "Porree" finds
+     *   Lauch, here it finds nothing.
+     *
+     * If somebody ever wants the app's exact rule on the page, this test is where they
+     * will find out what they are giving up to get it.
+     */
+    @Test
+    fun thePageSearchesTheVisibleTextOnly() {
+        val articles = readArticles(File(repoRoot(), "$SAMPLE_DIR/articles.json"), SAMPLE_SELLER)
+            .filter { it.available }
+        assertTrue(articles.isNotEmpty(), "the sample fixture has articles on sale")
+        val hiddenTerms = mutableListOf<String>()
+
+        for (article in articles) {
+            val haystack = searchText(article)
+
+            for (word in words(article.productName) + words(article.category) + words(article.detailInfo)) {
+                assertTrue(
+                    haystack.contains(needleOf(word)),
+                    "${article.productName}: a visitor typing \"$word\" must find it"
+                )
+            }
+
+            // The app agrees about the name and the category; it is only the two
+            // remaining fields the two rules disagree about.
+            for (word in words(article.productName) + words(article.category)) {
+                assertTrue(article.matchesQuery(word), "the app finds \"$word\" too")
+            }
+
+            // A term only counts as hidden if folding does not already reach it:
+            // "Apfel" is a term of "Äpfel Topaz Bio" and the stripped spelling finds
+            // it anyway, which is the folding working rather than a leak.
+            val hidden = article.searchTerms.split(",")
+                .map { it.trim() }
+                .filter { it.length >= 3 }
+                .filterNot { haystack.contains(needleOf(it)) }
+
+            hiddenTerms += hidden
+            for (term in hidden) {
+                assertFalse(
+                    searchText(article).contains(needleOf(term)),
+                    "${article.productName}: \"$term\" is a searchTerms-only word and may not be published"
+                )
+            }
+        }
+
+        // The assertion above only has teeth while the fixtures actually contain a
+        // synonym that is nowhere on the card. They do today -- "Karotte", "Randen",
+        // "festkochend" -- and if that stops being true the guard has gone quiet
+        // rather than passed.
+        assertTrue(
+            hiddenTerms.isNotEmpty(),
+            "the fixtures must keep at least one searchTerms-only synonym, or this test proves nothing"
+        )
+    }
+
+    /** Folded the way `normalise` in `app.js` folds what the visitor types. */
+    private fun needleOf(word: String): String = word.lowercase().foldWith(FOLD)
+
+    private fun words(text: String): List<String> =
+        text.split(' ', ',', '.', ';', ':', '(', ')', '/')
+            .map { it.trim() }
+            .filter { it.length >= 3 }
+
+    /**
+     * Both spellings of an umlaut find the article.
+     *
+     * A visitor's keyboard is not the seller's. Whoever is looking for Kräuter may
+     * type any of three things, and a shop window that answers only one of them reads
+     * as an empty shelf rather than as a search that did not fold.
+     */
+    @Test
+    fun anUmlautIsFoundHoweverItIsTyped() {
+        val article = Article(productName = "Kräuter der Provence", category = "Kräuter")
+        val haystack = searchText(article)
+        for (typed in listOf("Kräuter", "kraeuter", "krauter", "KRÄUTER")) {
+            assertTrue(
+                haystack.contains(needleOf(typed)),
+                "\"$typed\" must find Kräuter der Provence"
+            )
+        }
+    }
+
+    /**
+     * The footer's legal links are the app's links.
+     *
+     * `AboutScreenModern` opens the privacy page by hard-coded URL rather than through
+     * `strings.xml`, so the generator cannot read it the way it reads the Impressum.
+     * The next cheapest guarantee is this: the page may only carry a URL the app also
+     * carries, and the sibling pages it links have to exist in `docs/`. A dead legal
+     * link in a footer is worse than no footer link.
+     */
+    @Test
+    fun theLegalLinksAreTheOnesTheAppUses() {
+        val root = repoRoot()
+        val about = File(root, ABOUT_SCREEN).readText()
+        val page = File(root, "web/sortiment/index.html").readText()
+
+        val inApp = Regex("""https://[^"\s]+/privacy\.html""").find(about)?.value
+        assertTrue(inApp != null, "$ABOUT_SCREEN still opens a privacy page by URL")
+        assertTrue(
+            page.contains(inApp!!),
+            "the page links $inApp, the same privacy page the About screen opens"
+        )
+
+        val base = inApp.removeSuffix("privacy.html")
+        for (sibling in listOf("privacy.html", "terms.html")) {
+            assertTrue(
+                page.contains(base + sibling),
+                "the footer links $base$sibling"
+            )
+            assertTrue(
+                File(root, "docs/de/$sibling").isFile,
+                "docs/de/$sibling exists, so the link is not dead"
+            )
+        }
+    }
+
+    /**
      * The VAT sentence has to be true of the rows it is printed beside.
      *
      * [VAT_SENTENCE] says every price includes VAT. An article carrying a zero rate
@@ -303,10 +434,11 @@ class SortimentCatalogTest {
         asOf: String,
         source: String,
     ): String {
-        val categories = articles.map { it.category }
-            .filter { it.isNotBlank() }
-            .distinct()
-            .sortedBy { it.lowercase() }
+        // The app's own order, from the `ProductCategory` enum, with a hand-typed
+        // category appended rather than dropped. Alphabetical would have put
+        // Gemüse before Obst and Konserven before Kräuter, which is not the order
+        // the chip row in the app offers.
+        val categories = articles.presentCategories()
 
         return buildString {
             append("{\n")
@@ -317,6 +449,7 @@ class SortimentCatalogTest {
             append("""  "asOf": ${quote(asOf)},""").append('\n')
             append("""  "source": ${quote(source)},""").append('\n')
             append("""  "categories": [${categories.joinToString(", ") { quote(it) }}],""").append('\n')
+            append("""  "fold": $FOLD_JSON,""").append('\n')
             append("""  "vat": ${quote(VAT_SENTENCE)},""").append('\n')
             append("""  "impressum": ${impressumJson()},""").append('\n')
 
@@ -343,6 +476,11 @@ class SortimentCatalogTest {
         append(""""name": ${quote(market.name)}, """)
         append(""""address": ${quote(addressOf(market))}, """)
         append(""""dayOfWeek": ${quote(market.dayOfWeek)}, """)
+        // Monday = 0, as `Market.dayIndex` has it. The page works out the next market
+        // day from the number: parsing the German weekday back out of `dayOfWeek`
+        // would be a second table of weekday names, in JavaScript, to drift from this
+        // one.
+        append(""""dayIndex": ${market.dayIndex}, """)
         append(""""begin": ${quote(market.begin)}, """)
         append(""""end": ${quote(market.end)}""")
         append(" }")
@@ -360,6 +498,7 @@ class SortimentCatalogTest {
         // The app's own rule, from ModernProductCard: the badge is derived from the
         // name, so the page cannot disagree with the card about what is organic.
         append("""      "bio": ${article.productName.contains("Bio", ignoreCase = true)},""").append('\n')
+        append("""      "search": ${quote(searchText(article))},""").append('\n')
         append("""      "base": ${priceJson(base)},""").append('\n')
         append("""      "prices": {""").append('\n')
         markets.forEachIndexed { index, market ->
@@ -370,6 +509,38 @@ class SortimentCatalogTest {
         append("      }\n")
         append("    }")
     }
+
+    /**
+     * Everything the page's search box matches an article against, pre-normalised.
+     *
+     * Built here so `app.js` can do `haystack.includes(needle)` and nothing else —
+     * the same thrift as the prices. Deliberately **only text the visitor can already
+     * see**: name, category and `detailInfo`. That differs from the app's rule
+     * ([Article.matchesQuery]) in both directions — it gains `detailInfo` and gives up
+     * [Article.searchTerms] — and the difference is a decision, not drift:
+     * `searchTerms` would have to be published to be searchable, and it is the one
+     * public article field this page refuses to put in a `view-source:`. The cost is
+     * real and worth knowing: the live terms are shopper synonyms ("Porree" for Lauch,
+     * "Pastinaken", "Kopfsalat"), so those words find nothing here while they do find
+     * the article in the app. [thePageSearchesTheVisibleTextOnly] holds that line.
+     *
+     * Two folded forms of the same text, because a visitor's keyboard is not the
+     * seller's: someone looking for Kräuter may type "kräuter", "kraeuter" or
+     * "krauter", and all three have to work. The needle is folded with [FOLD] alone
+     * (see `normalise` in `app.js`), so the haystack carries the stripped variant too.
+     */
+    private fun searchText(article: Article): String {
+        val visible = listOf(article.productName, article.category, article.detailInfo)
+            .filter { it.isNotBlank() }
+            .joinToString(" ")
+            .lowercase()
+        val spelled = visible.foldWith(FOLD)
+        val stripped = visible.foldWith(STRIP)
+        return if (spelled == stripped) spelled else "$spelled $stripped"
+    }
+
+    private fun String.foldWith(table: List<Pair<String, String>>): String =
+        table.fold(this) { text, (from, to) -> text.replace(from, to) }
 
     /**
      * A price, its base, and why they differ.
@@ -637,6 +808,8 @@ class SortimentCatalogTest {
         const val OUT_FILE = "web/sortiment/catalog.json"
         const val SAMPLE_DIR = "web/sortiment/sample"
         const val STRINGS_FILE = "shared/src/commonMain/composeResources/values/strings.xml"
+        const val ABOUT_SCREEN =
+            "shared/src/commonMain/kotlin/com/together/newverse/ui/screens/common/AboutScreenModern.kt"
 
         /**
          * The statement about VAT that the Preisangabenverordnung requires beside a
@@ -656,5 +829,49 @@ class SortimentCatalogTest {
 
         /** Whose catalogue the committed fixtures describe: nobody's. */
         const val SAMPLE_SELLER = "sample-seller"
+
+        /**
+         * How a German umlaut is spelled out when somebody cannot type it.
+         *
+         * Shipped **in the document** as `fold`, not written twice: `app.js` applies
+         * this same table to whatever the visitor types. A second hand-maintained
+         * table in JavaScript is precisely the drift this page keeps refusing — one
+         * of them would gain an entry and searching would quietly stop working for a
+         * word nobody tests.
+         *
+         * Order matters only in that these are applied in sequence; none of them
+         * produces input for another.
+         */
+        val FOLD = listOf(
+            "ä" to "ae", "ö" to "oe", "ü" to "ue", "ß" to "ss",
+            "é" to "e", "è" to "e", "ê" to "e",
+            "á" to "a", "à" to "a", "â" to "a",
+            "í" to "i", "ì" to "i",
+            "ó" to "o", "ò" to "o", "ô" to "o",
+            "ú" to "u", "ù" to "u", "û" to "u",
+            "ç" to "c", "ñ" to "n",
+        )
+
+        /**
+         * The same letters with the diacritic simply dropped — "krauter", not
+         * "kraeuter".
+         *
+         * Only ever applied to the *haystack*, so an article carries both spellings
+         * and the needle needs one rule. Giving the page two needle rules instead
+         * would mean two `includes` calls and a decision about which wins, for no
+         * gain.
+         */
+        val STRIP = FOLD.map { (from, to) ->
+            from to when (from) {
+                "ä" -> "a"
+                "ö" -> "o"
+                "ü" -> "u"
+                else -> to
+            }
+        }
+
+        /** [FOLD] as the JSON object the page reads it back out of. */
+        val FOLD_JSON: String =
+            FOLD.joinToString(", ", "{ ", " }") { (from, to) -> "\"$from\": \"$to\"" }
     }
 }
