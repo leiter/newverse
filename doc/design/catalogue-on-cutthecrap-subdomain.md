@@ -1,7 +1,11 @@
 # The Sortiment on bodenschaetze.cutthecrap.link
 
 **Written:** 2026-11-20
-**Status:** DESIGN — nothing built, nothing deployed, no rule changed.
+**Status:** PART BUILT, 2026-12-07 — the generator and the page exist and run
+**locally**; nothing is deployed, no vhost or DNS name exists, the server repo is
+untouched, and no rule changed. See `web/sortiment/` and its README, and §9 below for
+which rows are done. The page carries a "Vorschau — läuft nur lokal" banner that comes
+out in the same change that satisfies §7.2, never before.
 **Decided:** scope, hosting, both subdomain names, the data path, the refresh cadence,
 and where the pricing rule runs. What is left open is listed in §8 and is small.
 **Replaces:** `doc/design/public-catalog-subdomain.md` (2026-11-09), **deleted
@@ -142,6 +146,14 @@ into a page quoting a different unit than the app for the same article.
 A JVM entry point in this repo reads the exported dump, calls the **real**
 `resolvePrice` and the **real** `priceDisplayFor`, and writes one `catalog.json` where
 each article carries its already-resolved price and display string **per market**.
+
+**Where that entry point lives, decided 2026-12-07:** a JVM unit test in
+`shared/src/testSell`, the same generator-as-test arrangement as
+`WinterCatalogJsonTest`, *not* a `jvm()` target added to `shared`. Adding the target
+would mean writing JVM actuals for the two dozen `expect` declarations in
+`commonMain` — which is exactly the cost §6 charges against resurrecting `js(IR)`,
+and this doc nearly walked into it from the other side. A test source set already has
+the whole of `commonMain` on its classpath and needs none of them.
 
 ```
 markets: [ { id, name, street, city, dayOfWeek, begin, end }, … ]
@@ -417,8 +429,8 @@ Small, and none of them blocks starting.
 
 | Step | Where | Estimate |
 |---|---|---|
-| JVM export + precompute (`catalog.json` from `/articles` + `/markets`, real `resolvePrice` + `priceDisplayFor`) | newverse | ~half a day |
-| The page itself — overview-screen resemblance, category grouping, market picker, flyer palette | newverse | ~half a day |
+| ~~JVM export + precompute~~ **done 2026-12-07** — `SortimentCatalogTest` writes `web/sortiment/catalog.json` from dumps of `/articles` + `/markets` with the real `resolvePrice`. Not `priceDisplayFor`: that is on the held-back `price-per-100g` branch, so prices are quoted per the article's own unit for now. | newverse | — |
+| ~~The page itself~~ **done 2026-12-07** — `web/sortiment/`, category grouping, market picker, flyer palette, Nachterde dark, store badges, `detailInfo` under the card. | newverse | — |
 | `NEWVERSE_WEB_SRC` + `DEPLOY_NEWVERSE_WEB` guard, two vhosts + auth snippet through the config guard | server repo | ~2h |
 | DNS for both names, certbot twice, htpasswd for dev | server | ~1h, mostly propagation |
 | Refresh cron + manual publish | server | ~1–2h |

@@ -259,8 +259,12 @@ account is created only if they tap "Continue as Guest".
   target and `webApp` module stay in the build but dead; `compileKotlinJs` is expected
   to fail, the breakage grows with every new `expect` in `commonMain`, and a web break
   is not a regression. Do not add `jsMain` actuals.
-  The public web surface is a **static Sortiment page** instead, on
-  `bodenschaetze.cutthecrap.link` — designed, not yet built:
+  The public web surface is a **static Sortiment page** instead, meant for
+  `bodenschaetze.cutthecrap.link`. Built and working **locally** since 2026-12-07 in
+  `web/sortiment/` (read its README first); **not deployed**, and local-only by
+  decision until the PAngV items are answered. Prices are precomputed on the JVM by
+  `SortimentCatalogTest` with the real `resolvePrice` — never re-implement a price
+  rule in the page's JavaScript. Design:
   `doc/design/catalogue-on-cutthecrap-subdomain.md`.
 - Localization: German (primary), English
 

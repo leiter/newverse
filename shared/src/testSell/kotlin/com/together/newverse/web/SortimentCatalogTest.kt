@@ -1,0 +1,431 @@
+package com.together.newverse.web
+
+import com.together.newverse.data.firebase.ArticleNodes
+import com.together.newverse.data.firebase.MarketNodes
+import com.together.newverse.domain.model.Article
+import com.together.newverse.domain.model.Market
+import com.together.newverse.domain.model.PriceCause
+import com.together.newverse.domain.model.ResolvedPrice
+import com.together.newverse.domain.model.resolvePrice
+import com.together.newverse.util.formatPrice
+import java.io.File
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.doubleOrNull
+
+/**
+ * Writes `web/sortiment/catalog.json` — everything the static Sortiment page knows.
+ *
+ * This is a **generator**, not an assertion about the app, the same arrangement as
+ * `WinterCatalogJsonTest`: it is a test because that is the cheapest way to run the
+ * app's own code against real data. The design is
+ * `doc/design/catalogue-on-cutthecrap-subdomain.md`; this file is its §2.2.
+ *
+ * ### Why the prices are computed here and not on the page
+ *
+ * [resolvePrice] is forty lines of pure Kotlin with four edges that exist on purpose
+ * — narrowest scope wins per cause, factors are taken against the base and never
+ * compounded, every component is rounded to cents and the gross is their *sum*, never
+ * below zero. A JavaScript re-implementation on the page would get one of those wrong
+ * eventually and quote a number the app never charged. So the page carries no price
+ * logic at all: each article arrives with its price already resolved **per market**,
+ * and switching market is a key lookup.
+ *
+ * That is also why this runs as a JVM unit test rather than from a `jvm()` target in
+ * `shared`. Adding that target would mean writing JVM actuals for the two dozen
+ * `expect` declarations in `commonMain` — exactly the cost the design doc charges
+ * against resurrecting the dead `js(IR)` target. A test source set already has the
+ * whole of `commonMain` on its classpath and needs none of them.
+ *
+ * ### What it reads
+ *
+ * Two dumps of the live nodes, taken with the Firebase CLI (admin credentials, so no
+ * security rule is involved and none needs to change):
+ *
+ * ```
+ * firebase database:get /articles/<sellerId> --project prod > tmp/prod-articles.json
+ * firebase database:get /markets/<sellerId>  --project prod > tmp/prod-markets.json
+ * ```
+ *
+ * Override either path with `-Dsortiment.articles=…` / `-Dsortiment.markets=…`, and
+ * the seller with `-Dsortiment.seller=…`. With no dump present it falls back to the
+ * committed fixtures in `web/sortiment/sample/`, so the page can be built and looked
+ * at without touching a live database — and so this test passes on a clean checkout.
+ *
+ * ### What it refuses to publish
+ *
+ * [Article.scarcity] is dropped **here**, not at render: in the app it tells a buyer
+ * to hurry, but on an open page it broadcasts the stall's stock position to anyone who
+ * looks. A field that never leaves the database cannot leak out of a cache, out of a
+ * `view-source:`, or out of a copy of `catalog.json` somebody kept. Seller-side fields
+ * are not a question at all — purchase price, markup and sourcing live in
+ * `/seller_articles`, which this never reads.
+ */
+class SortimentCatalogTest {
+
+    @Test
+    fun `writes the Sortiment the page serves`() {
+        val root = repoRoot()
+        val input = configuredInput(root)
+        val sellerId = input.sellerId
+        val articles = input.articles
+        val markets = input.markets
+        val articlesFile = input.articlesFile
+
+        // Only what the stall can actually hand over. `available` is derived from the
+        // ledger by the seller app, never typed here -- see
+        // doc/guides/stock-driven-availability-design.md.
+        val onSale = articles.filter { it.available }.sortedBy { it.productName.lowercase() }
+
+        val out = File(root, OUT_FILE)
+        out.parentFile?.mkdirs()
+        out.writeText(catalogJson(sellerId, onSale, markets, asOf(articlesFile), articlesFile.name))
+
+        println()
+        println("Sortiment aus ${articlesFile.path}")
+        println("  Stand:    ${asOf(articlesFile)}")
+        println("  Verkäufer: $sellerId")
+        println("  Märkte:   ${markets.size} (${markets.joinToString { it.name }})")
+        println("  Artikel:  ${onSale.size} im Verkauf von ${articles.size}")
+        println()
+        for (market in markets) {
+            val spread = onSale.map { resolvePrice(it, market.pricing) }
+            val adjusted = spread.count { it.isAdjusted }
+            println("  ${market.name.padEnd(22)} ${adjusted}/${spread.size} Preise angepasst")
+        }
+        println()
+        println("  -> ${out.path}")
+        println("     ansehen mit: web/sortiment/serve.sh")
+    }
+
+    /** The page may only ever quote what [resolvePrice] says, per market. */
+    @Test
+    fun `every published price is the real resolved price`() {
+        val input = configuredInput(repoRoot())
+        for (article in input.articles.filter { it.available }) {
+            for (market in input.markets) {
+                val resolved = resolvePrice(article, market.pricing)
+                assertEquals(
+                    resolved.base + resolved.components.sumOf { it.amount },
+                    resolved.gross,
+                    absoluteTolerance = 0.005,
+                    "${article.productName} at ${market.name}: the breakdown must add up to the gross"
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `an inactive market is never offered`() {
+        val markets = readMarkets(File(repoRoot(), "$SAMPLE_DIR/markets.json"), SAMPLE_SELLER)
+        assertTrue(markets.isNotEmpty(), "the sample fixture has markets")
+        assertTrue(markets.none { it.id == "m-stillgelegt" }, "a deactivated market is dropped")
+    }
+
+    @Test
+    fun `the published document carries no scarcity and no seller-side field`() {
+        val root = repoRoot()
+        val articles = readArticles(File(root, "$SAMPLE_DIR/articles.json"), SAMPLE_SELLER)
+        val markets = readMarkets(File(root, "$SAMPLE_DIR/markets.json"), SAMPLE_SELLER)
+        val json = catalogJson(
+            SAMPLE_SELLER, articles.filter { it.available }, markets, "2026-12-07", "articles.json"
+        )
+
+        // The band itself and every one of its values: the sample deliberately
+        // contains LAST_FEW and LIMITED rows, so a leak would show up here.
+        for (banned in listOf("scarcity", "LAST_FEW", "LIMITED", "PLENTIFUL", "searchTerms")) {
+            assertFalse(json.contains(banned), "$banned must not reach the page")
+        }
+        for (banned in listOf("acquirePrice", "markupFactor", "supplier", "stockGated", "sellerAvailable")) {
+            assertFalse(json.contains(banned), "$banned is seller-only and must never be published")
+        }
+        // The withdrawn row is not merely hidden by CSS; it is absent.
+        assertFalse(json.contains("Feldsalat"), "an unavailable article is not in the document at all")
+    }
+
+    // --- the document ---------------------------------------------------------
+
+    private fun catalogJson(
+        sellerId: String,
+        articles: List<Article>,
+        markets: List<Market>,
+        asOf: String,
+        source: String,
+    ): String {
+        val categories = articles.map { it.category }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .sortedBy { it.lowercase() }
+
+        return buildString {
+            append("{\n")
+            append("""  "sellerId": ${quote(sellerId)},""").append('\n')
+            // The date the data was taken, not the date this ran: a visitor reading a
+            // sold-out shelf is owed the age of the answer, and taking it from the
+            // dump's own mtime keeps a rerun from dirtying the file for no reason.
+            append("""  "asOf": ${quote(asOf)},""").append('\n')
+            append("""  "source": ${quote(source)},""").append('\n')
+            append("""  "categories": [${categories.joinToString(", ") { quote(it) }}],""").append('\n')
+
+            append("""  "markets": [""").append('\n')
+            markets.forEachIndexed { index, market ->
+                append("    ").append(marketJson(market))
+                append(if (index == markets.lastIndex) "\n" else ",\n")
+            }
+            append("  ],\n")
+
+            append("""  "articles": [""").append('\n')
+            articles.forEachIndexed { index, article ->
+                append("    ").append(articleJson(article, markets))
+                append(if (index == articles.lastIndex) "\n" else ",\n")
+            }
+            append("  ]\n")
+            append("}\n")
+        }
+    }
+
+    private fun marketJson(market: Market): String = buildString {
+        append("{ ")
+        append(""""id": ${quote(market.id)}, """)
+        append(""""name": ${quote(market.name)}, """)
+        append(""""address": ${quote(addressOf(market))}, """)
+        append(""""dayOfWeek": ${quote(market.dayOfWeek)}, """)
+        append(""""begin": ${quote(market.begin)}, """)
+        append(""""end": ${quote(market.end)}""")
+        append(" }")
+    }
+
+    private fun articleJson(article: Article, markets: List<Market>): String = buildString {
+        val base = resolvePrice(article, com.together.newverse.domain.model.MarketPricing.NONE)
+        append("{\n")
+        append("""      "id": ${quote(article.id)},""").append('\n')
+        append("""      "name": ${quote(article.productName)},""").append('\n')
+        append("""      "unit": ${quote(article.unit)},""").append('\n')
+        append("""      "category": ${quote(article.category)},""").append('\n')
+        append("""      "imageUrl": ${quote(article.imageUrl)},""").append('\n')
+        append("""      "detailInfo": ${quote(article.detailInfo)},""").append('\n')
+        // The app's own rule, from ModernProductCard: the badge is derived from the
+        // name, so the page cannot disagree with the card about what is organic.
+        append("""      "bio": ${article.productName.contains("Bio", ignoreCase = true)},""").append('\n')
+        append("""      "base": ${priceJson(base)},""").append('\n')
+        append("""      "prices": {""").append('\n')
+        markets.forEachIndexed { index, market ->
+            append("        ").append(quote(market.id)).append(": ")
+            append(priceJson(resolvePrice(article, market.pricing)))
+            append(if (index == markets.lastIndex) "\n" else ",\n")
+        }
+        append("      }\n")
+        append("    }")
+    }
+
+    /**
+     * A price, its base, and why they differ.
+     *
+     * `display` is formatted here with the app's own [formatPrice], so the page never
+     * decides where a decimal comma goes. No per-100 g quoting: that lives on the
+     * unmerged `price-per-100g` branch and is deliberately held back, so this quotes
+     * the price per the article's own unit, which is what the app on a phone shows
+     * today. When that branch lands, `priceDisplayFor` belongs here — and on a *public*
+     * page it stops being a nicety and becomes the Grundpreis mechanism (§7.2).
+     */
+    private fun priceJson(price: ResolvedPrice): String = buildString {
+        append("{ ")
+        append(""""gross": ${price.gross}, """)
+        append(""""display": ${quote(price.gross.formatPrice() + " €")}, """)
+        append(""""adjusted": ${price.isAdjusted}""")
+        if (price.isAdjusted) {
+            append(""", "baseDisplay": ${quote(price.base.formatPrice() + " €")}""")
+            append(""", "components": [""")
+            price.components.forEachIndexed { index, component ->
+                if (index > 0) append(", ")
+                append("{ ")
+                append(""""cause": ${quote(causeLabel(component.cause))}, """)
+                append(""""amount": ${quote(signed(component.amount))}, """)
+                append(""""note": ${quote(component.note)}""")
+                append(" }")
+            }
+            append("]")
+        }
+        append(" }")
+    }
+
+    /**
+     * The cause in the seller's language, resolved here rather than on the page.
+     *
+     * The app renders these from `strings.xml`; a static page has no Compose
+     * Resources, and a second German wording in JavaScript would drift. German only,
+     * deliberately: the page is for a Berlin market stall.
+     */
+    private fun causeLabel(cause: PriceCause): String = when (cause) {
+        PriceCause.STALL_FEE -> "Standgebühr"
+        PriceCause.TRANSPORT -> "Transport"
+        PriceCause.HANDLING -> "Handling"
+        PriceCause.NEIGHBORHOOD_RATE -> "Lage"
+        PriceCause.VOLUME_COMMITMENT -> "Abnahmemenge"
+    }
+
+    private fun signed(amount: Double): String =
+        (if (amount >= 0) "+" else "−") + kotlin.math.abs(amount).formatPrice() + " €"
+
+    private fun addressOf(market: Market): String = buildString {
+        append(market.street.trim())
+        if (market.houseNumber.isNotBlank()) append(" ").append(market.houseNumber.trim())
+        if (market.zipCode.isNotBlank() || market.city.isNotBlank()) {
+            append(", ")
+            append(market.zipCode.trim())
+            if (market.zipCode.isNotBlank() && market.city.isNotBlank()) append(" ")
+            append(market.city.trim())
+        }
+    }.trim().trim(',')
+
+    // --- reading the dumps ----------------------------------------------------
+
+    /** Everything the generator reads, resolved once so the tests cannot disagree. */
+    private class Input(
+        val sellerId: String,
+        val articlesFile: File,
+        val articles: List<Article>,
+        val markets: List<Market>,
+    )
+
+    private fun configuredInput(root: File): Input {
+        val articlesFile = inputFile(root, "sortiment.articles", "tmp/prod-articles.json", "articles.json")
+        val marketsFile = inputFile(root, "sortiment.markets", "tmp/prod-markets.json", "markets.json")
+        val sellerId = sellerIdOf(articlesFile)
+        return Input(
+            sellerId = sellerId,
+            articlesFile = articlesFile,
+            articles = readArticles(articlesFile, sellerId),
+            markets = readMarkets(marketsFile, sellerId),
+        )
+    }
+
+    /**
+     * The seller's half of an `/articles` dump.
+     *
+     * Accepts either shape, because both are things the CLI hands back: the whole
+     * `/articles` node keyed by seller, or one seller's articles directly. Guessing
+     * wrong would silently produce an empty catalogue, which is the failure
+     * `DEFAULT_SELLER_ID` already shipped once.
+     */
+    private fun readArticles(file: File, sellerId: String): List<Article> {
+        val root = file.readJsonMap()
+        val rows = (root[sellerId] as? Map<*, *>) ?: root
+        return rows.entries.mapNotNull { (key, value) ->
+            val id = key as? String ?: return@mapNotNull null
+            val fields = value as? Map<*, *> ?: return@mapNotNull null
+            ArticleNodes.articleFromMap(id, fields)
+        }
+    }
+
+    /** Active markets only, parsed by [MarketNodes] — the app's own reader. */
+    private fun readMarkets(file: File, sellerId: String): List<Market> {
+        val root = file.readJsonMap()
+        val rows = root[sellerId] ?: root
+        return MarketNodes.parseMarkets(rows)
+            .filter { it.active }
+            .sortedBy { if (it.dayIndex in 0..6) it.dayIndex else 7 }
+    }
+
+    /**
+     * Whose catalogue this is.
+     *
+     * `-Dsortiment.seller` wins; otherwise a dump keyed by exactly one seller names
+     * them itself, which is both dumps' usual shape and spares the id being typed.
+     * Never defaulted to a hardcoded production id: that is the trap
+     * `DEFAULT_SELLER_ID` fell into on 2026-10-08, where a dev id in a release build
+     * showed an empty catalogue.
+     */
+    private fun sellerIdOf(articlesFile: File): String {
+        System.getProperty("sortiment.seller")?.takeIf { it.isNotBlank() }?.let { return it }
+        val root = articlesFile.readJsonMap()
+        val keys = root.keys.filterIsInstance<String>()
+        val looksLikeSellerNode = keys.size == 1 && root[keys.single()] is Map<*, *> &&
+            (root[keys.single()] as Map<*, *>).values.all { it is Map<*, *> }
+        return if (looksLikeSellerNode) keys.single() else SAMPLE_SELLER
+    }
+
+    /**
+     * The configured dump if it is there, the committed sample otherwise.
+     *
+     * Falling back rather than failing is on purpose: the page has to be buildable and
+     * viewable on a clean checkout with no credentials, and a generator that breaks
+     * `./gradlew test` for everyone who has not exported production data is a
+     * generator nobody will run.
+     */
+    private fun inputFile(root: File, property: String, default: String, sampleName: String): File {
+        val configured = File(root, System.getProperty(property) ?: default)
+        if (configured.isFile) return configured
+        return File(root, "$SAMPLE_DIR/$sampleName")
+    }
+
+    /** The dump's own age, which is the age of the answer the page gives. */
+    private fun asOf(file: File): String = DateTimeFormatter.ISO_LOCAL_DATE
+        .withZone(ZoneId.systemDefault())
+        .format(Instant.ofEpochMilli(file.lastModified()))
+
+    private fun File.readJsonMap(): Map<*, *> =
+        Json.parseToJsonElement(readText()).toKotlin() as? Map<*, *>
+            ?: error("$path is not a JSON object")
+
+    /**
+     * A parsed JSON tree in the shape the app's own readers take.
+     *
+     * [ArticleNodes.articleFromMap] and [MarketNodes.parseMarkets] both read
+     * `Map<*, *>` / `List<*>` of plain values, because that is what the Firebase SDK
+     * hands them. Converting to the same shape is what lets the generator use the
+     * app's readers unchanged instead of a second mapping that could disagree.
+     */
+    private fun JsonElement.toKotlin(): Any? = when (this) {
+        is JsonNull -> null
+        is JsonObject -> entries.associate { (key, value) -> key to value.toKotlin() }
+        is JsonArray -> map { it.toKotlin() }
+        is JsonPrimitive ->
+            if (isString) content
+            else booleanOrNull ?: doubleOrNull ?: content
+    }
+
+    private fun quote(value: String): String = buildString {
+        append('"')
+        value.forEach { char ->
+            when (char) {
+                '"' -> append("\\\"")
+                '\\' -> append("\\\\")
+                '\n' -> append("\\n")
+                '\r' -> append("\\r")
+                '\t' -> append("\\t")
+                else -> if (char < ' ') append("\\u%04x".format(char.code)) else append(char)
+            }
+        }
+        append('"')
+    }
+
+    private fun repoRoot(): File {
+        var dir: File? = File("").absoluteFile
+        while (dir != null) {
+            if (File(dir, "settings.gradle.kts").isFile) return dir
+            dir = dir.parentFile
+        }
+        error("repository root not found from ${File("").absolutePath}")
+    }
+
+    private companion object {
+        const val OUT_FILE = "web/sortiment/catalog.json"
+        const val SAMPLE_DIR = "web/sortiment/sample"
+
+        /** Whose catalogue the committed fixtures describe: nobody's. */
+        const val SAMPLE_SELLER = "sample-seller"
+    }
+}

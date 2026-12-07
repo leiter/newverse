@@ -62,7 +62,7 @@ Proposed. Nothing in here is built unless its banner says which part is.
 | [order-ready-notification-design.md](design/order-ready-notification-design.md) | Options, no decision taken |
 | [seller-buyer-sync-channel-design.md](design/seller-buyer-sync-channel-design.md) | Event direction built, eligibility blocker resolved; `PROFILE_CHANGED` event, producer and seller-side drain still missing |
 | [cas-scale-integration.md](design/cas-scale-integration.md) | Research only — no hardware, no code |
-| [catalogue-on-cutthecrap-subdomain.md](design/catalogue-on-cutthecrap-subdomain.md) | Scope, hosting, both subdomain names, refresh and the pricing-rule location all decided; nothing built. Replaced `public-catalog-subdomain.md`, deleted 2026-11-20 |
+| [catalogue-on-cutthecrap-subdomain.md](design/catalogue-on-cutthecrap-subdomain.md) | **Part built 2026-12-07:** generator and page exist in `web/sortiment/` and run locally; nothing deployed, no rule changed. Replaced `public-catalog-subdomain.md`, deleted 2026-11-20 |
 | [derived-price-and-availability.md](design/derived-price-and-availability.md) | Disclosure boundary decided; app-scoped `AvailabilityPublisher` built 2026-11-15; price direction (§4) and below-cost check (§5) open |
 
 ## plans/

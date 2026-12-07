@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bodenschätze — Sortiment</title>
+<meta name="description" content="Das Sortiment vom Marktstand Bodenschätze: was diese Woche am Stand liegt.">
+<!--
+  The static Sortiment page. Design: doc/design/catalogue-on-cutthecrap-subdomain.md
+
+  Nothing here talks to Firebase, and no security rule is involved. Everything the
+  page shows comes from catalog.json, which SortimentCatalogTest generates from a
+  dump of /articles and /markets using the app's own resolvePrice -- so there is no
+  price logic in this page, and switching market is a key lookup.
+
+  NOT DEPLOYED. Local only for now, by decision: see README.md in this folder. The
+  moment it is served from a public hostname the three PAngV items in §7.2 of the
+  design doc apply -- a Grundpreis, a sentence about VAT, and a reachable Impressum.
+  Hence the local-only banner below, which must come out in the same change that
+  adds them, never before.
+-->
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<p class="local-note" id="local-note">
+  Vorschau — läuft nur lokal, ist nicht veröffentlicht.
+</p>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <h1>Bodenschätze</h1>
+    <p class="tagline">Was diese Woche am Stand liegt</p>
+  </div>
+</header>
+
+<main>
+  <section class="markets" id="market-section" hidden>
+    <label for="market">Markt</label>
+    <select id="market"></select>
+    <p class="market-when" id="market-when"></p>
+  </section>
+
+  <!-- Filled by app.js from catalog.json, grouped by Article.category. -->
+  <div id="catalogue" aria-live="polite">
+    <p class="empty">Sortiment wird geladen …</p>
+  </div>
+
+  <footer>
+    <p id="as-of"></p>
+    <p>
+      Bestellen, abholen und Nachrichten an den Stand gehen über die App —
+      die Seite hier ist nur das Schaufenster.
+    </p>
+    <nav class="stores" aria-label="App laden">
+      <a href="https://play.google.com/store/apps/details?id=com.together.buy">
+        Android — Google Play
+      </a>
+      <!--
+        The numeric App Store id is not recorded anywhere in this repo. The link
+        stays as a placeholder and app.js hides any store link whose href still
+        contains APPLE_APP_ID: a badge that 404s is worse than no badge.
+      -->
+      <a href="https://apps.apple.com/de/app/id APPLE_APP_ID">
+        iPhone — App Store
+      </a>
+    </nav>
+  </footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -76,3 +76,9 @@ database-debug.log
 # Local bookkeeping scenario sandbox (simulated figures, not app code)
 /scripts/bookkeeping-scenarios/
 __pycache__/
+
+# The generated Sortiment catalogue. Not committed on purpose: a run against the
+# production dump would otherwise put the live shelf and its prices into git by
+# accident. Regenerate it with
+#   ./gradlew :shared:testSellDebugUnitTest --tests '*SortimentCatalogTest'
+web/sortiment/catalog.json

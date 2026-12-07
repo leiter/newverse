@@ -654,10 +654,12 @@ The following features are planned but not yet implemented, or are only partiall
     - Decide whether the markup should be a seller profile setting or chosen in the import preview.
 
 ### Medium Priority: The Sortiment on a subdomain
-- **Status:** Designed and decided 2026-11-20 — `doc/design/catalogue-on-cutthecrap-subdomain.md`. Nothing built yet; the brand migration of `docs/` (its open question 4) is done.
+- **Status:** Built locally 2026-12-07, **not deployed** — `web/sortiment/` (see its README) and `doc/design/catalogue-on-cutthecrap-subdomain.md`. The generator and the page work against real or sample data and are viewable with `web/sortiment/serve.sh`; no vhost, no DNS, no certbot, and the server repo is untouched. Deployment waits on the tax-advisor items below. The brand migration of `docs/` (open question 4) is done.
 - **Decided:** a read-only shop window on `bodenschaetze.cutthecrap.link`, with `dev.bodenschaetze.cutthecrap.link` behind basic auth; only `available` articles; a market picker; `scarcity` dropped at export; a daily refresh; served as static files from the existing Apache box, fed by a snapshot whose prices are precomputed on the JVM with the real `resolvePrice`/`priceDisplayFor`. **Not** the Compose `webApp`, which stays dead.
-- **Tasks:** the five-row table in §9 of that doc. Two days with the picker.
-- **Carries one item for the tax advisor:** public prices bring Grundpreis, a VAT statement and an Impressum on the page — see the list above and §7.2 of that doc.
+- **Done:** the generator (`SortimentCatalogTest`, prices resolved per market with the real `resolvePrice`) and the page itself — rows 1 and 2 of §9. Market parsing moved out of `GitLiveMarketRepository` into `data/firebase/MarketNodes.kt` so the app and the generator read the node through one implementation.
+- **Open:** rows 3–5 of §9, all in the server repo — `NEWVERSE_WEB_SRC` + `DEPLOY_NEWVERSE_WEB` behind the two-pass config guard, two vhosts plus the basic-auth snippet, DNS and certbot for both names, the refresh cron. None of it started.
+- **Also open:** the App Store link (the numeric app id is recorded nowhere in this repo; `app.js` removes the placeholder badge rather than ship a 404), and per-100 g quoting, which stays parked with the `price-per-100g` branch.
+- **Carries one item for the tax advisor — and it now gates go-live:** public prices bring Grundpreis, a VAT statement and an Impressum on the page. The page is local-only until those are answered; it shows a "Vorschau" banner saying so. See the list above and §7.2 of that doc.
 
 ### Medium Priority: Business Features
 - **Promo Codes (Buy App)**

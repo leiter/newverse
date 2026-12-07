@@ -1,0 +1,127 @@
+# The Sortiment page
+
+A public, read-only shop window: a cut-down resemblance of the buy app's overview
+screen, as four static files. Design and the decisions behind it:
+`doc/design/catalogue-on-cutthecrap-subdomain.md`.
+
+> **Status: local only, on purpose.** Nothing here is deployed, no vhost exists, no
+> DNS name points anywhere, and the server repo at
+> `/home/mandroid/Musik/git_2025/server/cut.the.crap/` has not been touched. The page
+> carries an orange "Vorschau" banner that says so. Read [Before it goes
+> public](#before-it-goes-public) before removing that banner.
+
+## Look at it
+
+```bash
+./gradlew :shared:testSellDebugUnitTest --tests '*SortimentCatalogTest'   # writes catalog.json
+web/sortiment/serve.sh                                                    # http://localhost:8099
+```
+
+`file://` will not work: `app.js` fetches `catalog.json`, which a `file://` origin
+refuses as cross-origin. Hence the one-line server.
+
+With no exported data present it builds the page from the committed fixtures in
+`sample/` — invented articles and two invented markets, one of them carrying price
+conditions so the market picker has something to show. That is what makes the page
+buildable on a clean checkout with no credentials.
+
+## With real data
+
+```bash
+firebase database:get /articles/<sellerId> --project prod > tmp/prod-articles.json
+firebase database:get /markets/<sellerId>  --project prod > tmp/prod-markets.json
+./gradlew :shared:testSellDebugUnitTest --tests '*SortimentCatalogTest'
+```
+
+Those two paths are the defaults; override with `-Dsortiment.articles=…`,
+`-Dsortiment.markets=…`, `-Dsortiment.seller=…`. Use `--project dev` for the dev
+database. The seller id is read from the dump when it is keyed by one seller, and is
+never defaulted to a hardcoded production id — that is the trap `DEFAULT_SELLER_ID`
+fell into on 2026-10-08, when a dev id in a release build showed an empty catalogue.
+
+The export uses admin credentials through the Firebase CLI, so the page's existence
+needs no security-rule change: `/articles` stays at `.read: auth != null` and nothing
+public-facing ever touches the database.
+
+## The files
+
+| File | What it is |
+|---|---|
+| `index.html` | The page. No framework, no web font, no CDN, no analytics. |
+| `styles.css` | The Bodenschätze palette, taken from the app's `Color.kt`. Light and the Nachterde dark scheme. |
+| `app.js` | ~200 lines: fetch, group by category, swap market, render. **No arithmetic.** |
+| `catalog.json` | Generated. Everything the page knows. |
+| `sample/` | Fixtures, so the page builds with no live data. |
+| `serve.sh` | `python3 -m http.server`, bound to localhost. |
+
+The generator is `shared/src/testSell/.../web/SortimentCatalogTest.kt`, a test only
+because that is the cheapest way to run the app's own code against real data — the
+same arrangement as `WinterCatalogJsonTest`.
+
+## Why the prices are computed in Kotlin
+
+Each article arrives with its price **already resolved per market** by the real
+`resolvePrice`, and switching market on the page is a lookup by market id. The page
+contains no price logic at all.
+
+This is the one load-bearing decision here. `resolvePrice` has four edges that exist
+on purpose — narrowest scope wins per cause, factors are taken against the base and
+never compounded, every component is rounded to cents and the gross is their *sum*,
+never below zero — and a JavaScript re-implementation would get one of them wrong
+eventually and quote a number the app never charged. If you ever want to multiply or
+round a price in `app.js`, that is the signal to go back to the generator.
+
+Running it on the JVM as a unit test, rather than from a `jvm()` target in `shared`,
+is the other half of the same thrift: a new target would mean JVM actuals for the two
+dozen `expect` declarations in `commonMain`, which is precisely the cost the design
+doc charges against resurrecting the dead `js(IR)` web target. A test source set
+already has all of `commonMain` on its classpath.
+
+## What is deliberately not on the page
+
+- **`scarcity`** — dropped at export, not at render. In the app the band tells a buyer
+  to hurry; on an open page it broadcasts the stall's stock position to anyone who
+  looks. A field that never leaves the database cannot leak from a cache, a
+  `view-source:`, or somebody's saved copy of `catalog.json`. A test asserts the
+  document contains neither the field nor any of its values.
+- **Seller-side fields** — purchase price, markup, supplier, sourcing. Not a question:
+  they live in `/seller_articles`, which the generator never reads.
+- **Unavailable articles** — absent from the document, not hidden with CSS.
+- **Per-100 g quoting** — `priceDisplayFor` lives on the unmerged `price-per-100g`
+  branch, which is held back by decision. Prices are quoted per the article's own
+  unit, which is what the app shows today.
+- **Login, basket, ordering, messaging** — the app's job. The page links to the stores.
+
+## Before it goes public
+
+The moment this is served from a hostname rather than localhost, a price on it stops
+being a number shown to an account holder and becomes an offer to the public. Three
+things then apply, none of them a code question (§7.2 of the design doc, and the list
+in `doc/plans/TODO.md` § "Questions for the tax advisor"):
+
+1. **Grundpreis** — a unit price per kg or litre beside the selling price. This is
+   what makes the `price-per-100g` branch load-bearing rather than cosmetic, including
+   its open question about PAngV's real test being the customary sale quantity.
+2. **A sentence about VAT.** `Article.taxRate` is filled for every production article,
+   so the data is there; the page needs the wording.
+3. **A reachable Impressum.** The text exists as `about_impressum_*` in `strings.xml`
+   and on the GitHub Pages site under `docs/`; it needs to be on this page too.
+
+Two further things that are decisions rather than obligations:
+
+- Publishing the shelf **changes the demand trial** running on production since
+  2026-11-15. Whoever reads that trial's numbers needs to know the page went live and
+  when (§7.3).
+- Per-market price differences become **publicly comparable**, including each
+  condition's note in the seller's own words. Inside the app a buyer sees one market;
+  here they see the spread (§5).
+
+Also still missing: the **App Store link**. The numeric app id is recorded nowhere in
+this repo, so `index.html` carries a placeholder and `app.js` removes any store link
+still containing `APPLE_APP_ID` — a badge that 404s is worse than no badge. The Google
+Play link is complete.
+
+When it is deployed, §3 of the design doc has the server side: two vhosts copied from
+`doc/apache2-jukestar.conf`, the dev host behind the basic-auth snippet pattern of
+`doc/apache2-joerg-auth.conf`, and `NEWVERSE_WEB_SRC` / `DEPLOY_NEWVERSE_WEB` added to
+`deploy.sh` behind the existing two-pass config guard.
