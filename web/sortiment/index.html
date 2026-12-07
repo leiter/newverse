@@ -47,11 +47,19 @@
   </div>
 
   <footer>
+    <!-- The statement about VAT that has to stand beside a public price. Its text
+         comes from the catalogue, not from here, because it is a claim about the
+         business: see VAT_SENTENCE in SortimentCatalogTest. -->
+    <p id="vat"></p>
     <p id="as-of"></p>
     <p>
       Bestellen, abholen und Nachrichten an den Stand gehen über die App —
       die Seite hier ist nur das Schaufenster.
     </p>
+
+    <!-- Filled from catalog.json, which reads it out of the app's own strings.xml,
+         so the About screen and this page cannot disagree about who is selling. -->
+    <section class="impressum" id="impressum" hidden></section>
     <nav class="stores" aria-label="App laden">
       <a href="https://play.google.com/store/apps/details?id=com.together.buy">
         Android — Google Play

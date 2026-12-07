@@ -9,6 +9,7 @@ import com.together.newverse.domain.model.ResolvedPrice
 import com.together.newverse.domain.model.resolvePrice
 import com.together.newverse.util.formatPrice
 import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -155,6 +156,61 @@ class SortimentCatalogTest {
         assertFalse(json.contains("Feldsalat"), "an unavailable article is not in the document at all")
     }
 
+    /**
+     * The VAT sentence has to be true of the rows it is printed beside.
+     *
+     * [VAT_SENTENCE] says every price includes VAT. An article carrying a zero rate
+     * would make that sentence false for the price next to it, which on a public page
+     * is a price-indication defect and not a cosmetic one -- so the generator refuses
+     * rather than publishing a statement the data contradicts.
+     */
+    @Test
+    fun vatSentenceIsTrueOfTheData() {
+        val input = configuredInput(repoRoot())
+        val zeroRated = input.articles.filter { it.available && it.taxRate <= 0.0 }
+        assertTrue(
+            zeroRated.isEmpty(),
+            "every published price must include VAT for ${'$'}VAT_SENTENCE to be true; " +
+                "these carry no rate: ${'$'}{zeroRated.map { it.productName }}"
+        )
+    }
+
+    /**
+     * The Impressum is complete, or there is no page.
+     *
+     * A partial Impressum is worth less than none: it is the half-filled one that
+     * gets the operator into trouble. The generator already fails on a missing key;
+     * this is the assertion that a blank value cannot slip through either.
+     */
+    @Test
+    fun theImpressumIsCompleteAndComesFromTheApp() {
+        val strings = androidStrings()
+        for (key in listOf(
+            "about_impressum_title",
+            "about_impressum_owner_label",
+            "about_impressum_owner_name",
+            "about_impressum_address_label",
+            "about_impressum_address",
+            "about_email",
+        )) {
+            assertTrue(strings[key]?.isNotBlank() == true, "$key must be a non-blank string")
+        }
+        // Read from strings.xml, not typed here: the About screen and the page have
+        // to agree about who is selling.
+        assertTrue(strings.getValue("about_impressum_address").contains("Berlin"))
+        // Android writes the two-line address as one string with an escape in it.
+        // Rendered verbatim that would put a backslash in front of the postcode.
+        assertTrue(
+            strings.getValue("about_impressum_address").contains('\n'),
+            "the address escape is turned into a real line break before publishing"
+        )
+        assertFalse(
+            strings.getValue("about_impressum_address").contains("\\n"),
+            "no backslash survives into the published text"
+        )
+        assertTrue(impressumJson().contains("Marco"), "and it reaches the document")
+    }
+
     // --- the document ---------------------------------------------------------
 
     private fun catalogJson(
@@ -178,6 +234,8 @@ class SortimentCatalogTest {
             append("""  "asOf": ${quote(asOf)},""").append('\n')
             append("""  "source": ${quote(source)},""").append('\n')
             append("""  "categories": [${categories.joinToString(", ") { quote(it) }}],""").append('\n')
+            append("""  "vat": ${quote(VAT_SENTENCE)},""").append('\n')
+            append("""  "impressum": ${impressumJson()},""").append('\n')
 
             append("""  "markets": [""").append('\n')
             markets.forEachIndexed { index, market ->
@@ -289,6 +347,59 @@ class SortimentCatalogTest {
             append(market.city.trim())
         }
     }.trim().trim(',')
+
+    /**
+     * The Impressum, read from the app's own `strings.xml`.
+     *
+     * Copied nowhere: the About screen and this page must say the same thing about
+     * who is selling, and the cheapest way to guarantee that is to have one source.
+     * A regenerated catalogue carries whatever the app now says.
+     */
+    private fun impressumJson(): String {
+        val strings = androidStrings()
+        fun value(key: String) = strings[key]
+            ?: error("$key is missing from strings.xml -- the page may not publish a partial Impressum")
+
+        return buildString {
+            append("{ ")
+            append(""""title": ${quote(value("about_impressum_title"))}, """)
+            append(""""ownerLabel": ${quote(value("about_impressum_owner_label"))}, """)
+            append(""""owner": ${quote(value("about_impressum_owner_name"))}, """)
+            append(""""addressLabel": ${quote(value("about_impressum_address_label"))}, """)
+            append(""""address": ${quote(value("about_impressum_address"))}, """)
+            append(""""email": ${quote(value("about_email"))}""")
+            append(" }")
+        }
+    }
+
+    /**
+     * `values/strings.xml` as a map, with Android's own escapes undone.
+     *
+     * The address is stored as a single string with a `\n` in it, which an XML parser
+     * hands back as two literal characters -- rendering that verbatim would put a
+     * backslash in front of the postcode.
+     */
+    private fun androidStrings(): Map<String, String> {
+        val file = File(repoRoot(), STRINGS_FILE)
+        val document = DocumentBuilderFactory.newInstance()
+            .apply { isNamespaceAware = false }
+            .newDocumentBuilder()
+            .parse(file)
+
+        val nodes = document.getElementsByTagName("string")
+        return buildMap {
+            for (index in 0 until nodes.length) {
+                val node = nodes.item(index)
+                val name = node.attributes?.getNamedItem("name")?.nodeValue ?: continue
+                put(name, (node.textContent ?: "").unescapeAndroid())
+            }
+        }
+    }
+
+    private fun String.unescapeAndroid(): String = this
+        .replace("\\n", "\n")
+        .replace("\\'", "'")
+        .replace("\\\"", "\"")
 
     // --- reading the dumps ----------------------------------------------------
 
@@ -424,6 +535,23 @@ class SortimentCatalogTest {
     private companion object {
         const val OUT_FILE = "web/sortiment/catalog.json"
         const val SAMPLE_DIR = "web/sortiment/sample"
+        const val STRINGS_FILE = "shared/src/commonMain/composeResources/values/strings.xml"
+
+        /**
+         * The statement about VAT that the Preisangabenverordnung requires beside a
+         * public price.
+         *
+         * **This sentence is a claim about the business, not a formatting choice.**
+         * It is correct only while the stall invoices VAT in the ordinary way; a
+         * seller registered as a Kleinunternehmer under §19 UStG must say the
+         * opposite ("Gemäß § 19 UStG wird keine Umsatzsteuer ausgewiesen."), and
+         * saying this instead would be the violation rather than a harmless default.
+         * Confirmed as the ordinary case on 2026-12-07; revisit if that changes.
+         *
+         * [vatSentenceIsTrueOfTheData] keeps the sentence honest about the rows it
+         * is printed beside.
+         */
+        const val VAT_SENTENCE = "Alle Preise inklusive gesetzlicher Mehrwertsteuer."
 
         /** Whose catalogue the committed fixtures describe: nobody's. */
         const val SAMPLE_SELLER = "sample-seller"

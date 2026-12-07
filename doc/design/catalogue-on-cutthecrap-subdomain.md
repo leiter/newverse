@@ -356,11 +356,18 @@ had to think about:
    test is the *customary sale quantity*, not whether the price crosses 4,00 €/kg.
    **The branch's threshold constant is a positioning choice today; on a public page
    it is a legal one.**
-2. **A statement about VAT** — whether the prices include it. `Article.taxRate` is
-   filled for every prod article, so the data is there; the page needs the sentence.
-3. **Impressum** reachable from the page. The text already exists as string resources
-   (`about_impressum_*` in `strings.xml`); it needs to be on the page, not only in the
-   app.
+2. ~~**A statement about VAT**~~ — **on the page since 2026-12-07.** `VAT_SENTENCE` in
+   the generator, with the ordinary-VAT case confirmed that day; a Kleinunternehmer
+   under §19 UStG would need the opposite sentence. A test fails the build if any
+   published article carries no rate, so the sentence cannot stand beside a price it
+   is untrue of.
+3. ~~**Impressum** reachable from the page.~~ **On the page since 2026-12-07**, in the
+   footer, read by the generator straight out of `about_impressum_*` and `about_email`
+   in `strings.xml` rather than copied — so the About screen and the page cannot drift.
+
+**What that leaves:** item 1 alone. The Grundpreis is now the single thing between
+this page and a public hostname, which makes the held-back `price-per-100g` branch the
+critical path for publishing rather than one of three parallel unknowns.
 
 **None of this is a code question and none of it should be settled in a code review.**
 It belongs on the list already going to the tax advisor

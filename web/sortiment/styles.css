@@ -304,3 +304,41 @@ footer p {
   text-align: center;
   padding: 6px 16px;
 }
+
+/* --- Impressum ---------------------------------------------------------- */
+
+.impressum {
+  margin: 20px 0 0;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+}
+
+.impressum h2 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.impressum p {
+  margin: 0 0 6px;
+}
+
+.impressum .label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.impressum a {
+  color: var(--green);
+}
+
+#vat {
+  color: var(--ink);
+}

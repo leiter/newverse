@@ -40,6 +40,8 @@ async function start() {
 
   buildMarketPicker();
   renderAsOf();
+  renderVat();
+  renderImpressum();
   render();
 }
 
@@ -254,6 +256,63 @@ function renderAsOf() {
   // answer rather than left to assume it is live.
   line.textContent =
     "Stand: " + formatted + ". Was am Stand liegt, kann sich bis zum Markttag ändern.";
+}
+
+/**
+ * The VAT statement, as the generator wrote it.
+ *
+ * Never composed here. Whether prices include VAT is a fact about the seller, and a
+ * sentence assembled in the page is one nobody checked against the data -- the
+ * generator asserts that every published price actually carries a rate before it
+ * writes this.
+ */
+function renderVat() {
+  if (catalogue.vat) document.getElementById("vat").textContent = catalogue.vat;
+}
+
+/**
+ * The Impressum, written out rather than linked.
+ *
+ * All of it or none of it: a half-filled Impressum is worth less than no page.
+ */
+function renderImpressum() {
+  const data = catalogue.impressum;
+  const host = document.getElementById("impressum");
+  if (!data || !data.owner || !data.address || !data.email) return;
+
+  const heading = document.createElement("h2");
+  heading.textContent = data.title || "Impressum";
+  host.appendChild(heading);
+
+  host.appendChild(impressumRow(data.ownerLabel, data.owner));
+  host.appendChild(impressumRow(data.addressLabel, data.address));
+
+  const contact = document.createElement("p");
+  const label = document.createElement("span");
+  label.className = "label";
+  label.textContent = "Kontakt";
+  contact.appendChild(label);
+  const mail = document.createElement("a");
+  mail.href = "mailto:" + data.email;
+  mail.textContent = data.email;
+  contact.appendChild(mail);
+  host.appendChild(contact);
+
+  host.hidden = false;
+}
+
+function impressumRow(label, value) {
+  const row = document.createElement("p");
+  const name = document.createElement("span");
+  name.className = "label";
+  name.textContent = label || "";
+  row.appendChild(name);
+  // The address arrives as two lines in one string, the way the app stores it.
+  value.split("\n").forEach((line, index) => {
+    if (index > 0) row.appendChild(document.createElement("br"));
+    row.appendChild(document.createTextNode(line));
+  });
+  return row;
 }
 
 /** A store link that still carries its placeholder id is removed, not shown. */

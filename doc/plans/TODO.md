@@ -659,7 +659,8 @@ The following features are planned but not yet implemented, or are only partiall
 - **Done:** the generator (`SortimentCatalogTest`, prices resolved per market with the real `resolvePrice`) and the page itself — rows 1 and 2 of §9. Market parsing moved out of `GitLiveMarketRepository` into `data/firebase/MarketNodes.kt` so the app and the generator read the node through one implementation.
 - **Open:** rows 3–5 of §9, all in the server repo — `NEWVERSE_WEB_SRC` + `DEPLOY_NEWVERSE_WEB` behind the two-pass config guard, two vhosts plus the basic-auth snippet, DNS and certbot for both names, the refresh cron. None of it started.
 - **Also open:** the App Store link (the numeric app id is recorded nowhere in this repo; `app.js` removes the placeholder badge rather than ship a 404), and per-100 g quoting, which stays parked with the `price-per-100g` branch.
-- **Carries one item for the tax advisor — and it now gates go-live:** public prices bring Grundpreis, a VAT statement and an Impressum on the page. The page is local-only until those are answered; it shows a "Vorschau" banner saying so. See the list above and §7.2 of that doc.
+- **The go-live gate is now one item, not three.** The VAT sentence and the Impressum are on the page as of 2026-12-07 (the Impressum read out of the app's own `strings.xml`, so the two cannot drift). What remains is the **Grundpreis**, which means the held-back `price-per-100g` branch is the critical path for publishing — see §7.2 of the design doc. The page stays local-only and keeps its "Vorschau" banner until then; the banner comes out in the same change that adds the Grundpreis, never before.
+- **Note for the tax advisor:** the VAT sentence asserts the ordinary-VAT case. If the stall is or becomes a Kleinunternehmer under §19 UStG, that sentence is wrong and must be replaced, not merely removed.
 
 ### Medium Priority: Business Features
 - **Promo Codes (Buy App)**

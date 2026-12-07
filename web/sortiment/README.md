@@ -96,16 +96,26 @@ already has all of `commonMain` on its classpath.
 
 The moment this is served from a hostname rather than localhost, a price on it stops
 being a number shown to an account holder and becomes an offer to the public. Three
-things then apply, none of them a code question (§7.2 of the design doc, and the list
-in `doc/plans/TODO.md` § "Questions for the tax advisor"):
+things then apply (§7.2 of the design doc). **Two are now done; one is the gate.**
 
-1. **Grundpreis** — a unit price per kg or litre beside the selling price. This is
-   what makes the `price-per-100g` branch load-bearing rather than cosmetic, including
-   its open question about PAngV's real test being the customary sale quantity.
-2. **A sentence about VAT.** `Article.taxRate` is filled for every production article,
-   so the data is there; the page needs the wording.
-3. **A reachable Impressum.** The text exists as `about_impressum_*` in `strings.xml`
-   and on the GitHub Pages site under `docs/`; it needs to be on this page too.
+1. **Grundpreis — still open, and the only remaining blocker.** A unit price per kg or
+   litre beside the selling price. This is what makes the `price-per-100g` branch
+   load-bearing rather than cosmetic, including its open question about PAngV's real
+   test being the customary sale quantity rather than a price threshold. Until that
+   branch lands and `priceDisplayFor` is called in the generator, this page does not
+   go public.
+2. ~~A sentence about VAT.~~ **Done 2026-12-07.** `VAT_SENTENCE` in the generator,
+   rendered in the footer. Note what it is: a **claim about the business**, confirmed
+   as the ordinary-VAT case on 2026-12-07. A seller registered as a Kleinunternehmer
+   under §19 UStG needs the opposite sentence, and printing this one instead would be
+   the violation rather than a harmless default. `vatSentenceIsTrueOfTheData` fails the
+   build if any published article carries no rate, so the sentence cannot end up
+   standing beside a price it is untrue of.
+3. ~~A reachable Impressum.~~ **Done 2026-12-07.** Written out in the footer, read by
+   the generator from the app's own `strings.xml` (`about_impressum_*`, `about_email`)
+   rather than copied, so the About screen and the page cannot drift apart. The
+   generator refuses a missing key and a test refuses a blank one: all of it or none
+   of it, because a half-filled Impressum is the one that causes trouble.
 
 Two further things that are decisions rather than obligations:
 
