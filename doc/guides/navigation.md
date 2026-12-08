@@ -45,9 +45,15 @@ carrying arguments expose a builder alongside the pattern.
 
 **Common:** `home`, `login`, `register`, `about`
 
-**Buy:** `buy/basket`, `buy/profile`, `buy/order_history`, `buy/favorites`,
-`buy/product/{articleId}`, `buy/messages`, `buy/conversation/{conversationId}`,
-`buy/contacts`, `buy/contacts/add`
+**Buy:** `buy/basket`, `buy/profile`, `buy/order_history`, `buy/order/{orderId}`,
+`buy/favorites`, `buy/product/{articleId}`, `buy/messages`,
+`buy/conversation/{conversationId}`, `buy/contacts`, `buy/contacts/add`
+
+`buy/order/{orderId}` is read from a history row and is deliberately **not** in
+`getAllRoutesUnfiltered()`: that list feeds the drawer, which cannot fill an
+`{orderId}`. `AppScaffold` resolves its title and back arrow by route prefix instead.
+Reusing the order — editing it, or ordering the same things again — is a button on
+the row and on that screen, never the row's own tap.
 
 **Sell:** `sell/overview`, `sell/orders`, `sell/order/{orderId}`,
 `sell/create?articleId={articleId}`, `sell/profile`, `sell/pick_day`,

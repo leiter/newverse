@@ -73,39 +73,47 @@ internal fun BuyAppViewModel.confirmDemoOrder(order: Order) {
     }
 }
 
-internal fun BuyAppViewModel.handleHistoryOrderTap(order: Order) {
+/**
+ * Put a history order back to work.
+ *
+ * Two different things, chosen by the order's own pickup day:
+ *
+ * - **ahead of us** — the order is still live, so this is an edit. Its items are loaded
+ *   over the basket and the buyer carries on in the basket screen, which knows it is
+ *   editing a placed order.
+ * - **behind us** — nothing to edit, so this is a fresh order of the same things, and
+ *   the merge rules for a reorder apply.
+ *
+ * Either way the basket is replaced, so a draft already in it is a question and not a
+ * casualty: the edit path asks through [BuyAppState.draftOverwriteOrder], the reorder
+ * path through the merge dialog it has always used. This used to run off a tap on the
+ * history row, and the edit path cleared the basket without asking anyone.
+ */
+internal fun BuyAppViewModel.reuseHistoryOrder(order: Order) {
     val daysUntilPickup = getDaysUntilPickup(order.pickUpDate)
     val isOutstandingOrder = daysUntilPickup >= 0
+    val isBasketEmpty = basketRepository.observeBasket().value.isEmpty()
 
-    // For outstanding orders (pickup not defined or in the future), load directly into basket
-    // without merge/edit options. Clear existing basket and load as fresh draft.
     if (isOutstandingOrder) {
-        viewModelScope.launch {
-            basketRepository.clearBasket()
-            val currentArticles = _state.value.mainScreen.articles
-            val pricing = _state.value.activePricing
-            // A withdrawn article does not come back into the basket with the rest
-            // of the order; it would only be refused at checkout.
-            val correctedItems = order.articles
-                .orderableOnly(currentArticles)
-                .map { correctArticleData(it, currentArticles, pricing) }
-            for (item in correctedItems) {
-                basketRepository.addItem(item)
-            }
-            _state.update {
-                it.copy(
-                    navigateToBasketAsTopLevel = true,
-                    showHistoryMergeDialog = false,
-                    tappedHistoryOrder = null
-                )
-            }
+        // The basket may already *be* this order: startup loads the most recent
+        // editable one into it, which is the common case for a buyer with one order
+        // open. Asking whether to overwrite a draft that is this order would be a
+        // nonsense question, and a yes would make it worse — clearBasket forgets the
+        // loaded order id, so the edit would come back as a second order for the same
+        // day, to be reconciled at checkout.
+        if (_state.value.basketScreen.orderId == order.id) {
+            _state.update { it.copy(navigateToBasketAsTopLevel = true) }
+            return
+        }
+        if (isBasketEmpty) {
+            loadHistoryOrderIntoBasket(order)
+        } else {
+            _state.update { it.copy(draftOverwriteOrder = order) }
         }
         return
     }
 
     // For past orders, use original logic (reorder or merge)
-    val isBasketEmpty = basketRepository.observeBasket().value.isEmpty()
-
     if (isBasketEmpty) {
         basketScreenLoadHistoryOrderAsReorder(order)
     } else {
@@ -114,6 +122,85 @@ internal fun BuyAppViewModel.handleHistoryOrderTap(order: Order) {
             it.copy(
                 showHistoryMergeDialog = true,
                 tappedHistoryOrder = order
+            )
+        }
+    }
+}
+
+/** The buyer said the draft can go. */
+internal fun BuyAppViewModel.confirmDraftOverwrite() {
+    val order = _state.value.draftOverwriteOrder ?: return
+    _state.update { it.copy(draftOverwriteOrder = null) }
+    loadHistoryOrderIntoBasket(order)
+}
+
+/** The buyer kept the draft. The order is untouched — nothing was written either way. */
+internal fun BuyAppViewModel.dismissDraftOverwrite() {
+    _state.update { it.copy(draftOverwriteOrder = null) }
+}
+
+/**
+ * Load a still-upcoming order into the basket as a fresh draft and go there.
+ *
+ * Replaces whatever the basket held, which is why every caller has either found it
+ * empty or asked first.
+ *
+ * The basket's *identity* goes with its contents. Whatever placed order the screen had
+ * open belongs to another pickup day now, and leaving that behind points every write at
+ * it: `basketScreenUpdateOrder` writes `basketScreen.items` to `basketScreen.orderId`,
+ * and `autoSaveStandingOrder` makes that write with no confirmation at all the moment
+ * the buyer adds anything from the home screen. The result is this order's articles
+ * saved onto a different one. So the identity is cleared, exactly as the reorder path
+ * clears it by assigning a fresh `BasketScreenState` — the basket is a draft again, and
+ * checkout reconciles it against whatever already stands for that day.
+ */
+private fun BuyAppViewModel.loadHistoryOrderIntoBasket(order: Order) {
+    viewModelScope.launch {
+        basketRepository.clearBasket()
+        val currentArticles = _state.value.mainScreen.articles
+        val pricing = _state.value.activePricing
+        // A withdrawn article does not come back into the basket with the rest
+        // of the order; it would only be refused at checkout.
+        val correctedItems = order.articles
+            .orderableOnly(currentArticles)
+            .map { correctArticleData(it, currentArticles, pricing) }
+        for (item in correctedItems) {
+            basketRepository.addItem(item)
+        }
+        _state.update { current ->
+            current.copy(
+                navigateToBasketAsTopLevel = true,
+                showHistoryMergeDialog = false,
+                tappedHistoryOrder = null,
+                draftOverwriteOrder = null,
+                basket = current.basket.copy(
+                    currentOrderId = null,
+                    currentOrderDate = null
+                ),
+                basketScreen = current.basketScreen.copy(
+                    items = correctedItems,
+                    total = correctedItems.sumOf { it.price * it.amountCount },
+                    orderId = null,
+                    orderDate = null,
+                    orderIsDemo = false,
+                    pickupDate = null,
+                    createdDate = null,
+                    isEditMode = false,
+                    canEdit = true,
+                    originalOrderItems = emptyList(),
+                    hasChanges = false,
+                    // Nothing is waiting on the basket screen's own confirmation: the
+                    // buyer asked for this from the history, and the basket they are
+                    // about to see is the answer.
+                    editedOnBasketScreen = false,
+                    // The slot this order stands for, so checkout lands on it and meets
+                    // the order there rather than asking the buyer to find it again.
+                    // Date and market are written together — see [selectedMarketId].
+                    selectedPickupDate = order.pickUpDate,
+                    selectedMarketId = order.marketId,
+                    orderSuccess = false,
+                    orderError = null
+                )
             )
         }
     }

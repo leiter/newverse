@@ -166,6 +166,17 @@ data class BuyAppState(
     val showHistoryMergeDialog: Boolean = false,
     val tappedHistoryOrder: Order? = null,
 
+    /**
+     * The order the buyer asked to edit while a draft sat in the basket, waiting on
+     * their answer.
+     *
+     * Editing a placed order loads it over the basket, so an unsent draft is lost.
+     * A past order already asks before doing that (see [showHistoryMergeDialog]); an
+     * upcoming one used to clear the basket without a word, on a single tap of the
+     * history row. Null means nothing is being asked.
+     */
+    val draftOverwriteOrder: Order? = null,
+
     // Navigation trigger for navigating to the basket as a top-level destination
     val navigateToBasketAsTopLevel: Boolean = false,
 
@@ -589,6 +600,7 @@ fun BuyAppState.clearedForSignOut(): BuyAppState = copy(
     mainScreen = mainScreen.copy(favouriteArticles = emptyList()),
     showHistoryMergeDialog = false,
     tappedHistoryOrder = null,
+    draftOverwriteOrder = null,
     navigateToBasketAsTopLevel = false,
     triggerScrollToAccessInProfile = false,
     accessRequestDraft = null,

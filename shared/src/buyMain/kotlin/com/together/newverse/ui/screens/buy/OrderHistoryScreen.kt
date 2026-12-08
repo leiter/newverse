@@ -74,15 +74,28 @@ fun OrderHistoryScreen(
     orderHistoryState: OrderHistoryScreenState,
     showMergeDialog: Boolean,
     tappedOrder: Order?,
+    /**
+     * The order the buyer asked to edit over a non-empty basket, waiting on their
+     * answer. Null when nothing is being asked.
+     */
+    draftOverwriteOrder: Order?,
     /** Known-and-granted approval; a demo order only asks to be confirmed once it is true. */
     isApproved: Boolean,
     onAction: (BuyAction) -> Unit,
     onNavigateToBasket: () -> Unit,
+    onNavigateToOrderDetail: (String) -> Unit,
     onRetry: () -> Unit
 ) {
     // Load order history when screen opens
     androidx.compose.runtime.LaunchedEffect(Unit) {
         onAction(BuyProfileAction.LoadOrderHistory)
+    }
+
+    if (draftOverwriteOrder != null) {
+        DraftOverwriteDialog(
+            onConfirm = { onAction(BuyProfileAction.ConfirmDraftOverwrite) },
+            onDismiss = { onAction(BuyProfileAction.DismissDraftOverwrite) }
+        )
     }
 
     if (showMergeDialog && tappedOrder != null) {
@@ -224,7 +237,8 @@ fun OrderHistoryScreen(
                         OrderHistoryCard(
                             order = order,
                             awaitsConfirmation = order.awaitsConfirmation(isApproved),
-                            onClick = { onAction(BuyProfileAction.HistoryOrderTapped(order)) },
+                            onClick = { onNavigateToOrderDetail(order.id) },
+                            onReuse = { onAction(BuyProfileAction.ReuseHistoryOrder(order)) },
                             onConfirm = { onAction(BuyProfileAction.ConfirmDemoOrder(order)) },
                             onDiscard = { onAction(BuyProfileAction.DiscardDemoOrder(order)) }
                         )
@@ -240,6 +254,7 @@ private fun OrderHistoryCard(
     order: Order,
     awaitsConfirmation: Boolean,
     onClick: () -> Unit,
+    onReuse: () -> Unit,
     onConfirm: () -> Unit,
     onDiscard: () -> Unit
 ) {
@@ -429,6 +444,30 @@ private fun OrderHistoryCard(
                 }
             }
 
+            // Reusing the order is a button, not the row.
+            //
+            // The row opens the order; this takes it up again, which replaces the
+            // basket. Two different verbs, so two different targets — one tap used to
+            // mean both, and which one it meant depended on the pickup date.
+            //
+            // Nothing is offered for an upcoming order past its deadline: the change
+            // would be refused at checkout, and the badge already says it is settled.
+            // A demo order awaiting confirmation has its own pair of endings below.
+            if (!awaitsConfirmation && (!isUpcoming || canEdit)) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Button(
+                    onClick = onReuse,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (isUpcoming) Res.string.order_history_action_edit
+                            else Res.string.order_history_action_reorder
+                        )
+                    )
+                }
+            }
+
             // Only on a demo order the buyer is now approved to make real. It says what
             // the Demo badge alone does not: that this one is waiting on them, and that
             // taking it up means naming a new pickup day.
@@ -509,6 +548,42 @@ private fun DiscardDemoOrderDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text(stringResource(Res.string.button_dismiss))
+            }
+        }
+    )
+}
+
+/**
+ * Asks before an edit eats an unsent draft.
+ *
+ * The reorder path has always asked (see [OrderHistoryMergeDialog]); loading a
+ * still-upcoming order for editing cleared the basket silently, which cost a buyer
+ * their draft on one stray tap. Merging is not offered here on purpose: the result
+ * has to stay the order the seller is holding plus the buyer's changes, not that
+ * order with an unrelated draft folded into it.
+ */
+@Composable
+private fun DraftOverwriteDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = stringResource(Res.string.order_draft_overwrite_title),
+                modifier = Modifier.semantics { heading() }
+            )
+        },
+        text = { Text(stringResource(Res.string.order_draft_overwrite_message)) },
+        confirmButton = {
+            Button(onClick = onConfirm) {
+                Text(stringResource(Res.string.order_draft_overwrite_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(Res.string.button_cancel))
             }
         }
     )

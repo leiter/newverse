@@ -26,14 +26,15 @@ import com.together.newverse.ui.state.buy.closeDrawer
 import com.together.newverse.ui.state.buy.collapseHomeAnnouncement
 import com.together.newverse.ui.state.buy.collapsePrompt
 import com.together.newverse.ui.state.buy.confirmDemoOrder
+import com.together.newverse.ui.state.buy.confirmDraftOverwrite
 import com.together.newverse.ui.state.buy.continueAsGuest
 import com.together.newverse.ui.state.buy.discardAndLoadHistoryOrder
 import com.together.newverse.ui.state.buy.discardDemoOrder
+import com.together.newverse.ui.state.buy.dismissDraftOverwrite
 import com.together.newverse.ui.state.buy.dismissRow
 import com.together.newverse.ui.state.buy.expandRow
 import com.together.newverse.ui.state.buy.handleAccountAction
 import com.together.newverse.ui.state.buy.handleBasketScreenAction
-import com.together.newverse.ui.state.buy.handleHistoryOrderTap
 import com.together.newverse.ui.state.buy.handleMainScreenAction
 import com.together.newverse.ui.state.buy.handleReminderAction
 import com.together.newverse.ui.state.buy.handleSellerAction
@@ -72,6 +73,7 @@ import com.together.newverse.ui.state.buy.openDrawer
 import com.together.newverse.ui.state.buy.refreshCustomerProfile
 import com.together.newverse.ui.state.buy.register
 import com.together.newverse.ui.state.buy.restoreRow
+import com.together.newverse.ui.state.buy.reuseHistoryOrder
 import com.together.newverse.ui.state.buy.saveBuyerProfile
 import com.together.newverse.ui.state.buy.sendChoice
 import com.together.newverse.ui.state.buy.sendPasswordResetEmail
@@ -386,7 +388,9 @@ class BuyAppViewModel(
             is BuyProfileAction.LoadOrderHistory -> loadOrderHistory()
             is BuyProfileAction.RefreshCustomerProfile -> refreshCustomerProfile()
                                                 is BuyProfileAction.SaveBuyerProfile -> saveBuyerProfile(action.displayName, action.email, action.phone)
-            is BuyProfileAction.HistoryOrderTapped -> handleHistoryOrderTap(action.order)
+            is BuyProfileAction.ReuseHistoryOrder -> reuseHistoryOrder(action.order)
+            is BuyProfileAction.ConfirmDraftOverwrite -> confirmDraftOverwrite()
+            is BuyProfileAction.DismissDraftOverwrite -> dismissDraftOverwrite()
             is BuyProfileAction.ConfirmDemoOrder -> confirmDemoOrder(action.order)
             is BuyProfileAction.DiscardDemoOrder -> discardDemoOrder(action.order)
             is BuyProfileAction.MergeHistoryOrder -> mergeHistoryOrder()

@@ -1,6 +1,6 @@
 # Newverse Feature Status
 
-**Last Updated:** 2026-12-01
+**Last Updated:** 2026-12-08
 
 *Note: This file replaces the previous TODO.md. The TODO.md file in the root directory is now obsolete and should be deleted.*
 
@@ -603,6 +603,42 @@ The following features are planned but not yet implemented, or are only partiall
 - **Not verified on a device.** The whole channel was built and tested but never run
   on the tablet — the debug build cannot install over the release-signed app without
   an uninstall that wipes the FirebaseAuth session.
+
+### Medium Priority: No way to order a second market's slot while an order is open
+
+- **Status:** Open — found 2026-12-08 on dev, while testing the order-detail branch
+- **Issue:** The order window gives one open slot *per market*, so a buyer of a
+  two-market seller may legitimately hold two live orders. The basket cannot express
+  that. Startup adopts the most recently created editable order into the basket, and
+  from there every route to a different market's slot runs through the basket that
+  order occupies. There is no "start another order" anywhere.
+- **What a buyer actually does, observed on a device:** with a Friday order open and a
+  Saturday slot wanted, the only way through was to reuse a *historic* order to get a
+  draft, then empty the basket to free it. Emptying a placed order is a cancellation by
+  design (`basketScreenRemoveItem` → `basketScreenResetToEmptyDraft`), so the Friday
+  order was cancelled and its id pruned from the buyer profile. The buyer wanted to
+  *add* an order and lost one instead, with nothing warning them. The Erdbeeren added
+  from the home screen on the way had already been auto-saved onto the Friday order by
+  `autoSaveStandingOrder`, so the cancelled order carried items the buyer meant for a
+  different day.
+- **Why it has not bitten production:** the prod seller runs a single market, so there
+  is only ever one slot and one live order. It becomes reachable the moment a second
+  market is added — which the market work is heading towards.
+- **Not the same as the stale-identity bug** fixed on `order-ux-details`: that one
+  pointed writes at the wrong order and is closed. This is the missing path, not a
+  misdirected one.
+- **Tasks:**
+  - Decide the model first: does a buyer hold one basket or one basket per slot? The
+    basket is currently a single list with one optional order identity
+    (`BasketScreenState.orderId`), and `/buyer_profile.placedOrderIds` is already keyed
+    by date, so the data allows several — only the UI assumes one.
+  - Give the slot picker a way to start a fresh draft for a market that has no order
+    yet, without touching the order already open.
+  - Warn before emptying a placed order's basket that this cancels it. Today the only
+    signal is that the items vanish.
+  - Check what the orders list should look like with two live orders — the reuse button
+    says *Bestellung ändern* on each, which is right, but nothing says they are
+    different markets.
 
 ### Medium Priority: Warn before deleting an article a buyer has ordered
 

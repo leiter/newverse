@@ -31,6 +31,18 @@ sealed class NavRoutes(val route: String) {
         }
         data object Profile : Buy("buy/profile")
         data object OrderHistory : Buy("buy/order_history")
+        /**
+         * One order from the buyer's own history, read-only.
+         *
+         * Deliberately absent from [getAllRoutesUnfiltered]: that list feeds the
+         * drawer, and a drawer item cannot fill `{orderId}`. The top bar resolves
+         * this title directly.
+         */
+        data object OrderDetail : Buy("buy/order/{orderId}") {
+            fun createRoute(orderId: String): String {
+                return "buy/order/$orderId"
+            }
+        }
         data object Favorites : Buy("buy/favorites")
         data object ProductDetail : Buy("buy/product/{articleId}") {
             fun createRoute(articleId: String): String {
@@ -163,6 +175,7 @@ sealed class NavRoutes(val route: String) {
             Buy.Basket -> Res.string.nav_shopping_basket
             Buy.Profile -> Res.string.nav_customer_profile
             Buy.OrderHistory -> Res.string.action_orders
+            Buy.OrderDetail -> Res.string.order_detail_title
             Buy.Favorites -> Res.string.action_favorites
             Buy.ProductDetail -> Res.string.products_detail_title
             Sell.Overview -> Res.string.nav_product_overview

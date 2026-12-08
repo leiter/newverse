@@ -103,6 +103,7 @@ import newverse.shared.generated.resources.collapsed_row_expand
 import newverse.shared.generated.resources.collapsed_row_hint
 import newverse.shared.generated.resources.contacts_title
 import newverse.shared.generated.resources.nav_shopping_basket
+import newverse.shared.generated.resources.order_detail_title
 import newverse.shared.generated.resources.pickup_undo
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -422,7 +423,13 @@ private fun AppScaffoldContent(
             }
     }
     val isBasketScreen = screenTitle?.route?.startsWith(NavRoutes.Buy.Basket.route) ?: false
-    val displayTitle = screenTitle?.let {
+    // Resolved by hand because the order detail route is deliberately absent from
+    // getAllRoutes(), which also feeds the drawer and cannot fill an {orderId}.
+    val isOrderDetailScreen = currentRoute.startsWith(
+        NavRoutes.Buy.OrderDetail.route.substringBefore("{")
+    )
+    val orderDetailTitle = stringResource(Res.string.order_detail_title)
+    val displayTitle = if (isOrderDetailScreen) orderDetailTitle else screenTitle?.let {
         val baseTitle = stringResource(NavRoutes.getDisplayNameRes(it))
         // For basket screen, title is handled separately in TopAppBar with custom Row layout
         baseTitle
@@ -696,6 +703,7 @@ private fun AppScaffoldContent(
                         currentRoute == NavRoutes.Login.route ||
                         currentRoute.startsWith(NavRoutes.Buy.Messages.route) ||
                         currentRoute.startsWith(NavRoutes.Buy.ProductDetail.route) ||
+                        isOrderDetailScreen ||
                         currentRoute == NavRoutes.Buy.BuyerContacts.route ||
                         currentRoute == NavRoutes.Buy.AddBuyerContact.route ||
                         currentRoute.startsWith(NavRoutes.Buy.ConversationDetail.route.substringBefore("{")) ||

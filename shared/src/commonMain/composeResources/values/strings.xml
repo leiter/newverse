@@ -894,6 +894,15 @@
     <string name="order_history_merge_title">Konflikt</string>
     <string name="order_history_merge_message">Sie haben einen nicht leeren Warenkorb. Möchten Sie den Inhalt zusammenführen oder den aktuellen Warenkorb verwerfen und die alte Bestellung laden?</string>
     <string name="label_total_plain">Gesamt</string>
+    <string name="order_history_action_edit">Bestellung ändern</string>
+    <string name="order_history_action_reorder">Erneut bestellen</string>
+    <string name="order_draft_overwrite_title">Warenkorb überschreiben?</string>
+    <string name="order_draft_overwrite_message">Im Warenkorb liegt eine noch nicht abgeschickte Bestellung. Wenn Sie diese Bestellung zum Ändern laden, wird der Entwurf überschrieben.</string>
+    <string name="order_draft_overwrite_confirm">Bestellung laden</string>
+    <string name="order_detail_your_message">Ihre Nachricht</string>
+    <string name="order_detail_created">Erstellt</string>
+    <string name="order_detail_locked_hint">Die Änderungsfrist ist abgelaufen. Diese Bestellung kann nicht mehr geändert werden.</string>
+    <string name="order_detail_demo_hint">Diese Demo-Bestellung bestätigen oder verwerfen Sie in der Bestellübersicht.</string>
 
     <!-- ========================================= -->
     <!-- IMPORT PREVIEW SCREEN (SELL MODULE) -->

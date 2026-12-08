@@ -230,7 +230,21 @@ sealed interface BuyProfileAction : BuyAction {
         val email: String,
         val phone: String
         ) : BuyProfileAction
-    data class HistoryOrderTapped(val order: Order) : BuyProfileAction
+    /**
+     * Put a history order back to work: edit it if its pickup is still ahead,
+     * otherwise order the same things again.
+     *
+     * Raised by the button on the history row, not by tapping the row — a tap opens
+     * the order's detail screen, which is what the row has always announced it would
+     * do. Reusing an order overwrites the basket, so it is an explicit choice.
+     */
+    data class ReuseHistoryOrder(val order: Order) : BuyProfileAction
+
+    /** Yes, load the order for editing and lose the draft in the basket. */
+    data object ConfirmDraftOverwrite : BuyProfileAction
+
+    /** No: keep the draft, leave the order alone. */
+    data object DismissDraftOverwrite : BuyProfileAction
 
     /**
      * Take up a demo order the buyer still holds now that the seller has approved them.

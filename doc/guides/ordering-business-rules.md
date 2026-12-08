@@ -222,7 +222,7 @@ Inventory before changing it.
 > §7.4 and §7.5 say a second basket for a date that already has an order cannot exist:
 > load the order and edit it. The app instead builds a second basket and resolves it at
 > checkout with a merge dialog — `BuyAppViewModelBasket.kt:695` (and a second path from
-> the order history, `BuyAppViewModelHistory.kt:109`), over the conflicts computed by
+> the order history, `BuyAppViewModelHistory.reuseHistoryOrder`), over the conflicts computed by
 > `basketScreenCalculateMergeConflicts`.
 >
 > It matters now because with one orderable slot (§2) the collision stops being an edge
@@ -681,6 +681,56 @@ Where the buyer is collecting is resolved basket-first: `contextualMarketId` rea
 `basketScreen.selectedMarketId` before falling back to the profile default
 (commit `8d04158`). `BuyerProfile.defaultMarket` currently has no UI write path — it
 is read-only in the app as it stands.
+
+### From the order history
+
+A history row has two targets, because reusing an order and reading one are different
+things:
+
+- **Tapping the row** opens `buy/order/{orderId}` — the order as placed, read-only:
+  items with the price actually charged and its breakdown, pickup day, fulfilment,
+  who is collecting, the buyer's message. This is what the row always announced
+  (`a11y_open_order_details`) and until December 2026 did not do.
+- **The button on the row** reuses the order (`BuyProfileAction.ReuseHistoryOrder`,
+  `BuyAppViewModelHistory.reuseHistoryOrder`), and reads *Bestellung ändern* or
+  *Erneut bestellen* depending on which side of its pickup day the order sits. The
+  same button sits inline at the foot of the detail screen.
+
+Reuse replaces the basket either way, so a draft in it is a question:
+
+| Order's pickup | Basket | What happens |
+|---|---|---|
+| ahead, before the deadline | already holds this order | straight to the basket; nothing is asked or cleared |
+| ahead, before the deadline | empty | items loaded over the basket, on to the basket screen |
+| ahead, before the deadline | holds a draft | `draftOverwriteOrder` — overwrite, or keep the draft |
+| ahead, past the deadline | either | no button; the badge says it is settled and an update would be refused |
+| behind us | empty | reorder |
+| behind us | holds a draft | the reorder merge dialog, unchanged |
+
+The first row is the common case, not an edge: startup loads the most recent editable
+order into the basket, so a buyer with one order open *is* looking at it. Clearing
+there would forget the loaded order id and the edit would return as a second order for
+the same day.
+
+When an order *is* loaded over the basket, the basket's identity goes with its
+contents: `orderId`, `orderDate`, `pickupDate`, `createdDate` and `originalOrderItems`
+are cleared, and `selectedPickupDate`/`selectedMarketId` are set to the loaded order's
+own slot. The basket is a draft again, and checkout reconciles it against whatever
+already stands for that day. Leaving the old identity in place pointed every write at
+the *previous* order — `basketScreenUpdateOrder` writes `basketScreen.items` to
+`basketScreen.orderId`, and `autoSaveStandingOrder` makes that write with no
+confirmation as soon as the buyer adds anything from the home screen, so one order's
+articles could be saved onto another's. Only reachable with two live orders at once,
+which needs two markets.
+
+Merging is offered on a reorder and not on an edit, on purpose: an edit has to stay
+the order the seller is holding plus the buyer's changes, not that order with an
+unrelated draft folded into it. The edit path used to call `clearBasket()` with no
+question at all, on a single tap of the row. Tests:
+`BuyAppViewModelHistoryReuseTest`.
+
+Cancelling an order is still only on the basket screen; the detail screen does not
+offer it yet.
 
 ## Document history
 

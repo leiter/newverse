@@ -840,6 +840,15 @@
     <string name="order_history_merge_title">Conflict</string>
     <string name="order_history_merge_message">You have a non-empty basket. Would you like to merge the contents or discard your current basket and load the old order?</string>
     <string name="label_total_plain">Total</string>
+    <string name="order_history_action_edit">Change order</string>
+    <string name="order_history_action_reorder">Order again</string>
+    <string name="order_draft_overwrite_title">Overwrite the basket?</string>
+    <string name="order_draft_overwrite_message">There is an order in your basket that has not been placed yet. Loading this order for editing will overwrite that draft.</string>
+    <string name="order_draft_overwrite_confirm">Load order</string>
+    <string name="order_detail_your_message">Your message</string>
+    <string name="order_detail_created">Created</string>
+    <string name="order_detail_locked_hint">The deadline for changes has passed. This order can no longer be changed.</string>
+    <string name="order_detail_demo_hint">Confirm or discard this demo order from the order list.</string>
 
     <!-- ========================================= -->
     <!-- IMPORT PREVIEW SCREEN (SELL MODULE) -->

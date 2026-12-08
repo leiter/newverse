@@ -17,6 +17,7 @@ import com.together.newverse.ui.screens.buy.BuyerConversationDetailScreen
 import com.together.newverse.ui.screens.buy.CustomerProfileScreenModern
 import com.together.newverse.ui.screens.buy.FavoritesScreen
 import com.together.newverse.ui.screens.buy.MessagesScreen
+import com.together.newverse.ui.screens.buy.OrderDetailScreen
 import com.together.newverse.ui.screens.buy.OrderHistoryScreen
 import com.together.newverse.ui.screens.buy.ProductDetailScreen
 import com.together.newverse.ui.state.AuthProvider
@@ -174,6 +175,7 @@ fun NavGraph(
                 orderHistoryState = appState.orderHistory,
                 showMergeDialog = appState.showHistoryMergeDialog,
                 tappedOrder = appState.tappedHistoryOrder,
+                draftOverwriteOrder = appState.draftOverwriteOrder,
                 isApproved = appState.isApproved,
                 onAction = onAction,
                 onNavigateToBasket = {
@@ -183,7 +185,30 @@ fun NavGraph(
                         restoreState = true
                     }
                 },
+                onNavigateToOrderDetail = { id ->
+                    navController.navigate(NavRoutes.Buy.OrderDetail.createRoute(id))
+                },
                 onRetry = { onAction(com.together.newverse.ui.state.BuyProfileAction.LoadOrderHistory) }
+            )
+        }
+
+        // One order of the buyer's own, read. Reached by tapping a history row.
+        composable(
+            route = NavRoutes.Buy.OrderDetail.route,
+            arguments = listOf(
+                navArgument("orderId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+            val orderIdArg = backStackEntry.arguments?.read { getString("orderId") } ?: ""
+            OrderDetailScreen(
+                orderId = orderIdArg,
+                orderHistoryState = appState.orderHistory,
+                draftOverwriteOrder = appState.draftOverwriteOrder,
+                isApproved = appState.isApproved,
+                onAction = onAction,
+                onNavigateBack = { navController.popBackStack() }
             )
         }
 
