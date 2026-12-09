@@ -70,7 +70,7 @@ Proposed. Nothing in here is built unless its banner says which part is.
 | Doc | State |
 |-----|-------|
 | [TODO.md](plans/TODO.md) | Feature status and roadmap — the per-item detail |
-| [humus-branch.md](plans/humus-branch.md) | The long-lived `humus` branch: whitelabel, theme tokens, component kit, a11y, server-driven UI. Phase 0 done |
+| [humus-branch.md](plans/humus-branch.md) | The long-lived `humus` branch: whitelabel, theme tokens, component kit, a11y; server-driven screens on hold. Phase 0 done, Phase 1 in progress |
 | [pre-release-checklist.md](plans/pre-release-checklist.md) | The release gate list, in order |
 | [build-identity-and-firebase-wiring.md](plans/build-identity-and-firebase-wiring.md) | Which backend a build talks to — decided, not yet done |
 | [agp-9-migration-prep.md](plans/agp-9-migration-prep.md) | Groundwork; do not start during a launch |

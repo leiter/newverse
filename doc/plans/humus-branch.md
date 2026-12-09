@@ -20,10 +20,18 @@ The user's order: whitelabel together with the theme foundation first. That work
 
 ## Guiding rules (apply to every phase)
 1. **Data first.** Brand, theme and component specs are plain `@Serializable` data: token keys, numbers and colour hex values. No `Painter`, `Dp` or lambdas in a spec. The Bodenschätze defaults are just the first instance of that data, so the same models later come from Firebase.
-2. **Component shape:** `Component(spec, onAction?, modifier = Modifier, state = UiState.Ready)`, at most 4 parameters.
+2. **Component shape:** `Component(spec, onAction: (KitAction) -> Unit, modifier = Modifier, state = UiState.Ready)`, at most 4 parameters.
    - `spec`: what it is (content, variant, size, label, `id`).
    - `state`: what is happening now: `Ready | Disabled | Loading` (Loading draws the skeleton), plus `selected` where it applies.
    - Inside: a pure `resolve(spec, state, tokens) → Look`, and the composable only draws the `Look`. "Enabled" is therefore its own input but is computed together with the style.
+   - **One output channel.** A component reports everything through `onAction`, with no `onClick`/`onValueChange` parameters. This is the project's Action pattern (CLAUDE.md), extended down to the components.
+7. **Components follow the `SellerUiAction` strategy** (`domain/model/SellerUiAction.kt`):
+   - **The data names a behaviour the app already implements; it never carries instructions.** A spec has an optional `intent: KitIntent`, a closed `kind` plus a `value`, like `ActionKind` + `value` (e.g. `OPEN_URL`, `NAVIGATE`, `ADD_TO_BASKET`, `SEND_MESSAGE`, `DISMISS`). The scheme or route comes from the kind, never from the data (`toUri()`).
+   - **The component does not act; it reports.** A tap emits `KitAction.Invoke(id, intent)`. The host decides what happens: one `when` over the intent kind that maps to the screen's `BuyAction`/`SellAction`, the way `AppScaffold` hands taps to `BuyUiAction` today. Inner events use the same channel: `KitAction.ValueChange(id, value)`, `Select(id, option)`, `Toggle(id, on)`, `Dismiss(id)`.
+   - **Closed vocabularies with honest degradation.** Kinds, variants, icons (`IconKey`, like `ActionIcon` with its one `when` to a drawing) and slots are enums read with `fromStored`. An unknown name means the element is skipped. A missing optional field reads as its documented default, so older data keeps working (`ActionAudience.stored`).
+   - **The slot decides what fits** (like `ActionLocation.kind`): a slot allows certain kinds and caps how many it holds, so an impossible pairing can neither be stored nor rendered.
+   - **The rules live on the model, not in the renderer:** `isUsable`, `isComplete`, `readyToStore()`, `effectiveIcon`, a11y label fallback, stable order, caps. The renderer asks; it never decides.
+   - **Lifecycle flags where a spec can come from the server:** `active` (parked, not deleted), `audience`, `persistence` (hide on action), with the same meanings as on `SellerUiAction`.
 3. **A11y is part of `resolve` and the component,** never left to the caller:
    - The touch area is at least 48 dp, whatever the visual size.
    - A label is mandatory, or the spec explicitly marks the element as decorative.
@@ -51,29 +59,55 @@ Done on branch `humus`:
 
 ---
 
-## Phase 1: theme foundation (tokens as data)
-**Goal:** every visual value comes from a token object that can be serialised. Bodenschätze becomes `ThemeSpec` data instead of `Color.kt` constants.
+## Phase 1: theme foundation (Bodenschätze's values in Firebase)
+**Goal:** every visual value of the app comes from one theme document. The bundled copy is the fallback, and the live copy is in `/humus/brand/{sellerId}/theme`. Nothing changes visibly.
 
-**Model** (`commonMain/.../ui/theme/spec/`, `@Serializable`):
-- `ThemeSpec(id, light: Scheme, dark: Scheme, typography, shape, spacing, components)`
-- `Scheme` has three layers:
-  - `palette`: raw hex values by name, the brand's colours.
-  - `semantic`: roles that point to palette names, e.g. `text.title`, `icon.primary/pressed/disabled/onDark`, `surface.*`, `border.*`, `status.positive/negative/warning`, `bar.*`.
-  - `component` overrides, only where a component differs from its semantic default.
-- `spacing`: a scale (`xs…xl`) in dp numbers. `shape`: radii by key. `typography`: roles (`title`, `sectionHeader`, `body`, `caption`, `captionBold`…) with size, weight and line height, plus an optional font key.
-- `ComponentTokens`: one small data class per component (e.g. `iconAction{size, radius, badgeDot}`, `avatar{sizes, radius, padding, border, shadow}`), with defaults derived from the semantic layer.
+The user's three-layer token model (base, semantic, component) is the inspiration, not a template. Every name below comes from what newverse uses today, measured on 2026-12-09.
 
-**Runtime:**
-- `AppTheme` is an object with `@Composable` getters: `AppTheme.semantic`, `.component`, `.spacing`, `.typography`, `.shape`. They are backed by `staticCompositionLocalOf`, following the pattern of the existing `LocalBarColors` in `Theme.kt`.
-- `AppThemeProvider(spec, darkTheme)` resolves the spec once into Compose types (`Color`, `Dp`, `TextStyle`). It **also builds the M3 `ColorScheme`, `Typography` and `Shapes` from it**, so existing screens keep working untouched during the migration.
-- `NewverseTheme` becomes `AppThemeProvider(BodenschaetzeTheme)`, where `BodenschaetzeTheme` is the current `Color.kt` values written as a `ThemeSpec`. The rules in `doc/guides/theme.md` become semantic roles: the orange `#FA9C4D` is a fill only, `tertiary` is for text, and the bar colours become `semantic.bar`.
-- **Validation:** `ThemeSpec.validate()` checks that every reference resolves and that WCAG AA contrast holds for each text/background pair, in both light and dark. An invalid spec falls back to the bundled default and logs a warning. This becomes essential once themes come from the server (Phase 2).
+### Base: what a brand supplies (data, in Firebase)
+- **Colour families with tone keys.** A brand names its colours by family and tone, not by meaning: `primary`, `secondary`, `tertiary`, `neutral`, `neutralVariant`, `error`, plus `positive`, `warning` and `info` (unused today and optional). Each family maps tone keys to hex values. For Bodenschätze:
+  - `primary`: `t10 #052E03`, `t20 #053902`, `t40 #0A6308` (the brand green), `t80 #8FD47F`, `t90 #C6E8BC`
+  - `tertiary`: `t15 #4A2500`, `t40 #8F4A0E`, `t70 #FA9C4D` (the badge orange), `t80 #FFB77C`
+  - `secondary` (soil), `error`, `neutral` (paper, card, ink, the surface containers, Nachterde) the same way, with every hex in `Color.kt` and none invented.
 
-**Migration:**
-- Mechanical: repeated `dp` values become `AppTheme.spacing`, inline `RoundedCornerShape` becomes `AppTheme.shape`. This goes screen by screen and is bundled with Phase 3, not done as one big sweep.
-- A guard test, like `DbRootGuardTest`: no `Color(0x…)` outside `ui/theme/spec`, and no `RoundedCornerShape(N.dp)` or `N.dp` in `ui/kit` (the component package).
+  The keys carry a `t` prefix because Firebase turns objects with numeric keys into arrays.
+- **Dimensions,** from the measured use:
 
-**Verify:** unit tests check that `BodenschaetzeTheme` produces exactly today's M3 colour scheme (no visual change), plus the validation and contrast tests. On the devices, both apps look unchanged in light and dark.
+  | Token | Values |
+  |---|---|
+  | `spacing` | `xxs 2`, `xs 4`, `s 8`, `m 12`, `l 16`, `xl 20`, `xxl 24`, `x3l 32`, `x4l 40`, `x5l 48` (covers about 95 % of today's padding, spacing and size values) |
+  | `radius` | `xs 4`, `s 8`, `m 12`, `l 16`, `xl 20`, `xxl 24`, `x3l 28`, `circle` |
+  | `elevation` | `none 0`, `low 2`, `mid 4`, `high 6`, `top 8` |
+  | `stroke` | `thin 1`, `medium 2` |
+- **Typography:** a font key (`default` today) and, per role, size, line height, weight and letter spacing. These are today's `Type.kt` values.
+
+### Semantic: what the app means (code, overridable)
+- **Colour roles** are the Material roles the screens use today: `primary` and `onPrimary` through `surfaceContainer*`, `outline*` and `inverse*`, 28 of them in use. Plus `bar` (container, content, selectionIndicator, onSelectionIndicator, now a role instead of `LocalBarColors`) and `status` (positive, warning, info).
+- **Mapping:** one per mode (light and dark), each role pointing to `family.tone`. Example: light `primaryContainer → primary.t90`, dark `primaryContainer → primary.t40`. The mapping is code: the same for every brand, and it carries the rules in `theme.md`, such as orange as fill only and the bars brown in both modes.
+- **Overrides:** a brand may point any role to a different `family.tone` (data, next to the base). Bodenschätze needs none if the mapping is right; that's the test.
+- **Typography roles** keep the Material names used today: `bodyMedium` 132 uses, `bodySmall` 108, `titleMedium` 76, and so on. `amount` (prices) is the first app-specific role.
+- **Validation:** every reference resolves, and each text/background pair meets WCAG AA contrast in both modes. A theme that fails falls back to the bundled one and logs a warning.
+
+### Component: only for components that exist
+Component tokens are derived from semantic in code and added with each kit component in Phase 3. The one component token in Phase 1 is the bars, which replace `BarColors`.
+
+### Runtime
+- `ThemeSpec` (`@Serializable`) holds the base and the overrides. `resolve(spec, dark)` returns the `AppTokens` (Compose `Color`/`Dp`/`TextStyle`).
+- `AppThemeProvider` provides `AppTokens` through `staticCompositionLocalOf`, **and builds the M3 `ColorScheme`, `Typography` and `Shapes` from them**, so the 1150 existing call sites keep working.
+- `NewverseTheme`, `NewverseLightTheme` and `NewverseDarkTheme` keep their signatures.
+- **Single source:** `composeResources/files/brand/bodenschaetze.theme.json`. The app bundles it as the fallback, a script pushes the same file to `/humus/brand/{sellerId}/theme`, and a test decodes it and asserts that the resolved M3 schemes equal today's `Light*`/`Dark*` values, colour for colour. After that, the `Light*`/`Dark*`/`Boden*` constants and the unused ones (`Gray*`, `SuccessGreen`, `InfoBlue`, `WarningOrange`, `ErrorRed`, the deprecated aliases) are deleted.
+- **Reading the live theme:** `ThemeRepository` reads `/humus/brand/{sellerId}/theme` through `DbRoot` and caches the last valid copy for the next cold start. Order of preference: live, then cached, then bundled.
+- **Rules:** `/brand/$sellerId` is readable by every signed-in user and writable only by that seller. Tests in `firebase/tests/brand.test.js`.
+
+### Migration
+- `dp` and shape literals move to tokens screen by screen in Phase 3, not as one sweep.
+- A guard test: no `Color(0x…)` outside the theme, no theme constants imported outside `ui/theme`.
+
+### Verify
+- The equality test: resolved schemes equal today's values, light and dark, plus the bars.
+- Contrast and validation tests.
+- Rules tests: `npm test` and `npm run test:humus`.
+- On the devices: both apps look unchanged. Then change `primary.t40` in `/humus` and the buyer's simulator turns that green after a restart (live where possible); restore the value.
 
 ---
 
@@ -105,8 +139,31 @@ Done on branch `humus`:
 ## Phase 3: component kit (composable by design)
 **Goal:** one package, `commonMain/.../ui/kit/`, with components that follow the guiding rules. Screens are built from it and get much smaller.
 
+**Approach: the existing composables are converted, not duplicated.** Domain data from RTDB is the source, and each place renders a *projection* of it: a mapper on the model side builds the component's spec, and the composable never sees the domain type.
+- `Article` + context (resolved price, basket line, favourite, entered quantity) projects to:
+  - `toHeroSpec()` → `ProductHero`, the ordering panel for the selected article (today buy `HeroProductCard.kt` plus the private copy in sell `MainScreenModern.kt`). This is the **first kit component**: it is the richest projection (quantity input, basket intents, favourite, skeleton, a11y), and it shrinks 14 parameters to 4.
+  - `toItemSpec()` → `ProductItem`, the list item (today `ModernProductCard`, `FavoriteProductCard`, `ProductListItem`).
+  - `toDetailSpec()` → the product detail screen, later.
+- The hero/ordering panel is chosen by the buyer's selection; list items by the list. The article does not choose its component.
+- **Where projections live (decided 2026-12-09):**
+  - Projections are **extension functions that return a spec**: `fun Article.toHeroSpec(ctx): ProductHeroSpec`. They are pure (no Compose, no strings; keys like `BadgeKey` instead of text) and sit in the state layer. ViewModels call them, so screen state holds specs (`heroSpec: ProductHeroSpec?`), not domain objects plus lookups.
+  - **No extensions that return composables** (`Article.hero(): @Composable …`). Such lambdas are unstable for recomposition, untestable by equality, impossible to deliver from the server, they pull Compose into the domain layer, and they hide rules in closures.
+  - A thin `@Composable fun Article.Hero(ctx, onAction, modifier) = ProductHero(toHeroSpec(ctx), …)` is allowed as sugar for previews and the kit catalogue only, with no logic of its own.
+
+**Article badge (decided 2026-12-09):** the article carries a configurable badge, replacing the literal `"Regional & frisch"` that today sits on *every* article in both hero cards, unlocalised and hidden from screen readers (`clearAndSetSemantics {}`).
+- `ArticleBadge(key: BadgeKey)`, stored at `articles/{sellerId}/{articleId}/badge` in the public half, written atomically through `ArticleNodes`.
+- `BadgeKey` is closed: `REGIONAL`, `NEW`, `SEASON`, `OFFER`, stored by name. An unknown name means no badge; absent means no badge. No free text for now.
+- Each key gets a localised string (`product_badge_*`) and a semantic colour role from the theme.
+- Screen readers hear it as part of the card summary.
+- `OFFER` is a label only: the price still comes from the price conditions.
+- Derived status ("knapp", "nicht mehr verfügbar") stays derived from `scarcity`/availability and is never a badge.
+- Shown on `ProductHero` and `ProductItem` (buy), as a preview in the seller's product list, and edited on the seller's product screen. The Sortiment page may read it later.
+- Rules: only the four names; tests in `firebase/tests/articles.test.js`.
+- Migration in `/humus`: every article gets `REGIONAL`, so nothing changes visibly, and the seller then removes it where it does not fit.
+
 **Shared base:**
 - `UiState`, `ComponentId`, `Modifier.kitTag(component, id, part)`.
+- `KitAction` (what a component reports: `Invoke`, `ValueChange`, `Select`, `Toggle`, `Dismiss`, each carrying the component `id`) and `KitIntent` (what the data asks for: a closed `kind` + `value`), following rule 7. One host-side mapper per app, `KitIntent → BuyAction/SellAction`, is the only place an intent becomes behaviour.
 - `Look` types and the 48 dp touch floor.
 - A cross-platform skeleton: lift `ShimmerBrush`/`SkeletonBox` from `ui/components/SkeletonComponents.kt`, and delete the redundant `buyMain` wrapper.
 - Image references (`ImageRef.Url | ImageRef.Bundled(key)`) resolved by Coil (`ui/components/ProductImage.kt` is the model).
@@ -153,33 +210,23 @@ Phase 3 builds a11y into the components; this phase proves it and fills the gaps
 
 ---
 
-## Phase 5: server-driven UI (specs from Firebase)
-**Goal:** the seller, and later the platform, composes parts of the buyer's UI from data, using the kit as its vocabulary.
+## Phase 5: server-driven screens (ON HOLD since 2026-12-09)
+**Status:** on hold, by decision. Screen templates are built from kit components and theme tokens, so designing them before Phase 3 exists would be guesswork that bends the kit. Nothing in Phases 1–4 depends on this phase.
 
-**Model:**
-- `UiNode`: a sealed, `@Serializable` tree with `type`, `id` and `spec` (the kit specs from Phase 3), plus a few layout nodes (`Column`, `Row`, `Section`, `List`, `Spacer`).
-- `UiAction`: the generalisation of today's `ActionKind` (OPEN_URL, ANNOUNCE, QUICK_MESSAGE, CHOICE), plus `NAVIGATE(route)`, `ADD_TO_BASKET(articleId)` and `SEND_MESSAGE`. Only actions from a fixed allowlist are executed.
-- `ScreenSpec(schemaVersion, id, root: UiNode)`, stored at `/humus/ui/{sellerId}/{screenId}`.
-- Every node also has `active` and `audience`, the same flags `seller_ui_actions` has (`doc/guides/quick-message-wishbox.md`).
+**Pick it up when** the first wave of the kit exists and the buyer's home screen is built from it. That home screen becomes the first template, cut from something real.
 
-**Renderer:**
-- `KitRegistry: Map<String, @Composable (UiNode) -> Unit>`.
-- An unknown `type` or newer `schemaVersion` renders nothing and logs. Older apps must never crash on newer data.
-- Rendering is pure: no data loading inside nodes. Nodes that need data (e.g. "products of category X") name a data source, the ViewModel resolves it, and the renderer receives filled specs.
+**Why waiting costs nothing:** rules 1, 2 and 7 already provide what templates need: serialisable specs, one action channel, a closed `KitIntent`, ids on everything, rules on the spec, and a pure renderer.
 
-**First targets:**
-1. Move the `seller_ui_actions` rendering in `buyMain/.../ui/navigation/AppScaffold.kt` onto the registry (`SellerAnnouncementTitle`, `QuickMessageInput`, `ChoicePicker*`, `BrandAction`, `topBarActionsFor`). Same behaviour, new engine, so it is a safe proof.
-2. Home screen sections for the buyer: announcement, hero products, category rows, as a `ScreenSpec`, with the current hard-coded home as its bundled default.
-
-**Server side:**
-- Rules for `/humus/ui` and the schema validation that is possible in rules (`type` is a string, size limits), with rule tests.
-- The seller-app editor starts simple: reorder, show/hide and edit text on existing sections. Free composition is a later step.
-- Caching and fallback work like `BrandSpec`: last good spec, then the bundled default.
-
-**Verify:**
-- The seller reorders or hides a home section on the emulator, and the buyer's simulator updates live.
-- Unknown node types in `/humus` are ignored without a crash.
-- The existing seller-action behaviour is unchanged, checked against `doc/guides/seller-ui-actions.md`.
+**Direction already decided** (not to be re-argued, only refined when picked up):
+- **Screen templates on the client, not a free layout tree from the server.** A small, closed `ScreenTemplate` set (e.g. `Feed`, `Detail`, `Info`). Each template declares its slots: `key`, which kit kinds it accepts, `max`, `required`. This is the `ActionLocation` strategy at screen level.
+- **The client owns structure:** layout, scrolling, sticky actions, heading and focus order, landmarks. These are tested once per template.
+- **The server owns content and choice:** `ScreenSpec(schema, id, template, slots, active, audience)`, stored at `/humus/ui/{sellerId}/{screenId}`.
+- **Data the server cannot supply** (products, basket) arrives in a slot as a *data source* (e.g. `ProductSection(source = "category:Gemüse", limit = 6)`). The ViewModel resolves it; the renderer stays pure.
+- **Flow screens stay native:** basket, order editing, the seller's order handling, stock, settlement. They may offer *open slots* for server content (hybrid).
+- **Degradation:** an unknown template or kind falls back to the bundled default for that screen. Order of preference: live, then cached, then bundled, like the theme.
+- **Only the flags `SellerUiAction` has:** `active`, `audience`, `persistence`. No conditions or scripts in data.
+- `KitIntent` (Phase 3) is the generalisation of `ActionKind`. `SellerUiAction`'s top-bar slots become slots of the app frame, and `SellerUiAction` becomes one producer of kit specs among others.
+- **First targets when resumed:** (1) render `seller_ui_actions` through the kit and the frame slots, same behaviour; (2) the buyer's home as a `Feed` template, with today's home as its bundled default.
 
 ---
 
