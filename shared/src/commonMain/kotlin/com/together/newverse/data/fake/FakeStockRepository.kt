@@ -1,4 +1,4 @@
-package com.together.newverse.test
+package com.together.newverse.data.fake
 
 import com.together.newverse.domain.model.StockLevel
 import com.together.newverse.domain.model.StockMovement

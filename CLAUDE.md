@@ -300,6 +300,12 @@ alias), which every debug build already points at. Each app has a fixed device a
 - Maestro on iOS leaves the app in the background when a flow ends. That is not a
   crash; `xcrun simctl launch <udid> com.together.buy` brings it back. Compose exposes
   icon buttons by their content description (e.g. "Menge erhöhen"), not by the glyph.
+- **Fake mode** (debug builds): both apps can start on in-memory fakes instead of
+  Firebase, from a named scenario: `--es backend fake --es scenario sample` with
+  `am start -S` on Android, `-backend fake -scenario sample` after the bundle id with
+  `simctl launch` on iOS. A red "FAKE · sample" label marks every screen. Prove UI and
+  logic there first; it writes nothing to dev and leaves both sign-ins alone. Details:
+  `doc/guides/testing.md`, "Fake mode".
 - Device tests write to dev. Capture `database:get /` right before a test, diff after,
   and revert only what the test changed: the user works in dev too, and restoring a
   whole node from an older snapshot undoes their changes.

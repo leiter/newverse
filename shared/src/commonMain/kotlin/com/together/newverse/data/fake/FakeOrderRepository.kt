@@ -1,4 +1,4 @@
-package com.together.newverse.test
+package com.together.newverse.data.fake
 
 import com.together.newverse.domain.model.DemoTransitionResult
 import com.together.newverse.domain.model.Order
@@ -109,7 +109,7 @@ class FakeOrderRepository : OrderRepository {
 
     override suspend fun placeOrder(order: Order): Result<Order> {
         _placedOrders.add(order)
-        val newOrder = order.copy(id = "order_${System.currentTimeMillis()}")
+        val newOrder = order.copy(id = "order_${kotlin.time.Clock.System.now().toEpochMilliseconds()}")
         val currentOrders = _ordersFlow.value.toMutableList()
         currentOrders.add(0, newOrder)
         _ordersFlow.value = currentOrders

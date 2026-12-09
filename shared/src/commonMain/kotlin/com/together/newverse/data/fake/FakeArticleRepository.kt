@@ -1,12 +1,14 @@
-package com.together.newverse.test
+package com.together.newverse.data.fake
 
 import com.together.newverse.domain.model.Article
 import com.together.newverse.domain.repository.ArticleRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 
 /**
- * Fake implementation of ArticleRepository for testing.
+ * Fake ArticleRepository, for unit tests and the apps in fake mode.
  * Allows controlling article emissions and tracking operations.
  */
 class FakeArticleRepository : ArticleRepository {
@@ -57,13 +59,24 @@ class FakeArticleRepository : ArticleRepository {
         failureMessage = "Test error"
     }
 
-    override fun observeArticles(sellerId: String): Flow<Article> {
-        return _articlesFlow
-    }
+    /**
+     * Off for unit tests, which emit each article themselves. On in the apps' fake
+     * mode, where a screen subscribes after the scenario was seeded: each subscriber
+     * then first gets every stored article as ADDED, the way Firebase replays a
+     * node's children to a new listener.
+     */
+    var replayStored = false
 
-    override fun getArticles(sellerId: String): Flow<Article> {
-        return _articlesFlow
-    }
+    override fun observeArticles(sellerId: String): Flow<Article> = articles()
+
+    override fun getArticles(sellerId: String): Flow<Article> = articles()
+
+    private fun articles(): Flow<Article> =
+        if (!replayStored) _articlesFlow
+        else flow {
+            _storedArticles.values.toList().forEach { emit(it.copy(mode = Article.MODE_ADDED)) }
+            emitAll(_articlesFlow)
+        }
 
     override suspend fun getArticle(sellerId: String, articleId: String): Result<Article> {
         if (shouldFailGetArticle) {

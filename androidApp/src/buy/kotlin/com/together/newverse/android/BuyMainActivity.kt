@@ -78,6 +78,8 @@ class BuyMainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Before anything resolves a repository (debug builds only).
+        selectBackendFromLaunch()
 
         // Milestone 1: phones stay portrait-only; tablets (sw600dp+) may rotate freely
         if (resources.configuration.smallestScreenWidthDp < 600) {

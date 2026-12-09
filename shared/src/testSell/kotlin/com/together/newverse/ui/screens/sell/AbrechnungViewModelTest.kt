@@ -10,11 +10,11 @@ import com.together.newverse.domain.model.SaleLine
 import com.together.newverse.domain.model.SellerArticle
 import com.together.newverse.domain.model.SellerArticleData
 import com.together.newverse.domain.model.TaxRate
-import com.together.newverse.test.FakeAuthRepository
-import com.together.newverse.test.FakeOrderRepository
-import com.together.newverse.test.FakeSaleRepository
-import com.together.newverse.test.FakeSellerArticleRepository
-import com.together.newverse.test.FakeTextFileSharer
+import com.together.newverse.data.fake.FakeAuthRepository
+import com.together.newverse.data.fake.FakeOrderRepository
+import com.together.newverse.data.fake.FakeSaleRepository
+import com.together.newverse.data.fake.FakeSellerArticleRepository
+import com.together.newverse.data.fake.FakeTextFileSharer
 import com.together.newverse.test.MainDispatcherRule
 import com.together.newverse.ui.state.core.AsyncState
 import com.together.newverse.util.OrderDateUtils

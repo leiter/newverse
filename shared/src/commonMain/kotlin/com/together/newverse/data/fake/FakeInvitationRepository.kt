@@ -1,4 +1,4 @@
-package com.together.newverse.test
+package com.together.newverse.data.fake
 
 import com.together.newverse.domain.model.Invitation
 import com.together.newverse.domain.model.InvitationStatus
@@ -42,7 +42,7 @@ class FakeInvitationRepository : InvitationRepository {
         private set
 
     // For test setup
-    var currentTimeMillis: Long = System.currentTimeMillis()
+    var currentTimeMillis: Long = kotlin.time.Clock.System.now().toEpochMilliseconds()
 
     fun addInvitation(invitation: Invitation) {
         invitations[invitation.id] = invitation

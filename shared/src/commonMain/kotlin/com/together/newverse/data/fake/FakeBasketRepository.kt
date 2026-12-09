@@ -1,4 +1,4 @@
-package com.together.newverse.test
+package com.together.newverse.data.fake
 
 import com.together.newverse.domain.model.DraftBasket
 import com.together.newverse.domain.model.OrderedProduct
@@ -142,7 +142,7 @@ class FakeBasketRepository : BasketRepository {
             items = _basketItems.value,
             selectedPickupDate = selectedPickupDate,
             selectedMarketId = selectedMarketId,
-            lastModified = System.currentTimeMillis()
+            lastModified = kotlin.time.Clock.System.now().toEpochMilliseconds()
         )
     }
 }

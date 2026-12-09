@@ -40,7 +40,7 @@ by what it needs rather than what it tests:
 
 | Source set | What goes there | Files | `@Test` |
 |------------|-----------------|-------|---------|
-| `commonTest` | Model, parser, repository, util, core state — anything flavor-agnostic. Also all the fakes. | 74 | 948 |
+| `commonTest` | Model, parser, repository, util, core state — anything flavor-agnostic. (The fakes moved to `commonMain`, see [Fakes](#fakes).) | 74 | 948 |
 | `testBuy` | Tests that need buy-flavor `BuildKonfig` or `buyMain` types | 28 | 326 |
 | `testSell` | Tests that need sell-flavor `BuildKonfig` or `sellMain` types | 15 | 315 |
 | **Total** | | **117** | **1589** |
@@ -53,12 +53,12 @@ their own.
 
 A ViewModel test lands in `testBuy`/`testSell` because `BuyAppViewModel` and
 `SellAppViewModel` live in the flavor source sets. Everything they depend on —
-fakes, `TestData`, `MainDispatcherRule` — lives in `commonTest` and is visible to
-both.
+`MainDispatcherRule` in `commonTest`, the fakes and `TestData` in
+`commonMain/.../data/fake/` — is visible to both.
 
 ```
 shared/src/commonTest/kotlin/com/together/newverse/
-├── test/              # Fake*Repository, MainDispatcherRule, TestData
+├── test/              # MainDispatcherRule
 ├── domain/model/      # Order, Market, Stock*, pricing
 ├── domain/reminder/
 ├── data/firebase/     # *Nodes multi-path writes
@@ -71,17 +71,60 @@ shared/src/commonTest/kotlin/com/together/newverse/
 
 ## Fakes
 
-Fake-first: a test uses a fake repository, not a mock framework. All thirteen live
-in `commonTest/.../test/`:
+Fake-first: a test uses a fake repository, not a mock framework. Since 2026-12-10
+the fakes live in `commonMain/.../data/fake/` (package
+`com.together.newverse.data.fake`), not in `commonTest`, because the apps use the
+same ones in fake mode (below). One fake per repository interface:
 
 `FakeArticleRepository`, `FakeAuthRepository`, `FakeBasketRepository`,
-`FakeInvitationRepository`, `FakeMarketRepository`, `FakeOrderRepository`,
-`FakeProfileRepository`, `FakeSaleRepository`, `FakeSellerArticleRepository`,
-`FakeSellerConfig`, `FakeStockRepository`, `FakeStorageRepository`,
-`FakeTextFileSharer`
+`FakeBuyerContactRepository`, `FakeInvitationRepository`, `FakeMarketRepository`,
+`FakeMessageRepository`, `FakeOrderRepository`, `FakeProfileRepository`,
+`FakeSaleRepository`, `FakeSellerArticleRepository`, `FakeSellerConfig`,
+`FakeSellerEventRepository`, `FakeSellerInboxRepository`,
+`FakeSellerUiActionRepository`, `FakeStockRepository`, `FakeStorageRepository`,
+`FakeTextFileSharer`, plus `TestData`.
 
-When you add a repository interface, add its fake in the same change — otherwise
-every ViewModel test that touches it is blocked.
+When you add a repository interface, add its fake in the same change, and bind it
+in `di/FakeBackendModule.kt`. Otherwise every ViewModel test that touches it is
+blocked, and fake mode silently falls through to Firebase for it.
+
+Fakes are common code now: no JVM-only APIs in them (`kotlin.time.Clock`, not
+`System.currentTimeMillis()`). They compile into release builds too, but only a
+debug build can select them.
+
+## Fake mode: the apps without Firebase
+
+Debug builds of both apps can start on the fakes instead of Firebase, seeded from a
+named scenario (`data/fake/FakeBackend.kt`). Nothing is read from or written to the
+database; what the app writes stays in memory until the process ends. Every screen
+carries a red **FAKE · scenario** label (`ui/debug/FakeBackendFrame.kt`, test tag
+`FakeBackendMarker`), so a screenshot can't pass for real data.
+
+| Scenario | What it is |
+|----------|------------|
+| `sample` (default) | `TestData` catalogue and markets under the build's seller; the buy app signed in as an approved buyer with past orders, the sell app as the seller |
+| `cold-start` | Catalogue and markets only; nobody signed in |
+
+```bash
+# Android: -S stops the app first. The choice is made once per process, on the first launch.
+adb shell am start -S -n com.together.sell/com.together.newverse.android.SellMainActivity \
+    --es backend fake --es scenario sample
+
+# iOS simulator
+xcrun simctl launch --terminate-running-process <udid> com.together.buy -backend fake -scenario sample
+```
+
+Launching without the arguments (again with `-S` / `--terminate-running-process`)
+returns to the real backend. Fake mode never touches the Firebase Auth session, so
+the seller's Google sign-in and the test buyer's session survive it.
+
+Proof comes in two stages: fake mode for UI, logic and states; then the real
+backend for rules, sync, the GitLive mapping and platform quirks.
+
+Not yet: the `firebase/fixtures/` trees (busy week, legacy edges) and replaying a
+captured `/humus` export, which need the order and profile parsing moved out of the
+repositories; and fault injection (permission denied, offline, slow). See
+`doc/plans/humus-branch.md`, Phase 0b.
 
 ## Instrumentation tests
 

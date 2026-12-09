@@ -2,7 +2,7 @@ package com.together.newverse.data.repository
 
 import com.together.newverse.domain.model.Order
 import com.together.newverse.domain.model.OrderStatus
-import com.together.newverse.test.FakeOrderRepository
+import com.together.newverse.data.fake.FakeOrderRepository
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

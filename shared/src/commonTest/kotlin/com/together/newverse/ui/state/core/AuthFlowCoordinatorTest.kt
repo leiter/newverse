@@ -1,7 +1,7 @@
 package com.together.newverse.ui.state.core
 
 import app.cash.turbine.test
-import com.together.newverse.test.FakeAuthRepository
+import com.together.newverse.data.fake.FakeAuthRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest

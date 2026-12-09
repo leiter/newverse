@@ -15,11 +15,11 @@ import com.together.newverse.domain.model.StockMovement
 import com.together.newverse.domain.model.StockMovementKind
 import com.together.newverse.domain.scale.ScaleStatus
 import com.together.newverse.domain.scale.WeightSource
-import com.together.newverse.test.FakeAuthRepository
-import com.together.newverse.test.FakeMessageRepository
-import com.together.newverse.test.FakeOrderRepository
-import com.together.newverse.test.FakeSellerArticleRepository
-import com.together.newverse.test.FakeStockRepository
+import com.together.newverse.data.fake.FakeAuthRepository
+import com.together.newverse.data.fake.FakeMessageRepository
+import com.together.newverse.data.fake.FakeOrderRepository
+import com.together.newverse.data.fake.FakeSellerArticleRepository
+import com.together.newverse.data.fake.FakeStockRepository
 import com.together.newverse.test.MainDispatcherRule
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days

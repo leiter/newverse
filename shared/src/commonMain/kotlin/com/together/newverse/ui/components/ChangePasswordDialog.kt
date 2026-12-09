@@ -330,6 +330,6 @@ fun ChangePasswordDialog(
 }
 
 /**
- * The floor Firebase itself enforces, and what `InMemoryAuthRepository` checks.
+ * The floor Firebase itself enforces.
  */
 private const val MIN_PASSWORD_LENGTH = 6

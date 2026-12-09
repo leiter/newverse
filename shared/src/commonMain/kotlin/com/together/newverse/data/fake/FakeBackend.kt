@@ -1,0 +1,126 @@
+package com.together.newverse.data.fake
+
+import com.together.newverse.domain.model.AccessStatus
+import com.together.newverse.domain.model.SellerArticle
+import com.together.newverse.util.OrderDateUtils
+import kotlin.time.Instant
+
+/**
+ * A named starting state for the apps in fake mode (doc/plans/humus-branch.md,
+ * Phase 0b). Chosen at launch, e.g. `-backend fake -scenario sample`.
+ *
+ * These are small and built on [TestData]. The richer `firebase/fixtures/` trees
+ * (busy week, legacy edges) come in with the snapshot import, which reads an RTDB
+ * export into the fakes instead of restating it in Kotlin.
+ */
+enum class FakeScenario(val key: String) {
+    /** The seller's catalogue and markets exist; nobody is signed in. */
+    COLD_START("cold-start"),
+
+    /**
+     * Signed in and ready: the buy app as an approved buyer with a past order,
+     * the sell app as the seller. Catalogue, markets and orders from [TestData].
+     */
+    SAMPLE("sample");
+
+    companion object {
+        val DEFAULT = SAMPLE
+        fun of(key: String?): FakeScenario = entries.firstOrNull { it.key == key } ?: DEFAULT
+    }
+}
+
+/**
+ * Every repository the apps read through, as fakes, seeded from one [FakeScenario].
+ * Nothing in here talks to Firebase; what the app writes stays in memory until the
+ * process ends.
+ */
+class FakeBackend private constructor(val scenario: FakeScenario) {
+
+    val auth = FakeAuthRepository()
+    val articles = FakeArticleRepository().apply { replayStored = true }
+    val sellerArticles = FakeSellerArticleRepository()
+    val sales = FakeSaleRepository()
+    val stock = FakeStockRepository()
+    val orders = FakeOrderRepository()
+    val markets = FakeMarketRepository()
+    val uiActions = FakeSellerUiActionRepository()
+    val inbox = FakeSellerInboxRepository()
+    val profiles = FakeProfileRepository()
+    val storage = FakeStorageRepository()
+    val invitations = FakeInvitationRepository()
+    val events = FakeSellerEventRepository()
+    val messages = FakeMessageRepository()
+    val contacts = FakeBuyerContactRepository()
+
+    /** What the on-screen marker says, so a screenshot can't pass for real data. */
+    val label: String get() = "FAKE · ${scenario.key}"
+
+    companion object {
+        const val BUYER_ID = "fake-buyer"
+
+        /**
+         * @param sellerId the seller this build is bound to, so the buy app finds
+         *   the scenario's catalogue where it looks for it.
+         * @param asSeller who [FakeScenario.SAMPLE] signs in: the seller in the sell
+         *   app, a buyer in the buy app.
+         */
+        fun build(scenario: FakeScenario, sellerId: String, asSeller: Boolean): FakeBackend =
+            FakeBackend(scenario).apply { seed(sellerId, asSeller) }
+    }
+
+    private fun seed(sellerId: String, asSeller: Boolean) {
+        // No image URLs: TestData's point at example.com, and fake mode needs no network.
+        val catalogue = TestData.sampleArticles.map { it.copy(imageUrl = "") }
+        catalogue.forEach(articles::addStoredArticle)
+        sellerArticles.setArticles(catalogue.map { SellerArticle(it) })
+        markets.seed(sellerId, *TestData.sampleMarkets.toTypedArray())
+        profiles.setSellerProfile(TestData.sampleSellerProfile.copy(id = sellerId))
+
+        if (scenario == FakeScenario.COLD_START) return
+
+        val orders = TestData.sampleOrders.map { order ->
+            order.copy(
+                sellerId = sellerId,
+                buyerProfile = order.buyerProfile.copy(
+                    id = if (order.buyerProfile.id == "buyer_1") BUYER_ID else order.buyerProfile.id,
+                ),
+            )
+        }
+        this.orders.setOrders(orders)
+
+        if (asSeller) {
+            auth.setCurrentUserId(sellerId)
+            TestData.sampleBuyerProfiles.forEach { buyer ->
+                profiles.setAccessStatus(sellerId, buyer.id, AccessStatus.APPROVED, buyer.displayName)
+            }
+        } else {
+            auth.setCurrentUserId(BUYER_ID)
+            profiles.currentBuyerId = BUYER_ID
+            profiles.setAccessStatus(sellerId, BUYER_ID, AccessStatus.APPROVED, "Marco")
+            profiles.setBuyerProfile(
+                TestData.sampleBuyerProfiles[0].copy(
+                    id = BUYER_ID,
+                    placedOrderIds = orders
+                        .filter { it.buyerProfile.id == BUYER_ID }
+                        .associate {
+                            OrderDateUtils.formatDateKey(Instant.fromEpochMilliseconds(it.pickUpDate)) to it.id
+                        },
+                ),
+            )
+        }
+    }
+}
+
+/**
+ * The fake backend this process runs on, or null for the real one. Set once, at
+ * launch, before anything resolves a repository; debug builds only.
+ */
+object FakeBackendSession {
+    var current: FakeBackend? = null
+        private set
+
+    fun start(backend: FakeBackend) {
+        check(current == null) { "fake backend already selected for this process" }
+        current = backend
+    }
+}

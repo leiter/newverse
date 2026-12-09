@@ -7,11 +7,11 @@ import com.together.newverse.domain.model.Article.Companion.MODE_REMOVED
 import com.together.newverse.domain.model.Market
 import com.together.newverse.domain.model.Order
 import com.together.newverse.domain.model.SellerProfile
-import com.together.newverse.test.FakeArticleRepository
-import com.together.newverse.test.FakeAuthRepository
-import com.together.newverse.test.FakeMarketRepository
-import com.together.newverse.test.FakeOrderRepository
-import com.together.newverse.test.FakeProfileRepository
+import com.together.newverse.data.fake.FakeArticleRepository
+import com.together.newverse.data.fake.FakeAuthRepository
+import com.together.newverse.data.fake.FakeMarketRepository
+import com.together.newverse.data.fake.FakeOrderRepository
+import com.together.newverse.data.fake.FakeProfileRepository
 import com.together.newverse.test.MainDispatcherRule
 import com.together.newverse.ui.state.core.AsyncState
 import kotlinx.coroutines.ExperimentalCoroutinesApi

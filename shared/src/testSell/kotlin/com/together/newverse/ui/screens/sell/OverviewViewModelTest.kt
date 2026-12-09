@@ -11,9 +11,9 @@ import com.together.newverse.domain.model.OrderedProduct
 import com.together.newverse.domain.model.Product
 import com.together.newverse.domain.model.SellerArticle
 import com.together.newverse.domain.service.ProductImportService
-import com.together.newverse.test.FakeAuthRepository
-import com.together.newverse.test.FakeOrderRepository
-import com.together.newverse.test.FakeSellerArticleRepository
+import com.together.newverse.data.fake.FakeAuthRepository
+import com.together.newverse.data.fake.FakeOrderRepository
+import com.together.newverse.data.fake.FakeSellerArticleRepository
 import com.together.newverse.test.MainDispatcherRule
 import com.together.newverse.ui.state.core.AsyncState
 import kotlinx.coroutines.ExperimentalCoroutinesApi

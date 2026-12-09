@@ -1,7 +1,7 @@
 package com.together.newverse.ui.state
 
-import com.together.newverse.test.FakeAuthRepository
-import com.together.newverse.test.FakeProfileRepository
+import com.together.newverse.data.fake.FakeAuthRepository
+import com.together.newverse.data.fake.FakeProfileRepository
 import com.together.newverse.test.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle

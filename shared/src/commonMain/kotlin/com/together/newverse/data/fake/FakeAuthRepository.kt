@@ -1,4 +1,4 @@
-package com.together.newverse.test
+package com.together.newverse.data.fake
 
 import com.together.newverse.domain.repository.AuthRepository
 import com.together.newverse.domain.repository.AuthUserInfo
@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Fake implementation of AuthRepository for testing.
+ * Fake AuthRepository, for unit tests and for the apps in fake mode (doc/plans/humus-branch.md, Phase 0b).
  * Allows controlling auth state and responses programmatically.
  */
 class FakeAuthRepository : AuthRepository {
@@ -134,7 +134,7 @@ class FakeAuthRepository : AuthRepository {
     }
 
     override suspend fun signInAnonymously(): Result<String> {
-        val userId = "guest_${System.currentTimeMillis()}"
+        val userId = "guest_${kotlin.time.Clock.System.now().toEpochMilliseconds()}"
         _currentUserId.value = userId
         return Result.success(userId)
     }

@@ -4,8 +4,8 @@ import app.cash.turbine.test
 import com.together.newverse.domain.model.BuyerProfile
 import com.together.newverse.domain.model.Order
 import com.together.newverse.domain.model.OrderStatus
-import com.together.newverse.test.FakeAuthRepository
-import com.together.newverse.test.FakeOrderRepository
+import com.together.newverse.data.fake.FakeAuthRepository
+import com.together.newverse.data.fake.FakeOrderRepository
 import com.together.newverse.test.MainDispatcherRule
 import com.together.newverse.ui.state.core.AsyncState
 import kotlinx.coroutines.ExperimentalCoroutinesApi

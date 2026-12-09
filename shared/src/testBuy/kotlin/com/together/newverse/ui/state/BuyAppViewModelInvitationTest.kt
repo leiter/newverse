@@ -2,13 +2,13 @@ package com.together.newverse.ui.state
 
 import com.together.newverse.domain.model.Invitation
 import com.together.newverse.domain.model.InvitationStatus
-import com.together.newverse.test.FakeArticleRepository
-import com.together.newverse.test.FakeAuthRepository
-import com.together.newverse.test.FakeBasketRepository
-import com.together.newverse.test.FakeInvitationRepository
-import com.together.newverse.test.FakeOrderRepository
-import com.together.newverse.test.FakeProfileRepository
-import com.together.newverse.test.FakeSellerConfig
+import com.together.newverse.data.fake.FakeArticleRepository
+import com.together.newverse.data.fake.FakeAuthRepository
+import com.together.newverse.data.fake.FakeBasketRepository
+import com.together.newverse.data.fake.FakeInvitationRepository
+import com.together.newverse.data.fake.FakeOrderRepository
+import com.together.newverse.data.fake.FakeProfileRepository
+import com.together.newverse.data.fake.FakeSellerConfig
 import com.together.newverse.test.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle

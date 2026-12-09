@@ -10,10 +10,10 @@ import com.together.newverse.domain.model.OrderedProduct
 import com.together.newverse.domain.model.SellerArticle
 import com.together.newverse.domain.model.SellerArticleData
 import com.together.newverse.domain.model.StockMovement
-import com.together.newverse.test.FakeAuthRepository
-import com.together.newverse.test.FakeOrderRepository
-import com.together.newverse.test.FakeSellerArticleRepository
-import com.together.newverse.test.FakeStockRepository
+import com.together.newverse.data.fake.FakeAuthRepository
+import com.together.newverse.data.fake.FakeOrderRepository
+import com.together.newverse.data.fake.FakeSellerArticleRepository
+import com.together.newverse.data.fake.FakeStockRepository
 import com.together.newverse.test.MainDispatcherRule
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest

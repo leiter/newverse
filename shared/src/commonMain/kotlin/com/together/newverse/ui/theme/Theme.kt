@@ -9,6 +9,8 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import com.together.newverse.data.fake.FakeBackendSession
+import com.together.newverse.ui.debug.FakeBackendFrame
 import com.together.newverse.ui.theme.spec.AppDimens
 import com.together.newverse.ui.theme.spec.BodenschaetzeTheme
 import com.together.newverse.ui.theme.spec.ResolvedTheme
@@ -103,8 +105,11 @@ private fun AppThemeProvider(
             colorScheme = theme.colorScheme,
             typography = theme.typography,
             shapes = theme.shapes,
-            content = content
-        )
+        ) {
+            // Fake mode marks every screen (doc/plans/humus-branch.md, Phase 0b).
+            val fake = FakeBackendSession.current
+            if (fake == null) content() else FakeBackendFrame(fake.label, content)
+        }
     }
 }
 

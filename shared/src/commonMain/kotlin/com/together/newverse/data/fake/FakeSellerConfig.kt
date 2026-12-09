@@ -1,4 +1,4 @@
-package com.together.newverse.test
+package com.together.newverse.data.fake
 
 import com.together.newverse.domain.config.MutableSellerConfig
 import com.together.newverse.domain.model.Order

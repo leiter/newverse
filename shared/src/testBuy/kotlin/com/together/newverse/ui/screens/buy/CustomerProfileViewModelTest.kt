@@ -2,7 +2,7 @@ package com.together.newverse.ui.screens.buy
 
 import app.cash.turbine.test
 import com.together.newverse.domain.model.BuyerProfile
-import com.together.newverse.test.FakeProfileRepository
+import com.together.newverse.data.fake.FakeProfileRepository
 import com.together.newverse.test.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle

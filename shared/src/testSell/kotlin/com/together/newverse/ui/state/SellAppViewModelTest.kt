@@ -1,8 +1,8 @@
 package com.together.newverse.ui.state
 
 import app.cash.turbine.test
-import com.together.newverse.test.FakeAuthRepository
-import com.together.newverse.test.FakeProfileRepository
+import com.together.newverse.data.fake.FakeAuthRepository
+import com.together.newverse.data.fake.FakeProfileRepository
 import com.together.newverse.test.MainDispatcherRule
 import com.together.newverse.ui.navigation.NavRoutes
 import com.together.newverse.ui.state.core.AuthState

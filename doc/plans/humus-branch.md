@@ -40,7 +40,7 @@ The user's order: whitelabel together with the theme foundation first. That work
    - A skeleton announces "loading" once.
 4. **Test tags come from `spec.id`** (`"<Component>/<id>[/part]"`). No `testTagPrefix` parameter, and no `outerModifier` tricks.
 5. **No Compose Styles API** until it is stable and supported in Compose Multiplatform. `resolve` is our own seam, so its inside can switch later without changing call sites.
-6. **Every phase ends verified on both devices against `/humus`,** with a before/after capture of `/humus`.
+6. **Proof in two stages** (Phase 0b): on the devices in **fake mode** for UI, logic and states, then against **`/humus`** for integration, at least once per phase and wherever rules or data shapes change. Every `/humus` check takes a before/after capture of `/humus`.
 
 ---
 
@@ -59,7 +59,56 @@ Done on branch `humus`:
 
 ---
 
+## Phase 0b: fake backend for the apps (decided 2026-12-09, before Phase 1 step 3)
+**Progress (2026-12-10):** steps 1, 2, 4, 5 and the docs part of 8 done and verified on both devices; 3, 6 and the Maestro part of 8 open. What was built differs from the steps below in three places:
+- Scenarios are `sample` (default) and `cold-start`. `busy-week` and `legacy-edges` are not restated in Kotlin: they arrive with the snapshot import (step 3), which reads the fixture trees themselves.
+- Firebase is still initialised in fake mode; only no repository uses it. Skipping the init would have meant touching every direct SDK call outside the repositories (the buy activity's auth diagnostics, the seller's `ListenerService`) for no gain in safety.
+- Android picks the mode once per process on the first launch (`am start -S`), because the `Application` cannot see intent extras.
+
+Verified: sell on the emulator and buy on the simulator started in `sample`, showed the marker and the scenario's data; both went back to the real backend with their sign-ins intact; `/humus` byte-identical before and after. Unit tests: buy 1356, sell 1386, only the known `WinterCatalogJsonTest` failing (the 50 tests of the deleted `InMemoryAuthRepository` are gone, 4 scenario tests are new).
+
+**Goal:** both apps can start on the devices with fakes instead of Firebase, from a known starting state. A change is proven, or an error reproduced, without touching dev data. Firebase is the second stage of proof, not the only one.
+
+**Today:**
+- Unit tests already use fakes only (`commonTest/.../test/Fake*Repository`, 16 of them, plus `TestData`; rule in `doc/guides/testing.md`).
+- The apps on the devices always talk to Firebase.
+- `commonMain/.../data/repository/Mock*Repository` and `InMemoryAuthRepository` (654 lines) are wired nowhere: dead remains of an earlier start.
+- No fakes yet for `SellerEventRepository` and `BuyerContactRepository`.
+
+**Steps:**
+1. **One set of fakes for tests and apps.** Move `Fake*` out of `commonTest` into `commonMain/.../data/fake/`, so debug builds can wire them too and tests keep using them unchanged. Add the two missing fakes. Delete the dead `Mock*` classes. They compile into release builds too, but are wired only in debug; that small binary cost is accepted.
+2. **Scenarios: named starting states** in Kotlin, built on `TestData`, mirroring `firebase/fixtures/` (`cold-start`, `busy-week`, `legacy-edges`), plus `humus-snapshot` later.
+3. **Snapshot import (later):** load an RTDB JSON export (e.g. a `/humus` capture) into the fakes through the pure map parsers. `ArticleNodes`, `SaleNodes`, `StockNodes` and `MarketNodes` have them already. The order and profile parsing still inside the repositories moves into `OrderNodes`/`ProfileNodes`, which is worth doing anyway. Then an error state captured in dev can be replayed exactly.
+4. **Switched at launch, debug builds only:**
+   - Android: intent extras `--es backend fake --es scenario busy-week`.
+   - iOS: launch arguments `-backend fake -scenario busy-week` (`simctl launch … -backend fake`).
+   - In fake mode, Firebase is never initialised, and a `fakeBackendModule(scenario)` replaces the GitLive bindings in `AndroidDomainModule`, `IosDomainModule` and both flavour `AppModule`s.
+   - A visible "FAKE · busy-week" marker on screen, so a screenshot can never be mistaken for real data.
+5. **Fake auth:** the scenario decides who is signed in (buyer, seller, guest, nobody). The seller app becomes testable without the Google session.
+6. **Fault injection:** a scenario or launch argument makes chosen repositories answer `permission denied`, `offline` or slowly, for error analysis that cannot be forced reliably against Firebase.
+7. **Every new repository comes with its fake**, starting with `ThemeRepository` (Phase 1 step 3), whose fake can deliver a changed theme document to show a brand switch before anything is in Firebase.
+8. **Maestro and docs:** flows can start the app in fake mode. Document it in `doc/guides/testing.md` and in CLAUDE.md "Test Devices and Accounts".
+
+**Proof in two stages, from here on:**
+1. **Fake:** UI, logic and states. Fast, repeatable, no dev data touched.
+2. **`/humus`:** integration (rules, sync between devices, GitLive mapping, platform quirks such as iOS booleans), once per phase or wherever rules or data shapes change.
+
+**Verify:**
+- Both apps start on the devices in fake mode with `busy-week`, showing the marker and the scenario's data.
+- `/humus` is unchanged after a session.
+- An injected `permission denied` shows the app's error state.
+- All unit tests still pass with the moved fakes.
+
+---
+
 ## Phase 1: theme foundation (Bodenschätze's values in Firebase)
+**Progress (2026-12-10):**
+1. Done: `ThemeSpec`, `SemanticMapping`, `resolveTheme`, `BodenschaetzeTheme`; `NewverseTheme` draws from it, unchanged on the devices.
+2. Done: `firebase/brand/bodenschaetze.theme.json` is written from the Kotlin value by `BodenschaetzeThemeJsonTest` (`-Dtheme.write=true`; a stale file fails the test). Rules for `/brand/$sellerId` (`theme` only, shape checked loosely; the app validates the rest) with `firebase/tests/brand.test.js`, 380/380 at the root and under `/humus`, deployed to dev. Pushed to `/humus/brand/{devSeller}/theme`; the read-back equals the file except the empty `overrides`, which Firebase does not store and which decodes to its default.
+3. Next: `ThemeRepository` with its fake. 4: remove the old constants, add the guard (exempting `ui/debug`, the fake-mode marker).
+
+Deviation from "Single source" below: the source is the Kotlin value `BodenschaetzeTheme`, and the JSON is generated from it, not the other way round. Kotlin gets compile-time checks and needs no resource loading before the first frame; the staleness test keeps the two equal.
+
 **Goal:** every visual value of the app comes from one theme document. The bundled copy is the fallback, and the live copy is in `/humus/brand/{sellerId}/theme`. Nothing changes visibly.
 
 The user's three-layer token model (base, semantic, component) is the inspiration, not a template. Every name below comes from what newverse uses today, measured on 2026-12-09.

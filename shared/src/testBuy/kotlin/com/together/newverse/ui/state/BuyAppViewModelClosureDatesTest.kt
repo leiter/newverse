@@ -1,9 +1,9 @@
 package com.together.newverse.ui.state
 
 import com.together.newverse.domain.model.MarketClosure
-import com.together.newverse.test.FakeArticleRepository
-import com.together.newverse.test.FakeAuthRepository
-import com.together.newverse.test.FakeBasketRepository
+import com.together.newverse.data.fake.FakeArticleRepository
+import com.together.newverse.data.fake.FakeAuthRepository
+import com.together.newverse.data.fake.FakeBasketRepository
 import com.together.newverse.domain.model.Article
 import com.together.newverse.domain.model.PriceCause
 import com.together.newverse.domain.model.PriceCondition
@@ -12,10 +12,10 @@ import com.together.newverse.domain.model.PriceScope
 import com.together.newverse.domain.model.BuyerProfile
 import com.together.newverse.domain.model.Market
 import com.together.newverse.domain.model.PickupSlots
-import com.together.newverse.test.FakeMarketRepository
-import com.together.newverse.test.FakeOrderRepository
-import com.together.newverse.test.FakeProfileRepository
-import com.together.newverse.test.FakeSellerConfig
+import com.together.newverse.data.fake.FakeMarketRepository
+import com.together.newverse.data.fake.FakeOrderRepository
+import com.together.newverse.data.fake.FakeProfileRepository
+import com.together.newverse.data.fake.FakeSellerConfig
 import com.together.newverse.test.MainDispatcherRule
 import com.together.newverse.domain.model.SellerProfile
 import com.together.newverse.util.OrderDateUtils

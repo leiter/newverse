@@ -1,4 +1,4 @@
-package com.together.newverse.test
+package com.together.newverse.data.fake
 
 import com.together.newverse.domain.repository.StorageRepository
 
@@ -73,6 +73,6 @@ class FakeStorageRepository : StorageRepository {
     }
 
     override fun generateImagePath(): String {
-        return "images/test_${System.currentTimeMillis()}.jpg"
+        return "images/test_${kotlin.time.Clock.System.now().toEpochMilliseconds()}.jpg"
     }
 }

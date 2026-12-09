@@ -8,11 +8,11 @@ import com.together.newverse.domain.model.SellerArticle
 import com.together.newverse.domain.model.SellerArticleData
 import com.together.newverse.domain.model.StockMovementKind
 import com.together.newverse.domain.model.TaxRate
-import com.together.newverse.test.FakeAuthRepository
-import com.together.newverse.test.FakeOrderRepository
-import com.together.newverse.test.FakeSaleRepository
-import com.together.newverse.test.FakeSellerArticleRepository
-import com.together.newverse.test.FakeStockRepository
+import com.together.newverse.data.fake.FakeAuthRepository
+import com.together.newverse.data.fake.FakeOrderRepository
+import com.together.newverse.data.fake.FakeSaleRepository
+import com.together.newverse.data.fake.FakeSellerArticleRepository
+import com.together.newverse.data.fake.FakeStockRepository
 import com.together.newverse.test.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
