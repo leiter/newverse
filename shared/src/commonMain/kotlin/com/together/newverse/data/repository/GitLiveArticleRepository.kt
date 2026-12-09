@@ -26,7 +26,7 @@ class GitLiveArticleRepository(
 ) : ArticleRepository {
 
     // GitLive Firebase Database references
-    private val database = Firebase.database
+    private val database = com.together.newverse.data.firebase.DbRoot
     private val articlesRootRef = database.reference("articles")
 
     // Cache for articles

@@ -23,7 +23,7 @@ class GitLiveBuyerContactRepository : BuyerContactRepository {
         private const val TAG = "BuyerContactRepo"
     }
 
-    private val database = Firebase.database
+    private val database = com.together.newverse.data.firebase.DbRoot
     private val contactsRef = database.reference("buyer_contacts")
     private val blockedRef = database.reference("buyer_blocked")
 

@@ -30,7 +30,7 @@ class GitLiveSellerInboxRepository : SellerInboxRepository {
         private const val TAG = "SellerInboxRepo"
     }
 
-    private val database = Firebase.database
+    private val database = com.together.newverse.data.firebase.DbRoot
     private val inboxRef = database.reference("seller_inbox")
 
     @OptIn(ExperimentalUuidApi::class)

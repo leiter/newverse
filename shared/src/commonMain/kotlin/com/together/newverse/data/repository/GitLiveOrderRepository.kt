@@ -61,7 +61,7 @@ class GitLiveOrderRepository(
     }
 
     // GitLive Firebase Database references
-    private val database = Firebase.database
+    private val database = com.together.newverse.data.firebase.DbRoot
     private val rootRef = database.reference()
     private val ordersRootRef = database.reference(ORDERS_ROOT)
     private val demoOrdersRootRef = database.reference(DEMO_ORDERS_ROOT)

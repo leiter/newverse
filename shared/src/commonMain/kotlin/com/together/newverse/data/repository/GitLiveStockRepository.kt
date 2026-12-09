@@ -39,7 +39,7 @@ class GitLiveStockRepository(
         private const val TAG = "StockRepo"
     }
 
-    private val database = Firebase.database
+    private val database = com.together.newverse.data.firebase.DbRoot
 
     override fun observeLevels(sellerId: String): Flow<Map<String, StockLevel>> {
         require(sellerId.isNotEmpty()) { "sellerId must not be empty" }

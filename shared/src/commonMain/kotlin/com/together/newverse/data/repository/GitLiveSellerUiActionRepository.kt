@@ -34,7 +34,7 @@ class GitLiveSellerUiActionRepository : SellerUiActionRepository {
         private const val TAG = "UiActionRepo"
     }
 
-    private val database = Firebase.database
+    private val database = com.together.newverse.data.firebase.DbRoot
     private val actionsRef = database.reference("seller_ui_actions")
 
     override fun observeActions(sellerId: String): Flow<List<SellerUiAction>> {

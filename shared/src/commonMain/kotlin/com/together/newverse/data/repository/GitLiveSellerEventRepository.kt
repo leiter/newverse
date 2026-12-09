@@ -29,7 +29,7 @@ class GitLiveSellerEventRepository : SellerEventRepository {
         private const val TAG = "SellerEventRepo"
     }
 
-    private val database = Firebase.database
+    private val database = com.together.newverse.data.firebase.DbRoot
     private val eventsRef = database.reference("seller_events")
 
     @OptIn(ExperimentalUuidApi::class)

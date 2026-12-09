@@ -30,7 +30,7 @@ class GitLiveMessageRepository : MessageRepository {
         private const val TAG = "MessageRepo"
     }
 
-    private val database = Firebase.database
+    private val database = com.together.newverse.data.firebase.DbRoot
     private val conversationsRef = database.reference("conversations")
     private val messagesRef = database.reference("messages")
     private val userConversationsRef = database.reference("user_conversations")

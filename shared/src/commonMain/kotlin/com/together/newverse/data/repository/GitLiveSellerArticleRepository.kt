@@ -32,7 +32,7 @@ class GitLiveSellerArticleRepository(
         private const val TAG = "SellerArticleRepo"
     }
 
-    private val database = Firebase.database
+    private val database = com.together.newverse.data.firebase.DbRoot
 
     override fun observeSellerArticles(sellerId: String): Flow<List<SellerArticle>> {
         require(sellerId.isNotEmpty()) { "sellerId must not be empty" }

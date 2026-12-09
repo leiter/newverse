@@ -17,6 +17,12 @@ plugins {
 val DEV_SELLER_ID = "cPkcZSiF3LMXjWoqW6AqpA9paoO2"
 val PROD_SELLER_ID = "x64pN9m4wcYlZqB2qMTxpwIm9DD2"
 
+// The node every database path hangs under; "" is the root. The long-lived `humus`
+// branch works in its own copy of the tree, /humus in dev, so it can reshape data
+// without touching what main reads. Prod has no /humus and no rules for it, so a
+// release built from the branch can read nothing and write nothing there.
+val DB_ROOT = "humus"
+
 // Detect the flavor from gradle tasks being executed.
 // These must stay ABOVE the kotlin {} block: a build script's top-level properties are
 // initialised in declaration order, so a source set that reads isSellFlavor from below
@@ -379,6 +385,7 @@ buildkonfig {
 
     // Default configuration based on detected flavor
     defaultConfigs {
+        buildConfigField(Type.STRING, "DB_ROOT", DB_ROOT)
         when (currentFlavor) {
             "buy" -> {
                 buildConfigField(Type.STRING, "APP_NAME", "Newverse Buy")

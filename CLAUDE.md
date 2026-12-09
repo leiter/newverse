@@ -304,6 +304,18 @@ alias), which every debug build already points at. Each app has a fixed device a
   and revert only what the test changed: the user works in dev too, and restoring a
   whole node from an older snapshot undoes their changes.
 
+- **Branch `humus` works in `/humus`.** Its builds put `DB_ROOT = "humus"`
+  (`shared/build.gradle.kts`) in front of every path, through `DbRoot`. `/humus` is a
+  one-time copy of the dev tree from 2026-12-09, and the two trees drift apart from there, so
+  on this branch take the before/after capture with `database:get /humus`. Things to know:
+  - Auth and Storage are shared by both trees. Never delete a product image from a test.
+    An account deleted from a branch build is cleaned out of `/humus` only.
+  - Rules: edit `firebase/database.rules.json` as always, then run
+    `node firebase/scripts/build-humus-rules.mjs`. `firebase.json` deploys the generated
+    `database.rules.humus.json` (root rules plus the `/humus` copy). Run the rules tests with
+    `npm test` and `npm run test:humus`.
+  - A device runs either the main build or the branch build, never both. After switching,
+    reinstall and sign the buyer in again with Maestro.
 - The dev seller has **no password**. Do not try the email/password form, and do not
   create a substitute seller: the buy app's debug build is bound to this uid
   (`DEV_SELLER_ID` in `shared/build.gradle.kts`). If the emulator's session is gone,

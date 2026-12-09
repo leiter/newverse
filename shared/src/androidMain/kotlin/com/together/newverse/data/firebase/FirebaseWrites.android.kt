@@ -1,7 +1,5 @@
 package com.together.newverse.data.firebase
 
-import dev.gitlive.firebase.Firebase
-import dev.gitlive.firebase.database.database
 
 // Android stores Kotlin booleans as booleans, so GitLive's own writes are right here.
 //
@@ -12,7 +10,7 @@ import dev.gitlive.firebase.database.database
 
 @Suppress("UNCHECKED_CAST")
 actual suspend fun setValueAt(path: String, value: Any?) {
-    val ref = Firebase.database.reference(path)
+    val ref = DbRoot.reference(path)
     when (value) {
         is Map<*, *> -> ref.setValue(value as Map<String, Any?>)
         is Boolean -> ref.setValue(value)
@@ -29,8 +27,7 @@ actual suspend fun setValueAt(path: String, value: Any?) {
 }
 
 actual suspend fun updateChildrenAt(path: String, update: Map<String, Any?>) {
-    // "" is the root, for multi-path updates; reference() is how the call sites
-    // reached it before.
-    val ref = if (path.isEmpty()) Firebase.database.reference() else Firebase.database.reference(path)
+    // "" is the configured root, for multi-path updates.
+    val ref = DbRoot.reference(path)
     ref.updateChildren(update)
 }

@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Security rule tests for the Newverse Realtime Database.",
   "scripts": {
-    "test": "sh ./run-tests.sh",
+    "test": "node ../scripts/build-humus-rules.mjs --check && sh ./run-tests.sh",
+    "test:humus": "node ../scripts/build-humus-rules.mjs --check && RULES_FILE=../database.rules.humus.json DB_ROOT=humus sh ./run-tests.sh",
     "test:against-old-rules": "git show d954189:firebase/database.rules.json > .rules-baseline.json && RULES_FILE=./.rules-baseline.json sh ./run-tests.sh"
   },
   "devDependencies": {

@@ -67,8 +67,10 @@ private suspend fun write(
         (NSError?, cocoapods.FirebaseDatabase.FIRDatabaseReference?) -> Unit
     ) -> Unit
 ) {
-    val ref = if (path.isEmpty()) Firebase.database.ios.reference()
-    else Firebase.database.ios.referenceWithPath(path)
+    // Under the configured root (DbRoot), like every other path the app uses.
+    val full = DbRoot.path(path)
+    val ref = if (full.isEmpty()) Firebase.database.ios.reference()
+    else Firebase.database.ios.referenceWithPath(full)
     suspendCancellableCoroutine { cont -> block(ref, completion(cont)) }
 }
 

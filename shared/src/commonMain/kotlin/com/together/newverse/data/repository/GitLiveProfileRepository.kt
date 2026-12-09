@@ -61,7 +61,7 @@ class GitLiveProfileRepository(
     }
 
     // GitLive Firebase Database references
-    private val database = Firebase.database
+    private val database = com.together.newverse.data.firebase.DbRoot
     private val buyersRef = database.reference("buyer_profile")
     private val sellersRef = database.reference("seller_profile")
     private val marketsRef = database.reference("markets")

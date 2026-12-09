@@ -30,7 +30,7 @@ class GitLiveInvitationRepository(
         private const val TAG = "InvitationRepo"
     }
 
-    private val database = Firebase.database
+    private val database = com.together.newverse.data.firebase.DbRoot
     private val invitationsRef = database.reference("invitations")
     private val buyerInvitationsRef = database.reference("buyer_invitations")
 

@@ -28,7 +28,7 @@ class GitLiveMarketRepository : MarketRepository {
         private const val TAG = "MarketRepo"
     }
 
-    private val database = Firebase.database
+    private val database = com.together.newverse.data.firebase.DbRoot
     private val marketsRef = database.reference("markets")
     private val sellersRef = database.reference("seller_profile")
 
