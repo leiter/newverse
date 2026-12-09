@@ -14,6 +14,32 @@ on warm near-black soil instead of paper.
 
 Every text-on-background pair in both schemes is at 4.5:1 or better (WCAG AA).
 
+## Where the theme comes from (branch `humus`, since 2026-12-10)
+
+On this branch the colours, dimensions and type are a **theme document**, not
+constants. The palette tables below still describe the values; where they live
+has changed. The plan is `doc/plans/humus-branch.md`, Phase 1.
+
+- **Document:** `ui/theme/spec/ThemeSpec.kt` — colour families by tone
+  (`primary.t40` is the brand green), spacing, radius, elevation, stroke, type
+  roles. Bodenschätze is `spec/BodenschaetzeTheme.kt`, the bundled fallback.
+- **Meaning:** `spec/SemanticMapping.kt` points every Material role (and the bars)
+  to a `family.tone`, per mode. A document may override single roles.
+- **Validation:** `spec/ResolveTheme.kt` checks references, hex values and WCAG AA
+  on 18 text/background pairs, in light and dark. A document that fails is never
+  applied.
+- **Stored:** `brand/{sellerId}/theme` (under `/humus` on this branch), readable by
+  every signed-in user, written only by that seller. The file
+  `firebase/brand/bodenschaetze.theme.json` is generated from the Kotlin value
+  (`BodenschaetzeThemeJsonTest`, `-Dtheme.write=true`).
+- **At runtime:** `data/theme/ThemeSync.kt` keeps `ActiveTheme` on the seller's
+  document: the cached last good one at once, then the live one as it changes,
+  the bundled one when nothing is stored. `NewverseTheme` draws from `ActiveTheme`.
+  The launchers start the sync after the backend is chosen, so fake mode
+  (`-scenario themed`, a blue brand) never touches the real cache.
+- The seller is read when the sync starts; a buyer who switches seller sees the
+  new theme on the next launch.
+
 ## The brand palette
 
 Raw brand values, in `Color.kt` as `Boden*`:

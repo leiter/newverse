@@ -113,4 +113,14 @@ val androidDomainModule = module {
 
     // Storage Repository - Native Firebase Storage (Android-specific, no GitLive equivalent)
     single<StorageRepository> { PlatformStorageRepository() }
+
+    // The seller's theme document, the last one that resolved, and the sync that
+    // keeps ActiveTheme on it. Started by the app at launch, after the backend is chosen.
+    single<com.together.newverse.domain.repository.ThemeRepository> {
+        com.together.newverse.data.repository.GitLiveThemeRepository()
+    }
+    single<com.together.newverse.domain.repository.ThemeCache> {
+        com.together.newverse.data.config.PlatformThemeCache(get())
+    }
+    single { com.together.newverse.data.theme.ThemeSync(get(), get(), get()) }
 }

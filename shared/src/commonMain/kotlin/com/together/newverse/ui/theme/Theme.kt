@@ -4,12 +4,15 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import com.together.newverse.data.fake.FakeBackendSession
+import com.together.newverse.data.theme.ActiveTheme
 import com.together.newverse.ui.debug.FakeBackendFrame
 import com.together.newverse.ui.theme.spec.AppDimens
 import com.together.newverse.ui.theme.spec.BodenschaetzeTheme
@@ -128,7 +131,13 @@ private fun AppThemeProvider(
 fun NewverseTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
-) = AppThemeProvider(dark = darkTheme, content = content)
+) {
+    // The seller's live theme, once ThemeSync has one; the bundled one until then.
+    val spec by ActiveTheme.spec.collectAsState()
+    CompositionLocalProvider(LocalThemeSpec provides spec) {
+        AppThemeProvider(dark = darkTheme, content = content)
+    }
+}
 
 /** Light theme variant (always uses light colors) */
 @Composable

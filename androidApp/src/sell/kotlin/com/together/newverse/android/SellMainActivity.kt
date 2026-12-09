@@ -60,6 +60,7 @@ class SellMainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Before anything resolves a repository (debug builds only).
         selectBackendFromLaunch()
+        startThemeSync()
 
         // Milestone 1: phones stay portrait-only; tablets (sw600dp+) may rotate freely
         if (resources.configuration.smallestScreenWidthDp < 600) {

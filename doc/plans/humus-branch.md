@@ -60,7 +60,7 @@ Done on branch `humus`:
 ---
 
 ## Phase 0b: fake backend for the apps (decided 2026-12-09, before Phase 1 step 3)
-**Progress (2026-12-10):** steps 1, 2, 4, 5 and the docs part of 8 done and verified on both devices; 3, 6 and the Maestro part of 8 open. What was built differs from the steps below in three places:
+**Progress (2026-12-10):** steps 1, 2, 4, 5, 7 (`ThemeRepository` has its fake) and the docs part of 8 done and verified on both devices; 3, 6 and the Maestro part of 8 open. What was built differs from the steps below in three places:
 - Scenarios are `sample` (default) and `cold-start`. `busy-week` and `legacy-edges` are not restated in Kotlin: they arrive with the snapshot import (step 3), which reads the fixture trees themselves.
 - Firebase is still initialised in fake mode; only no repository uses it. Skipping the init would have meant touching every direct SDK call outside the repositories (the buy activity's auth diagnostics, the seller's `ListenerService`) for no gain in safety.
 - Android picks the mode once per process on the first launch (`am start -S`), because the `Application` cannot see intent extras.
@@ -105,7 +105,8 @@ Verified: sell on the emulator and buy on the simulator started in `sample`, sho
 **Progress (2026-12-10):**
 1. Done: `ThemeSpec`, `SemanticMapping`, `resolveTheme`, `BodenschaetzeTheme`; `NewverseTheme` draws from it, unchanged on the devices.
 2. Done: `firebase/brand/bodenschaetze.theme.json` is written from the Kotlin value by `BodenschaetzeThemeJsonTest` (`-Dtheme.write=true`; a stale file fails the test). Rules for `/brand/$sellerId` (`theme` only, shape checked loosely; the app validates the rest) with `firebase/tests/brand.test.js`, 380/380 at the root and under `/humus`, deployed to dev. Pushed to `/humus/brand/{devSeller}/theme`; the read-back equals the file except the empty `overrides`, which Firebase does not store and which decodes to its default.
-3. Next: `ThemeRepository` with its fake. 4: remove the old constants, add the guard (exempting `ui/debug`, the fake-mode marker).
+3. Done: `ThemeRepository` (`GitLiveThemeRepository`, parsing in `ThemeNodes`), `ThemeCache` per platform, `ThemeSync` → `ActiveTheme` → `NewverseTheme`; fakes `FakeThemeRepository` and `InMemoryThemeCache`, and a `themed` scenario. Verified: `themed` turned both apps blue in fake mode; on the real `/humus`, setting `primary.t40` to `#0B4F8A` turned both apps blue live, without a restart, and restoring `#0A6308` turned them back; `/humus` identical before and after.
+4. Next: remove the old constants, add the guard (exempting `ui/debug`, the fake-mode marker).
 
 Deviation from "Single source" below: the source is the Kotlin value `BodenschaetzeTheme`, and the JSON is generated from it, not the other way round. Kotlin gets compile-time checks and needs no resource loading before the first frame; the staleness test keeps the two equal.
 

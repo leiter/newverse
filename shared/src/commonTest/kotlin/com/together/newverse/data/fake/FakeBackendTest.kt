@@ -54,4 +54,13 @@ class FakeBackendTest {
         assertEquals(FakeScenario.DEFAULT, FakeScenario.of("no-such-scenario"))
         assertEquals(FakeScenario.COLD_START, FakeScenario.of("cold-start"))
     }
+
+    @Test
+    fun themedStoresAThemeThatDiffersOnlyInThePrimaryGreen() = runTest {
+        val backend = FakeBackend.build(FakeScenario.THEMED, seller, asSeller = false)
+        val stored = backend.theme.stored.value
+        kotlin.test.assertIs<com.together.newverse.domain.repository.StoredTheme.Found>(stored)
+        assertEquals(FakeBackend.THEMED_PRIMARY, stored.spec.palette.getValue("primary").getValue("t40"))
+        assertEquals(FakeBackend.BUYER_ID, backend.auth.getCurrentUserId())
+    }
 }

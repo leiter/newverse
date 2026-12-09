@@ -2,6 +2,8 @@ package com.together.newverse.data.fake
 
 import com.together.newverse.domain.model.AccessStatus
 import com.together.newverse.domain.model.SellerArticle
+import com.together.newverse.domain.repository.StoredTheme
+import com.together.newverse.ui.theme.spec.BodenschaetzeTheme
 import com.together.newverse.util.OrderDateUtils
 import kotlin.time.Instant
 
@@ -21,7 +23,14 @@ enum class FakeScenario(val key: String) {
      * Signed in and ready: the buy app as an approved buyer with a past order,
      * the sell app as the seller. Catalogue, markets and orders from [TestData].
      */
-    SAMPLE("sample");
+    SAMPLE("sample"),
+
+    /**
+     * [SAMPLE] with a stored theme document that differs from the bundled one: the
+     * brand green ([THEMED_PRIMARY]) turned blue. Shows a theme switch end to end
+     * without writing to Firebase.
+     */
+    THEMED("themed");
 
     companion object {
         val DEFAULT = SAMPLE
@@ -51,12 +60,16 @@ class FakeBackend private constructor(val scenario: FakeScenario) {
     val events = FakeSellerEventRepository()
     val messages = FakeMessageRepository()
     val contacts = FakeBuyerContactRepository()
+    val theme = FakeThemeRepository()
 
     /** What the on-screen marker says, so a screenshot can't pass for real data. */
     val label: String get() = "FAKE · ${scenario.key}"
 
     companion object {
         const val BUYER_ID = "fake-buyer"
+
+        /** The [FakeScenario.THEMED] primary: a blue with the same contrast job as the green. */
+        const val THEMED_PRIMARY = "#0B4F8A"
 
         /**
          * @param sellerId the seller this build is bound to, so the buy app finds
@@ -75,6 +88,12 @@ class FakeBackend private constructor(val scenario: FakeScenario) {
         sellerArticles.setArticles(catalogue.map { SellerArticle(it) })
         markets.seed(sellerId, *TestData.sampleMarkets.toTypedArray())
         profiles.setSellerProfile(TestData.sampleSellerProfile.copy(id = sellerId))
+
+        if (scenario == FakeScenario.THEMED) {
+            val palette = BodenschaetzeTheme.palette.toMutableMap()
+            palette["primary"] = palette.getValue("primary") + ("t40" to THEMED_PRIMARY)
+            theme.stored.value = StoredTheme.Found(BodenschaetzeTheme.copy(id = "themed", palette = palette))
+        }
 
         if (scenario == FakeScenario.COLD_START) return
 
