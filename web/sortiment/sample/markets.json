@@ -1,0 +1,67 @@
+{
+  "m-kollwitzplatz": {
+    "id": "m-kollwitzplatz",
+    "name": "Kollwitzplatz",
+    "street": "Kollwitzstr.",
+    "houseNumber": "1",
+    "zipCode": "10405",
+    "city": "Berlin",
+    "dayOfWeek": "Donnerstag",
+    "dayIndex": 3,
+    "begin": "09:00",
+    "end": "18:00",
+    "active": true,
+    "allowsDelivery": true,
+    "pricingRevision": 0,
+    "priceConditions": []
+  },
+  "m-boxhagener": {
+    "id": "m-boxhagener",
+    "name": "Boxhagener Platz",
+    "street": "Boxhagener Str.",
+    "houseNumber": "12",
+    "zipCode": "10245",
+    "city": "Berlin",
+    "dayOfWeek": "Samstag",
+    "dayIndex": 5,
+    "begin": "09:00",
+    "end": "15:30",
+    "active": true,
+    "allowsDelivery": false,
+    "pricingRevision": 3,
+    "priceConditions": [
+      {
+        "cause": "STALL_FEE",
+        "scopeType": "ALL",
+        "scopeValue": "",
+        "effect": "FACTOR",
+        "amount": 1.08,
+        "note": "Standgebuehr Samstagsmarkt"
+      },
+      {
+        "cause": "TRANSPORT",
+        "scopeType": "CATEGORY",
+        "scopeValue": "Gemüse",
+        "effect": "SURCHARGE",
+        "amount": 0.15,
+        "note": "Kuehltransport quer durch die Stadt"
+      }
+    ]
+  },
+  "m-stillgelegt": {
+    "id": "m-stillgelegt",
+    "name": "Alter Standort",
+    "street": "Nirgendweg",
+    "houseNumber": "0",
+    "zipCode": "10000",
+    "city": "Berlin",
+    "dayOfWeek": "Montag",
+    "dayIndex": 0,
+    "begin": "08:00",
+    "end": "12:00",
+    "active": false,
+    "allowsDelivery": true,
+    "pricingRevision": 0,
+    "priceConditions": []
+  }
+}

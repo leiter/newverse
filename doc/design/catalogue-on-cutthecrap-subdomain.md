@@ -1,7 +1,11 @@
 # The Sortiment on bodenschaetze.cutthecrap.link
 
 **Written:** 2026-11-20
-**Status:** DESIGN — nothing built, nothing deployed, no rule changed.
+**Status:** PART BUILT, 2026-12-07 — the generator and the page exist and run
+**locally**; nothing is deployed, no vhost or DNS name exists, the server repo is
+untouched, and no rule changed. See `web/sortiment/` and its README, and §9 below for
+which rows are done. The page carries a "Vorschau — läuft nur lokal" banner that comes
+out in the same change that satisfies §7.2, never before.
 **Decided:** scope, hosting, both subdomain names, the data path, the refresh cadence,
 and where the pricing rule runs. What is left open is listed in §8 and is small.
 **Replaces:** `doc/design/public-catalog-subdomain.md` (2026-11-09), **deleted
@@ -143,6 +147,14 @@ A JVM entry point in this repo reads the exported dump, calls the **real**
 `resolvePrice` and the **real** `priceDisplayFor`, and writes one `catalog.json` where
 each article carries its already-resolved price and display string **per market**.
 
+**Where that entry point lives, decided 2026-12-07:** a JVM unit test in
+`shared/src/testSell`, the same generator-as-test arrangement as
+`WinterCatalogJsonTest`, *not* a `jvm()` target added to `shared`. Adding the target
+would mean writing JVM actuals for the two dozen `expect` declarations in
+`commonMain` — which is exactly the cost §6 charges against resurrecting `js(IR)`,
+and this doc nearly walked into it from the other side. A test source set already has
+the whole of `commonMain` on its classpath and needs none of them.
+
 ```
 markets: [ { id, name, street, city, dayOfWeek, begin, end }, … ]
 articles: [
@@ -269,6 +281,43 @@ Two things it exposes that the app does not:
 
 ---
 
+## 5a. Where the page and the app deliberately differ
+
+Added 2026-12-07, when the page gained the browse half of the overview screen: search,
+category chips, a sort order, a market block and a dialog for one article. All of it is
+read-only and none of it touches ordering, the basket, a profile or a login. Four places
+where it does not simply mirror the app, each on purpose, so that the next person
+comparing the two does not read a decision as a bug:
+
+1. **The search matches different fields.** `Article.matchesQuery` searches name,
+   `searchTerms` and category. The page searches name, category and `detailInfo`:
+   everything a visitor can already read, and nothing else. `searchTerms` is a public
+   field, but publishing it would put the seller's synonym list in a `view-source:`,
+   and the page's rule for that field is the same as for `scarcity` (§7.1) — it does
+   not leave the database. The cost is real: "Porree" finds Lauch in the app and finds
+   nothing here. The generator's `thePageSearchesTheVisibleTextOnly` holds the line in
+   both directions.
+2. **The page folds umlauts, the app does not.** "kraeuter" and "krauter" both find
+   Kräuter. An app user is the seller's customer with the seller's spelling; a page
+   visitor arrived from a flyer and is typing on whatever keyboard they have. The fold
+   table is written once, in the generator, and **shipped in `catalog.json`** so the
+   page applies the same one to what is typed.
+3. **The page sorts, the app does not.** Name, price up, price down, within each
+   category. Sorting compares two numbers `resolvePrice` already produced; it is not a
+   crack in §2.1.
+4. **The category chips are every present category, not Obst and Gemüse.** The app's
+   row is hardcoded to two (`CategoryChips.kt`); the page uses `presentCategories()`,
+   which has been in `ArticleSearch.kt` all along and orders by the `ProductCategory`
+   enum. An article with no category gets a "Weiteres" chip rather than disappearing.
+
+What did **not** come across: the scarcity band (§7.1), favourites (a fact about a
+buyer, so it needs a profile), the quantity selector and the basket buttons, and the
+seller's published home-title announcement from `seller_ui_actions` — that node is
+written for an audience inside the app, and republishing it to the open web is a
+decision nobody has taken.
+
+---
+
 ## 6. The Compose web app, and why it stays dead
 
 Reopened and re-decided on 2026-11-20, because "bring the web platform up" could have
@@ -344,11 +393,18 @@ had to think about:
    test is the *customary sale quantity*, not whether the price crosses 4,00 €/kg.
    **The branch's threshold constant is a positioning choice today; on a public page
    it is a legal one.**
-2. **A statement about VAT** — whether the prices include it. `Article.taxRate` is
-   filled for every prod article, so the data is there; the page needs the sentence.
-3. **Impressum** reachable from the page. The text already exists as string resources
-   (`about_impressum_*` in `strings.xml`); it needs to be on the page, not only in the
-   app.
+2. ~~**A statement about VAT**~~ — **on the page since 2026-12-07.** `VAT_SENTENCE` in
+   the generator, with the ordinary-VAT case confirmed that day; a Kleinunternehmer
+   under §19 UStG would need the opposite sentence. A test fails the build if any
+   published article carries no rate, so the sentence cannot stand beside a price it
+   is untrue of.
+3. ~~**Impressum** reachable from the page.~~ **On the page since 2026-12-07**, in the
+   footer, read by the generator straight out of `about_impressum_*` and `about_email`
+   in `strings.xml` rather than copied — so the About screen and the page cannot drift.
+
+**What that leaves:** item 1 alone. The Grundpreis is now the single thing between
+this page and a public hostname, which makes the held-back `price-per-100g` branch the
+critical path for publishing rather than one of three parallel unknowns.
 
 **None of this is a code question and none of it should be settled in a code review.**
 It belongs on the list already going to the tax advisor
@@ -399,9 +455,15 @@ release build showed an empty catalogue.
 Small, and none of them blocks starting.
 
 1. ~~**Refresh frequency.**~~ **Closed 2026-11-20: daily, plus a manual publish.** (§4)
-2. **Does `detailInfo` appear on the page**, or is the card name-and-price only? (§1)
-3. **Does the page link into the app** — store badges, a link to
-   `cutthecrap.link/connect`, or nothing?
+2. ~~**Does `detailInfo` appear on the page**~~ **Closed 2026-12-07: yes**, under the
+   card and in the article dialog — and it is searchable, which the app's own search
+   is not (§5a).
+3. ~~**Does the page link into the app**~~ **Closed 2026-12-07:** both store badges —
+   Play, and the App Store on id 6757431931, read from Apple's public lookup API by
+   bundle id rather than copied by hand. Plus the two legal pages the
+   About screen opens (`docs/de/privacy.html`, `terms.html`), linked rather than
+   copied. No link to `cutthecrap.link/connect`: that is an invite redirect for a
+   buyer somebody already invited, not a front door.
 4. ~~**The brand split.**~~ **Closed 2026-11-20.** `docs/` — the GitHub Pages site
    carrying privacy, terms and support — was still on the pre-2026-10-26 teal
    `#008577`. It is now on the Bodenschätze palette (`doc/guides/theme.md`), a pure
@@ -417,8 +479,9 @@ Small, and none of them blocks starting.
 
 | Step | Where | Estimate |
 |---|---|---|
-| JVM export + precompute (`catalog.json` from `/articles` + `/markets`, real `resolvePrice` + `priceDisplayFor`) | newverse | ~half a day |
-| The page itself — overview-screen resemblance, category grouping, market picker, flyer palette | newverse | ~half a day |
+| ~~JVM export + precompute~~ **done 2026-12-07** — `SortimentCatalogTest` writes `web/sortiment/catalog.json` from dumps of `/articles` + `/markets` with the real `resolvePrice`. Not `priceDisplayFor`: that is on the held-back `price-per-100g` branch, so prices are quoted per the article's own unit for now. | newverse | — |
+| ~~The page itself~~ **done 2026-12-07** — `web/sortiment/`, category grouping, market picker, flyer palette, Nachterde dark, store badges, `detailInfo` under the card. | newverse | — |
+| ~~The browse half of the overview screen~~ **done 2026-12-07** — search, category chips, sort, shareable `?q=`/`#artikel-` links, an article dialog, the market block with the next market day and a map link, link-preview tags and a print price list. §5a has what differs from the app. | newverse | — |
 | `NEWVERSE_WEB_SRC` + `DEPLOY_NEWVERSE_WEB` guard, two vhosts + auth snippet through the config guard | server repo | ~2h |
 | DNS for both names, certbot twice, htpasswd for dev | server | ~1h, mostly propagation |
 | Refresh cron + manual publish | server | ~1–2h |
