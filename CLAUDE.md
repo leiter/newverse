@@ -271,6 +271,53 @@ account is created only if they tap "Continue as Guest".
   `doc/design/catalogue-on-cutthecrap-subdomain.md`.
 - Localization: German (primary), English
 
+## Test Devices and Accounts
+
+Verification runs against **Firebase dev** (`fire-one-58ddc`, the `default`/`dev`
+alias), which every debug build already points at. Each app has a fixed device and account:
+
+| App | Device | Account | Who signs in |
+|-----|--------|---------|--------------|
+| sell (debug) | Android emulator, AVD `newverse_seller` (API 36, Play image) | the dev seller `cPkcZSiF3LMXjWoqW6AqpA9paoO2`, **Google sign-in only** | the user, once, by hand |
+| buy (debug) | iOS simulator `newverse_buyer` (iPhone SE 3rd gen, iOS 26.4; small and light) | test buyer `bcQHALrRkuSljXKdO6sxhHlnhNv2`, email/password | Claude, via Maestro |
+
+- The seller emulator keeps its Google session in the AVD (quick-boot snapshot); do not
+  wipe its data or cold-boot it with `-wipe-data`. Boot with
+  `~/Library/Android/sdk/emulator/emulator -avd newverse_seller -no-boot-anim`, then
+  `./gradlew :androidApp:installSellDebug` and
+  `adb shell am start -n com.together.sell/com.together.newverse.android.SellMainActivity`.
+- The buyer's credentials live in `.claude/test-accounts.local.env`, never in the repo
+  (`.claude/` is gitignored). The session survives app restarts, so signing in is only
+  needed after a reinstall that wipes data or a sign-out. The flow is
+  `.claude/maestro/buyer-login.yaml` (its header shows how to run it).
+- Build the buyer for the simulator with `xcodebuild build -workspace iosApp/iosApp.xcworkspace
+  -scheme iosApp-Buy -configuration Debug-Buy -destination "id=<udid>" -derivedDataPath
+  build/ios/sim-dd`; the shared pod's script phase runs Gradle itself.
+- iOS logs: `Log` prints to stdout, which the unified log (`log show`) never sees. Launch
+  with `xcrun simctl launch --terminate-running-process --stdout=build/ios/buy-app.log
+  --stderr=build/ios/buy-app.log <udid> com.together.buy` (an absolute path under the
+  project; the file must exist first). Android: `adb logcat`, debug builds only.
+- Maestro on iOS leaves the app in the background when a flow ends. That is not a
+  crash; `xcrun simctl launch <udid> com.together.buy` brings it back. Compose exposes
+  icon buttons by their content description (e.g. "Menge erhöhen"), not by the glyph.
+- Device tests write to dev. Capture `database:get /` right before a test, diff after,
+  and revert only what the test changed: the user works in dev too, and restoring a
+  whole node from an older snapshot undoes their changes.
+
+- The dev seller has **no password**. Do not try the email/password form, and do not
+  create a substitute seller: the buy app's debug build is bound to this uid
+  (`DEV_SELLER_ID` in `shared/build.gradle.kts`). If the emulator's session is gone,
+  stop and ask the user to sign in again.
+- Prod (`bodenschaetze-a988e`, alias `prod`) is denied to Claude in
+  `.claude/settings.json` (local to this machine, as all of `.claude/` is gitignored). Anything against prod is run by the user with `!`.
+- The `firebase` CLI is logged in as the user and has admin rights. Its reads and writes
+  bypass the security rules, so they prove nothing about what the app may do; only the
+  apps on the devices run under the real rules.
+- Android debug signing uses `debug.keystore` in the repo root (gitignored, a copy of
+  `~/.android/debug.keystore`). Its SHA-1 `0eb1fa…2a65` is registered on both dev
+  Android apps; without that, Google sign-in fails on the emulator. On a new machine,
+  register that machine's key with `firebase apps:android:sha:create`.
+
 ## Debug Tips
 
 ```bash

@@ -879,6 +879,36 @@ out to be already done, is in `doc/reports/screenshot-backlog-2026-11-08.md`.
     - **Two overflow menus can sit side by side.** With 2+ published rows the seller's actions collapse into a `MoreVert` menu, which now sits immediately beside the logo menu. Pre-existing in shape — the person icon had the same neighbour — but both being menus is new. Look at it with two published rows before deciding whether it needs anything.
     - A screen-reader user gets no signal that the mark opens a menu rather than navigating. That matches the `MoreVert` beside it, so improving it is a pass over both, not a patch on one.
 
+### Medium Priority: Seen in the first device check, 2026-12-09
+
+Noticed during the first buyer (iOS simulator) → dev → seller (Android emulator) check,
+on the dev seller's Demand screen and the buyer's product page. Not yet investigated
+beyond what is stated.
+
+- **The seller shows every pickup "um 00:00 Uhr"**
+  - **Status:** Open
+  - **Issue:** The order card and the order detail both read "Abholung 12.12.2026 um
+    00:00 Uhr", with the real time ("Coming around 15:45") on the line below.
+    `Order.kt:239` formats `pickUpDate`, which is the pickup *day* at midnight, and the
+    stated time lives separately in `pickupTime`. The string is also hard-coded German
+    in a domain model, so the English UI shows it untranslated.
+  - **Tasks:** Drop the time from that label, or take it from `pickupTime`; move the
+    text to a string resource.
+
+- **The seller's order card has no buyer name**
+  - **Status:** Open
+  - **Issue:** The card for the test buyer's order shows no name, and the detail's
+    "Name" row is empty: `buyerName` is `""` on the order, though the buyer profile has a
+    `displayName`. Check whether placing or editing an order is meant to copy the name
+    over, or whether the card should fall back to something (the email shows in the detail).
+
+- **Product page price differs from the order's price**
+  - **Status:** Probably intended. Confirm, then close.
+  - **Issue:** In edit mode, the buyer's product page shows Erdbeeren at 6,15 €/Schale,
+    while the order it edits lists them at 5,99 €/Schale. That fits the rule that an order
+    snapshots its price (`ordering-business-rules.md`), but the page gives no hint
+    that the price it shows is not the one the order is charged at.
+
 ### Low Priority: Housekeeping
 - **Unused build-logic convention plugin**
   - **Status:** Open decision
