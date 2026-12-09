@@ -33,7 +33,7 @@ val webDomainModule = module {
 
     single<AuthRepository> { GitLiveAuthRepository() }
     single<BasketRepository> { InMemoryBasketRepository() }
-    single<ArticleRepository> { GitLiveArticleRepository(get()) }
-    single<OrderRepository> { GitLiveOrderRepository(get(), get()) }
+    single<ArticleRepository> { GitLiveArticleRepository(get(), get()) }
+    single<OrderRepository> { GitLiveOrderRepository(get(), get(), get()) }
     single<ProfileRepository> { GitLiveProfileRepository(get()) }
 }

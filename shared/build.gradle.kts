@@ -14,8 +14,12 @@ plugins {
 
 // Seller identity per Firebase project. fire-one-58ddc (dev) and bodenschaetze-a988e
 // (release) each hold a single seller, under different auth uids.
-val DEV_SELLER_ID = "cPkcZSiF3LMXjWoqW6AqpA9paoO2"
-val PROD_SELLER_ID = "x64pN9m4wcYlZqB2qMTxpwIm9DD2"
+// The tenant: whose app this build is, and its seller in each Firebase project.
+// The single source; Android, iOS and the tests all read these through BuildKonfig
+// (TenantConfig) or the Android BuildConfig below. See doc/guides/whitelabel.md.
+val TENANT_ID = "bodenschaetze"
+val DEV_SELLER_ID = "cPkcZSiF3LMXjWoqW6AqpA9paoO2"   // fire-one-58ddc
+val PROD_SELLER_ID = "x64pN9m4wcYlZqB2qMTxpwIm9DD2"  // bodenschaetze-a988e
 
 // The node every database path hangs under; "" is the root. The long-lived `humus`
 // branch works in its own copy of the tree, /humus in dev, so it can reshape data
@@ -309,6 +313,14 @@ android {
                 )) {
                     System.getProperty(key)?.let { test.systemProperty(key, it) }
                 }
+                // The source guards (ColorLiteralGuardTest, TenantConfigTest) also read
+                // the app modules; without these a change there leaves the tests
+                // "up to date" and unrun.
+                test.inputs.files(
+                    rootProject.fileTree("androidApp/src") { include("**/*.kt") },
+                    rootProject.fileTree("iosApp/iosApp") { include("**/*.swift") },
+                ).withPropertyName("guardedAppSources")
+                    .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
             }
         }
     }
@@ -387,6 +399,9 @@ buildkonfig {
     // Default configuration based on detected flavor
     defaultConfigs {
         buildConfigField(Type.STRING, "DB_ROOT", DB_ROOT)
+        buildConfigField(Type.STRING, "TENANT_ID", TENANT_ID)
+        buildConfigField(Type.STRING, "DEV_SELLER_ID", DEV_SELLER_ID)
+        buildConfigField(Type.STRING, "PROD_SELLER_ID", PROD_SELLER_ID)
         when (currentFlavor) {
             "buy" -> {
                 buildConfigField(Type.STRING, "APP_NAME", "Newverse Buy")

@@ -70,7 +70,7 @@ val androidDomainModule = module {
 
     // Article Repository - GitLive cross-platform implementation
     single<ArticleRepository> {
-        GitLiveArticleRepository(get<AuthRepository>())
+        GitLiveArticleRepository(get<AuthRepository>(), get<SellerConfig>())
     }
 
     // Seller view of articles: public and seller-only halves, written atomically
@@ -93,7 +93,7 @@ val androidDomainModule = module {
 
     // Order Repository - GitLive cross-platform implementation
     single<OrderRepository> {
-        GitLiveOrderRepository(get<AuthRepository>(), get<ProfileRepository>())
+        GitLiveOrderRepository(get<AuthRepository>(), get<ProfileRepository>(), get<SellerConfig>())
     }
 
     // Profile Repository - GitLive cross-platform implementation

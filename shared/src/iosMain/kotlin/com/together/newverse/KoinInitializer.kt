@@ -21,9 +21,9 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
 
     startKoin {
         appDeclaration()
-        // Use flavorAppModule (provided by buyMain or sellMain) 
-        // and iosDomainModule (provided by iosMain)
-        modules(flavorAppModule, iosDomainModule)
+        // Platform domain module first, flavour module second: a later definition
+        // wins, and the buy flavour replaces SellerConfig with the buyer's own.
+        modules(iosDomainModule, flavorAppModule)
         // Fake mode, debug builds only (doc/plans/humus-branch.md, Phase 0b):
         //   xcrun simctl launch <udid> com.together.buy -backend fake -scenario sample
         // Loaded last, so its bindings replace the Firebase ones.

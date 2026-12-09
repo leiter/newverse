@@ -1,11 +1,11 @@
 package com.together.newverse.data.repository
 
 import com.together.newverse.data.firebase.ArticleNodes
-import com.together.newverse.data.config.defaultSellerId
 import com.together.newverse.domain.model.Article
 import com.together.newverse.domain.model.Article.Companion.MODE_ADDED
 import com.together.newverse.domain.model.Article.Companion.MODE_CHANGED
 import com.together.newverse.domain.model.Article.Companion.MODE_REMOVED
+import com.together.newverse.domain.config.SellerConfig
 import com.together.newverse.domain.repository.ArticleRepository
 import com.together.newverse.domain.repository.AuthRepository
 import dev.gitlive.firebase.Firebase
@@ -22,7 +22,8 @@ import com.together.newverse.util.rethrowIfCancellation
  * This version uses the correct GitLive Firebase SDK APIs.
  */
 class GitLiveArticleRepository(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val sellerConfig: SellerConfig,
 ) : ArticleRepository {
 
     // GitLive Firebase Database references
@@ -265,22 +266,11 @@ class GitLiveArticleRepository(
 
     // Helper functions
 
-    /**
-     * Get the default seller ID.
-     * TODO: In production, this should come from app configuration or user's connected seller.
-     */
-    private fun getFirstSellerId(): String {
-        return DEFAULT_SELLER_ID
-    }
+    /** The seller to read when a caller passes none: the app's configured one. */
+    private fun getFirstSellerId(): String = sellerConfig.sellerId
 
     companion object {
         private const val TAG = "ArticleRepo"
-
-        @Deprecated(
-            "Use SellerConfig.sellerId instead. Inject SellerConfig via DI.",
-            ReplaceWith("sellerConfig.sellerId")
-        )
-        val DEFAULT_SELLER_ID: String get() = defaultSellerId
     }
 
     /**

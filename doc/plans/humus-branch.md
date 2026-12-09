@@ -166,6 +166,10 @@ Component tokens are derived from semantic in code and added with each kit compo
 ## Phase 2: whitelabel (brand as data, seller binding as config)
 **Goal:** a new seller or brand needs data plus a build configuration, not code changes.
 
+**Progress (2026-12-10):** split into 2a tenant ids, 2b identity as data, 2c name and logo in the UI, 2d the seller's editor, 2e the guide.
+- 2a done: `TENANT_ID`, `DEV_SELLER_ID`, `PROD_SELLER_ID` in `shared/build.gradle.kts` reach every platform through BuildKonfig (`TenantConfig`); the copies in `DefaultSellerId.ios.kt` and `.js.kt` are gone. `GitLiveArticleRepository.DEFAULT_SELLER_ID` is deleted; the article and order repositories read the injected `SellerConfig`. Koin now loads the platform module before the flavour module, so the buy flavour's `SellerConfig` wins, as its comment always said (no behaviour change today: a buyer can only have the default seller). `TenantConfigTest` fails on a seller id written out in `shared`, `androidApp` or `iosApp`. The shared test tasks now declare `androidApp` and `iosApp` sources as inputs, so the source guards re-run when those change (they did not before). Verified on both devices: start and show their data; `/humus` unchanged.
+- 2e done: `doc/guides/whitelabel.md`.
+
 **Tenant (build time):**
 - `TenantConfig`: tenant id, seller id per Firebase project, and the bundled default brand. It is generated from a single Gradle source into BuildKonfig.
 - That replaces the hand-copied ids in `iosMain/.../DefaultSellerId.ios.kt` and `jsMain`, and `DefaultSellerId.android.kt` reads the same generated field.

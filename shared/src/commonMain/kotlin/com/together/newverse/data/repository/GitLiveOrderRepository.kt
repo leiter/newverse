@@ -14,6 +14,7 @@ import com.together.newverse.domain.model.PriceComponent
 import com.together.newverse.domain.model.canTransitionToProduction
 import com.together.newverse.domain.model.statusAfterTransition
 import com.together.newverse.domain.repository.AuthRepository
+import com.together.newverse.domain.config.SellerConfig
 import com.together.newverse.domain.repository.OrderRepository
 import com.together.newverse.domain.repository.ProfileRepository
 import com.together.newverse.data.firebase.setValueAt
@@ -45,7 +46,8 @@ import com.together.newverse.util.rethrowIfCancellation
  */
 class GitLiveOrderRepository(
     private val authRepository: AuthRepository,
-    private val profileRepository: ProfileRepository
+    private val profileRepository: ProfileRepository,
+    private val sellerConfig: SellerConfig,
 ) : OrderRepository {
 
     private companion object {
@@ -206,12 +208,8 @@ class GitLiveOrderRepository(
         Log.d(TAG) { "indexOrderForBuyer: $dateString -> $orderId" }
     }
 
-    /**
-     * Get first seller ID from database.
-     */
-    private fun getFirstSellerId(): String {
-        return GitLiveArticleRepository.DEFAULT_SELLER_ID
-    }
+    /** The seller to use when a caller passes none: the app's configured one. */
+    private fun getFirstSellerId(): String = sellerConfig.sellerId
 
     /**
      * Get buyer's placed orders.

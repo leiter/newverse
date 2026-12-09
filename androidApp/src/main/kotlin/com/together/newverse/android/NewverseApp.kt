@@ -47,8 +47,9 @@ class NewverseApp : Application() {
         startKoin {
             androidLogger()
             androidContext(this@NewverseApp)
-            // Load flavor-specific module (from buyMain or sellMain) and Android domain module
-            modules(flavorAppModule, androidDomainModule)
+            // Platform domain module first, flavour module second: a later definition
+            // wins, and the buy flavour replaces SellerConfig with the buyer's own.
+            modules(androidDomainModule, flavorAppModule)
         }
     }
 

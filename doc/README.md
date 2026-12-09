@@ -34,6 +34,7 @@ Current truth. Verified against `shared/src` on 2026-10-20 unless noted.
 | [rtdb-test-fixtures.md](guides/rtdb-test-fixtures.md) | The three importable RTDB snapshots in `firebase/fixtures/`, their identities, and the 36 test cases they are built for |
 | [localization.md](guides/localization.md) | Compose Resources, **positional `%1$s` only** |
 | [theme.md](guides/theme.md) | Material 3 theme, the **Bodenschätze palette** from the flyer, the Nachterde dark scheme, the brown bars and transparent system bars, why dark mode can look like light mode |
+| [whitelabel.md](guides/whitelabel.md) | Branch `humus`: what makes a build somebody's app — the tenant's seller ids (one Gradle source, `TenantConfig`), the brand in Firebase, and what stays per-platform for the stores |
 | [accessibility.md](guides/accessibility.md) | TalkBack/VoiceOver principles; coverage map is incomplete |
 | [image-loading.md](guides/image-loading.md) | Coil 3.3.0, caching, platform support |
 | [market-pricing-and-access-design.md](guides/market-pricing-and-access-design.md) | Markets as an entity, per-market pricing, eligibility, slots, closures (implemented 2026-10-19) |
