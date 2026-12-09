@@ -1,3 +1,10 @@
+/*
+ * GOLDEN VALUES, test only. This was ui/theme/Color.kt until 2026-12-10, when the
+ * app started drawing its colours from the theme document (ui/theme/spec). Kept,
+ * frozen, so BodenschaetzeThemeTest can prove the document still resolves to
+ * exactly what the app showed before. Never import this from app code; change a
+ * colour in BodenschaetzeTheme, and change it here only on purpose.
+ */
 package com.together.newverse.ui.theme
 
 import androidx.compose.ui.graphics.Color
@@ -30,25 +37,8 @@ val BodenSoil = Color(0xFF5A3E2B)
 val BodenPotato = Color(0xFFC9A27A)
 val BodenNight = Color(0xFF14120E)   // "dark soil", dark theme background
 
-// Semantic colours (unchanged)
-val ErrorRed = Color(0xFFD32F2F)
-val SuccessGreen = Color(0xFF4CAF50)
-val InfoBlue = Color(0xFF1976D2)
-val WarningOrange = Color(0xFFF57C00)
-
-// Neutral colours (unchanged)
+// Neutral
 val White = Color(0xFFFFFFFF)
-val Black = Color(0xFF000000)
-val Gray50 = Color(0xFFFAFAFA)
-val Gray100 = Color(0xFFF5F5F5)
-val Gray200 = Color(0xFFEEEEEE)
-val Gray300 = Color(0xFFE0E0E0)
-val Gray400 = Color(0xFFBDBDBD)
-val Gray500 = Color(0xFF9E9E9E)
-val Gray600 = Color(0xFF757575)
-val Gray700 = Color(0xFF616161)
-val Gray800 = Color(0xFF424242)
-val Gray900 = Color(0xFF212121)
 
 // =============================================================================
 // Light theme
@@ -135,38 +125,3 @@ val DarkOutlineVariant = Color(0xFF4A4338)
 val DarkInverseSurface = Color(0xFFECE6D8)
 val DarkInverseOnSurface = Color(0xFF2E2A22)
 val DarkInversePrimary = BodenGreen
-
-// =============================================================================
-// Legacy names — kept so the build stays green while screens migrate.
-// They now point at the new palette. Replace usages with
-// MaterialTheme.colorScheme.* (see the migration table in the guide),
-// otherwise these screens ignore the dark theme.
-// =============================================================================
-@Deprecated("Use MaterialTheme.colorScheme.primary", ReplaceWith("MaterialTheme.colorScheme.primary"))
-val BrightGreen = BodenGreen
-@Deprecated("Use MaterialTheme.colorScheme.onPrimaryContainer", ReplaceWith("MaterialTheme.colorScheme.onPrimaryContainer"))
-val DarkGreen = Color(0xFF052E03)
-@Deprecated("Use MaterialTheme.colorScheme.primary", ReplaceWith("MaterialTheme.colorScheme.primary"))
-val FabGreen = BodenGreen
-@Deprecated("Use MaterialTheme.colorScheme.primaryContainer", ReplaceWith("MaterialTheme.colorScheme.primaryContainer"))
-val LeafGreen = Color(0xFF8FD47F)
-@Deprecated("Use MaterialTheme.colorScheme.tertiary", ReplaceWith("MaterialTheme.colorScheme.tertiary"))
-val Orange = Color(0xFF8F4A0E)
-@Deprecated("Use MaterialTheme.colorScheme.tertiaryContainer", ReplaceWith("MaterialTheme.colorScheme.tertiaryContainer"))
-val SoftOrange = BodenOrange
-@Deprecated("Use MaterialTheme.colorScheme.tertiaryContainer", ReplaceWith("MaterialTheme.colorScheme.tertiaryContainer"))
-val BrandOrange = BodenOrange
-@Deprecated("Use MaterialTheme.colorScheme.secondary", ReplaceWith("MaterialTheme.colorScheme.secondary"))
-val BrownAccent = BodenSoil
-@Deprecated("Use MaterialTheme.colorScheme.background", ReplaceWith("MaterialTheme.colorScheme.background"))
-val OrganicBeige = BodenPaper
-@Deprecated("Use MaterialTheme.colorScheme.surfaceContainerLow", ReplaceWith("MaterialTheme.colorScheme.surfaceContainerLow"))
-val LightCream = BodenCard
-@Deprecated("Use MaterialTheme.colorScheme.surfaceContainerHighest", ReplaceWith("MaterialTheme.colorScheme.surfaceContainerHighest"))
-val SandColor = Color(0xFFE4DDCD)
-@Deprecated("Use MaterialTheme.colorScheme.surfaceContainerHigh", ReplaceWith("MaterialTheme.colorScheme.surfaceContainerHigh"))
-val BeigeCard = Color(0xFFEAE4D6)
-@Deprecated("Use MaterialTheme.colorScheme.surfaceContainerLow", ReplaceWith("MaterialTheme.colorScheme.surfaceContainerLow"))
-val SurfaceElevated = BodenCard
-@Deprecated("Use MaterialTheme.colorScheme.outlineVariant", ReplaceWith("MaterialTheme.colorScheme.outlineVariant"))
-val SoftBrown = Color(0xFFD9D0BC)

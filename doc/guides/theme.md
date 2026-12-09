@@ -1,7 +1,8 @@
 # Theme Guide
 
 **Status:** current — colors verified against `ui/theme/Color.kt` and
-`ui/theme/Theme.kt` on 2026-10-26
+`ui/theme/Theme.kt` on 2026-10-26; on branch `humus` against
+`ui/theme/spec/BodenschaetzeTheme.kt` on 2026-12-10
 **Scope:** the Bodenschätze palette, both color schemes, how screens consume
 them, and the Android window background
 
@@ -131,40 +132,24 @@ Card(
 }
 ```
 
-A screen that imports `BodenGreen` or one of the deprecated aliases directly
-gets the same color in both schemes, which means **that screen silently ignores
-dark mode**. That was the case in `ProfileInputField` and `AboutScreenModern`
-until 2026-10-26; both now use scheme roles, and no file outside
-`ui/theme/` imports a color constant any more. If one is added back, the
-deprecation warning on the alias is the signal.
+On branch `humus` there are no palette constants left to import: `Color.kt`,
+`Type.kt` and `Shape.kt` moved to `commonTest/.../ui/theme/golden/` on
+2026-12-10, frozen, as the reference `BodenschaetzeThemeTest` compares the theme
+document against. `ColorLiteralGuardTest` fails on any `Color(0x…)` or named
+Compose colour (other than black, white, transparent) in app code outside
+`ui/theme/spec/` and `ui/debug/`, so a seller's theme reaches every screen.
 
 If something sits on `tertiaryContainer`, its content must use
 `onTertiaryContainer`, not white.
 
 The Google red in `ForcedLoginScreen.kt` (`0xFFDB4437`) is a foreign brand color
-and stays a literal.
+and stays a literal; it is the guard's one named exception.
 
 ### Deprecated aliases
 
-The pre-Bodenschätze names (`FabGreen`, `BrandOrange`, `LightCream`, …) still
-exist in `Color.kt` as `@Deprecated` aliases pointing at the new palette, so
-older code keeps compiling. Migration table:
-
-| Old | New |
-|-----|-----|
-| `FabGreen`, `BrightGreen` | `colorScheme.primary` |
-| `LeafGreen.copy(alpha = …)` | `colorScheme.primaryContainer` |
-| `BrandOrange`, `SoftOrange` | `colorScheme.tertiaryContainer` |
-| `Orange` (text, buttons) | `colorScheme.tertiary` |
-| `BrownAccent` | `colorScheme.secondary` |
-| `ErrorRed` | `colorScheme.error` |
-| `LightCream`, `SurfaceElevated` | `colorScheme.surfaceContainerLow` |
-| `BeigeCard`, `SandColor` | `colorScheme.surfaceContainerHigh(est)` |
-| `SoftBrown` (dividers) | `colorScheme.outlineVariant` |
-
-`SuccessGreen` and `InfoBlue` have no Material role. Use `primary` or
-`secondary`, or add extension colors through a `CompositionLocal` with a light
-and a dark value.
+Gone on branch `humus` (2026-12-10), with the rest of `Color.kt`. Nothing used
+them. `SuccessGreen` and `InfoBlue` have no Material role; when a screen needs
+one, it becomes a `status` role in `SemanticMapping`, not a constant.
 
 ## The bars that frame the app
 
@@ -312,10 +297,11 @@ resources' `Font()` is composable), then point `display*`, `headline*` and
 
 ```
 shared/src/commonMain/.../ui/theme/
-├── Color.kt    # Bodenschätze palette, both schemes, deprecated aliases
-├── Type.kt     # Typography
-├── Shape.kt    # Shapes
-└── Theme.kt    # NewverseTheme / NewverseLightTheme / NewverseDarkTheme
+├── spec/       # ThemeSpec, SemanticMapping, ResolveTheme, BodenschaetzeTheme
+└── Theme.kt    # NewverseTheme / NewverseLightTheme / NewverseDarkTheme, AppTheme
+shared/src/commonMain/.../data/theme/ThemeSync.kt   # ActiveTheme, live/cached/bundled
+shared/src/commonTest/.../ui/theme/golden/          # the old Color/Type/Shape values, frozen
+firebase/brand/bodenschaetze.theme.json             # generated; pushed to brand/{sellerId}/theme
 
 androidApp/src/debug/.../preview/ThemePreviews.kt  # @LightDarkPreview
 androidApp/src/main/res/values/colors.xml          # window_background (day)

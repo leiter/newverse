@@ -1,3 +1,7 @@
+/*
+ * GOLDEN VALUES, test only: ui/theme/Shape.kt until 2026-12-10, frozen for
+ * BodenschaetzeThemeTest. See GoldenColors.kt.
+ */
 package com.together.newverse.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape

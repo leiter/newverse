@@ -106,7 +106,9 @@ Verified: sell on the emulator and buy on the simulator started in `sample`, sho
 1. Done: `ThemeSpec`, `SemanticMapping`, `resolveTheme`, `BodenschaetzeTheme`; `NewverseTheme` draws from it, unchanged on the devices.
 2. Done: `firebase/brand/bodenschaetze.theme.json` is written from the Kotlin value by `BodenschaetzeThemeJsonTest` (`-Dtheme.write=true`; a stale file fails the test). Rules for `/brand/$sellerId` (`theme` only, shape checked loosely; the app validates the rest) with `firebase/tests/brand.test.js`, 380/380 at the root and under `/humus`, deployed to dev. Pushed to `/humus/brand/{devSeller}/theme`; the read-back equals the file except the empty `overrides`, which Firebase does not store and which decodes to its default.
 3. Done: `ThemeRepository` (`GitLiveThemeRepository`, parsing in `ThemeNodes`), `ThemeCache` per platform, `ThemeSync` → `ActiveTheme` → `NewverseTheme`; fakes `FakeThemeRepository` and `InMemoryThemeCache`, and a `themed` scenario. Verified: `themed` turned both apps blue in fake mode; on the real `/humus`, setting `primary.t40` to `#0B4F8A` turned both apps blue live, without a restart, and restoring `#0A6308` turned them back; `/humus` identical before and after.
-4. Next: remove the old constants, add the guard (exempting `ui/debug`, the fake-mode marker).
+4. Done: `Color.kt`, `Type.kt` and `Shape.kt` moved to `commonTest/.../ui/theme/golden/` as the frozen reference for the equality test; the deprecated aliases, `Gray*` and the unused semantic colours deleted. `ColorLiteralGuardTest` (exempting `ui/theme/spec/`, `ui/debug/` and Google's red on the sign-in placeholder) proven to fail on a literal in `shared` and in `androidApp`.
+
+**Phase 1 is done** (2026-12-10). Not done from "Migration" below: the `dp` and shape literals, which move to `AppTheme.dimens` screen by screen with Phase 3.
 
 Deviation from "Single source" below: the source is the Kotlin value `BodenschaetzeTheme`, and the JSON is generated from it, not the other way round. Kotlin gets compile-time checks and needs no resource loading before the first frame; the staleness test keeps the two equal.
 
