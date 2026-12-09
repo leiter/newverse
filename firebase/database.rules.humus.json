@@ -214,6 +214,18 @@
         }
       }
     },
+    "brand": {
+      "$sellerId": {
+        ".read": "auth != null",
+        ".write": "auth != null && $sellerId === auth.uid",
+        "theme": {
+          ".validate": "newData.hasChildren(['schema', 'id', 'palette', 'spacing', 'radius', 'elevation', 'stroke', 'typography']) && newData.child('schema').isNumber() && newData.child('id').isString() && newData.child('id').val().length <= 64"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
     "seller_ui_actions": {
       "$sellerId": {
         ".read": "auth != null",
@@ -766,6 +778,18 @@
             "$other": {
               ".validate": false
             }
+          }
+        }
+      },
+      "brand": {
+        "$sellerId": {
+          ".read": "auth != null",
+          ".write": "auth != null && $sellerId === auth.uid",
+          "theme": {
+            ".validate": "newData.hasChildren(['schema', 'id', 'palette', 'spacing', 'radius', 'elevation', 'stroke', 'typography']) && newData.child('schema').isNumber() && newData.child('id').isString() && newData.child('id').val().length <= 64"
+          },
+          "$other": {
+            ".validate": false
           }
         }
       },

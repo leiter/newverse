@@ -305,6 +305,7 @@ android {
             all { test ->
                 for (key in listOf(
                     "sortiment.articles", "sortiment.markets", "sortiment.seller", "sortiment.checkImages",
+                    "theme.write",
                 )) {
                     System.getProperty(key)?.let { test.systemProperty(key, it) }
                 }

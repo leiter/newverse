@@ -1,0 +1,193 @@
+{
+    "schema": 1,
+    "id": "bodenschaetze",
+    "palette": {
+        "primary": {
+            "t10": "#052E03",
+            "t20": "#053902",
+            "t40": "#0A6308",
+            "t80": "#8FD47F",
+            "t90": "#C6E8BC"
+        },
+        "secondary": {
+            "t10": "#2B1C11",
+            "t20": "#3F2B1D",
+            "t30": "#5A3E2B",
+            "t80": "#E2C3A3",
+            "t90": "#EADBC8",
+            "t92": "#F2DFCB"
+        },
+        "tertiary": {
+            "t15": "#4A2500",
+            "t40": "#8F4A0E",
+            "t70": "#FA9C4D",
+            "t80": "#FFB77C"
+        },
+        "error": {
+            "t10": "#410E0B",
+            "t20": "#601410",
+            "t30": "#8C1D18",
+            "t40": "#B3261E",
+            "t80": "#F2B8B5",
+            "t90": "#F9DEDC"
+        },
+        "neutral": {
+            "t4": "#0F0D0A",
+            "t6": "#14120E",
+            "t10": "#1B2A16",
+            "t11": "#1C1914",
+            "t13": "#211D17",
+            "t17": "#2B261F",
+            "t20": "#2E2A22",
+            "t22": "#36302A",
+            "t90": "#E4DDCD",
+            "t92": "#EAE4D6",
+            "t94": "#ECE6D8",
+            "t95": "#F0EBDF",
+            "t96": "#F6F2E8",
+            "t99": "#FFFDF8",
+            "t100": "#FFFFFF"
+        },
+        "neutralVariant": {
+            "t25": "#3A342A",
+            "t30": "#4A4338",
+            "t35": "#4A5145",
+            "t50": "#7A7466",
+            "t60": "#968E7C",
+            "t80": "#C9C1AE",
+            "t85": "#D9D0BC",
+            "t93": "#ECE5D6"
+        }
+    },
+    "overrides": {
+        "light": {},
+        "dark": {}
+    },
+    "spacing": {
+        "xxs": 2.0,
+        "xs": 4.0,
+        "s": 8.0,
+        "m": 12.0,
+        "l": 16.0,
+        "xl": 20.0,
+        "xxl": 24.0,
+        "x3l": 32.0,
+        "x4l": 40.0,
+        "x5l": 48.0
+    },
+    "radius": {
+        "xs": 4.0,
+        "s": 8.0,
+        "m": 12.0,
+        "l": 16.0,
+        "xl": 20.0,
+        "xxl": 24.0,
+        "x3l": 28.0
+    },
+    "elevation": {
+        "none": 0.0,
+        "low": 2.0,
+        "mid": 4.0,
+        "high": 6.0,
+        "top": 8.0
+    },
+    "stroke": {
+        "thin": 1.0,
+        "medium": 2.0
+    },
+    "typography": {
+        "font": "default",
+        "roles": {
+            "displayLarge": {
+                "size": 57.0,
+                "lineHeight": 64.0,
+                "weight": 400,
+                "letterSpacing": -0.25
+            },
+            "displayMedium": {
+                "size": 45.0,
+                "lineHeight": 52.0,
+                "weight": 400,
+                "letterSpacing": 0.0
+            },
+            "displaySmall": {
+                "size": 36.0,
+                "lineHeight": 44.0,
+                "weight": 400,
+                "letterSpacing": 0.0
+            },
+            "headlineLarge": {
+                "size": 32.0,
+                "lineHeight": 40.0,
+                "weight": 600,
+                "letterSpacing": 0.0
+            },
+            "headlineMedium": {
+                "size": 28.0,
+                "lineHeight": 36.0,
+                "weight": 600,
+                "letterSpacing": 0.0
+            },
+            "headlineSmall": {
+                "size": 24.0,
+                "lineHeight": 32.0,
+                "weight": 600,
+                "letterSpacing": 0.0
+            },
+            "titleLarge": {
+                "size": 22.0,
+                "lineHeight": 28.0,
+                "weight": 600,
+                "letterSpacing": 0.0
+            },
+            "titleMedium": {
+                "size": 16.0,
+                "lineHeight": 24.0,
+                "weight": 600,
+                "letterSpacing": 0.15
+            },
+            "titleSmall": {
+                "size": 14.0,
+                "lineHeight": 20.0,
+                "weight": 700,
+                "letterSpacing": 0.1
+            },
+            "bodyLarge": {
+                "size": 16.0,
+                "lineHeight": 24.0,
+                "weight": 400,
+                "letterSpacing": 0.5
+            },
+            "bodyMedium": {
+                "size": 14.0,
+                "lineHeight": 20.0,
+                "weight": 400,
+                "letterSpacing": 0.25
+            },
+            "bodySmall": {
+                "size": 12.0,
+                "lineHeight": 16.0,
+                "weight": 400,
+                "letterSpacing": 0.4
+            },
+            "labelLarge": {
+                "size": 14.0,
+                "lineHeight": 20.0,
+                "weight": 600,
+                "letterSpacing": 0.1
+            },
+            "labelMedium": {
+                "size": 12.0,
+                "lineHeight": 16.0,
+                "weight": 600,
+                "letterSpacing": 0.5
+            },
+            "labelSmall": {
+                "size": 11.0,
+                "lineHeight": 16.0,
+                "weight": 600,
+                "letterSpacing": 0.5
+            }
+        }
+    }
+}
