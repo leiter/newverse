@@ -1,5 +1,10 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.ImageRef
+import com.together.newverse.ui.kit.AvatarSize
+import com.together.newverse.ui.kit.AvatarContent
+import com.together.newverse.ui.kit.AvatarSpec
+import com.together.newverse.ui.kit.Avatar
 import com.together.newverse.ui.kit.IconActionSpec
 import com.together.newverse.ui.kit.IconAction
 import com.together.newverse.ui.kit.ActionButton
@@ -21,20 +26,17 @@ import com.together.newverse.ui.kit.SectionHeaderSpec
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -46,7 +48,6 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Button
@@ -180,34 +181,17 @@ internal fun ProfileHeaderCard(
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Profile Picture
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier
-                        .size(100.dp)
-                        .border(4.dp, MaterialTheme.colorScheme.surface, CircleShape)
-                ) {
-                    if (!photoUrl.isNullOrEmpty()) {
-                        // Use Coil AsyncImage to load profile picture
-                        coil3.compose.AsyncImage(
-                            model = photoUrl,
-                            contentDescription = stringResource(Res.string.profile_picture),
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = androidx.compose.ui.layout.ContentScale.Crop
-                        )
-                    } else {
-                        // Fallback to icon if no photo
-                        Icon(
-                            Icons.Default.Person,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onTertiary,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(24.dp)
-                        )
-                    }
-                }
+                // Profile picture, or a person where there is none.
+                Avatar(
+                    AvatarSpec(
+                        id = "profile",
+                        content = if (!photoUrl.isNullOrEmpty()) AvatarContent.Picture(ImageRef(photoUrl))
+                        else AvatarContent.Glyph(IconRef("person")),
+                        size = AvatarSize.Large,
+                        label = stringResource(Res.string.profile_picture),
+                        tone = KitTone.Tertiary,
+                    )
+                )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -343,7 +327,7 @@ internal fun PersonalInfoCard(
                             tint = MaterialTheme.colorScheme.primary
                         )
                         IconAction(
-                            IconActionSpec("profile-edit", IconRef("edit"), stringResource(Res.string.button_edit), tone = KitTone.Primary),
+                            IconActionSpec("profile-edit", IconRef("edit"), "${stringResource(Res.string.button_edit)}: ${stringResource(Res.string.section_personal_info)}", tone = KitTone.Primary),
                             { onEditClick() },
                         )
                     }

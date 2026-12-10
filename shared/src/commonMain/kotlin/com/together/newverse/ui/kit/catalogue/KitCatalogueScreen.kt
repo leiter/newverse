@@ -1,5 +1,10 @@
 package com.together.newverse.ui.kit.catalogue
 
+import com.together.newverse.ui.kit.ImageRef
+import com.together.newverse.ui.kit.AvatarSize
+import com.together.newverse.ui.kit.AvatarContent
+import com.together.newverse.ui.kit.AvatarSpec
+import com.together.newverse.ui.kit.Avatar
 import com.together.newverse.ui.kit.IconBadge
 import com.together.newverse.ui.kit.IconActionSpec
 import com.together.newverse.ui.kit.IconAction
@@ -115,6 +120,7 @@ fun KitCatalogueScreen(onBack: () -> Unit) {
                         Dialogs()
                         Pills()
                         IconActions()
+                        Avatars()
                         Headers()
                         States()
                         Steppers()
@@ -295,6 +301,21 @@ private fun IconActions() = Section("IconAction") {
         IconAction(IconActionSpec("fav-on", IconRef("favorite-border"), "Favourite", selected = true, selectedIcon = IconRef("favorite"), tone = KitTone.Negative), {})
         IconAction(IconActionSpec("off", IconRef("delete"), "Delete"), {}, state = KitState.Disabled)
         IconAction(IconActionSpec("busy", IconRef("send"), "Send"), {}, state = KitState.Loading)
+    }
+}
+
+@Composable
+private fun Avatars() = Section("Avatar") {
+    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.spacing.s)) {
+        AvatarSize.entries.forEach { size ->
+            Avatar(AvatarSpec("initials-${size.name}", AvatarContent.Initials("Mandy Leiter"), size))
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.spacing.s)) {
+        Avatar(AvatarSpec("icon", AvatarContent.Glyph(IconRef("person")), label = "Profile", tone = KitTone.Tertiary))
+        Avatar(AvatarSpec("flag", AvatarContent.Flag("DE"), label = "Germany", tone = KitTone.Neutral))
+        Avatar(AvatarSpec("broken", AvatarContent.Picture(ImageRef("https://invalid.example/none.png")), label = "No photo"))
+        Avatar(AvatarSpec("busy", AvatarContent.Initials("x")), state = KitState.Loading)
     }
 }
 

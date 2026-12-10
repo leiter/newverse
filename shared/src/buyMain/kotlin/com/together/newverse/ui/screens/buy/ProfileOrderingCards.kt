@@ -154,7 +154,7 @@ internal fun GemusedateCard(
 
                 if (!isEditing) {
                     IconAction(
-                        IconActionSpec("ordering-edit", IconRef("edit"), stringResource(Res.string.button_edit), tone = KitTone.Tertiary),
+                        IconActionSpec("ordering-edit", IconRef("edit"), "${stringResource(Res.string.button_edit)}: ${stringResource(Res.string.section_delivery_preferences)}", tone = KitTone.Tertiary),
                         { onEditClick() },
                     )
                 }

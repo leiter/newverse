@@ -1,5 +1,8 @@
 package com.together.newverse.ui.components
 
+import com.together.newverse.ui.kit.AvatarContent
+import com.together.newverse.ui.kit.AvatarSpec
+import com.together.newverse.ui.kit.Avatar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -65,22 +68,8 @@ fun ConversationItem(
                 .clearAndSetSemantics { contentDescription = rowDescription },
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Avatar circle
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer)
-                    .clearAndSetSemantics { },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = name.firstOrNull()?.uppercase() ?: "?",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+            // Decorative: the row already says whose conversation it is.
+            Avatar(AvatarSpec("conversation-$name", AvatarContent.Initials(name)))
 
             Spacer(modifier = Modifier.width(12.dp))
 
