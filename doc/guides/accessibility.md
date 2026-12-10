@@ -75,10 +75,10 @@ Screen-reader support for the shared Compose UI (TalkBack on Android, VoiceOver 
 | Messaging (`MessagesScreen`, `ConversationDetailScreen`) | `ConversationItem`, `MessageBubble`, `MessageInput`, error / blocked live regions | — |
 | Buyer contacts (`BuyerContactsScreen`, `AddBuyerContactScreen`) | contact rows, add-contact form | — |
 | About (`AboutScreenModern`) | phone / email links, card headings | — |
-| Sell flavour | `ForcedLoginScreen` (shared with auth flow), `SellerTopBar`, `SellerBottomNavigationBar` / `SellerNavigationRail`, `OverviewScreen` (+ `ProductListItem`), `OrdersScreen`, `OrderDetailScreen`, `CreateProductScreen`, `ImportPreviewScreen`, `AbrechnungScreen`, `SellerProfileScreen`, `NotificationsScreen`, `ConversationListScreen` / `SellerConversationDetailScreen`, `PickDayScreen`, `AppDialog`, `LoadingOverlay` | — |
+| Sell flavour | `ForcedLoginScreen` (shared with auth flow), `SellerTopBar`, `SellerBottomNavigationBar` / `SellerNavigationRail`, `OverviewScreen` (+ kit `ProductRow`), `OrdersScreen`, `OrderDetailScreen`, `CreateProductScreen`, `ImportPreviewScreen`, `AbrechnungScreen`, `SellerProfileScreen`, `NotificationsScreen`, `ConversationListScreen` / `SellerConversationDetailScreen`, `PickDayScreen`, `AppDialog`, `LoadingOverlay` | — |
 
-Dead / unused, not planned: `ProductDetailCard` (sell-only / unrendered),
-`ContactActionButton` (never rendered).
+Dead / unused, not planned: `ContactActionButton` (never rendered).
+`ProductDetailCard` was deleted on `humus` (it was never rendered).
 
 ### Per-composable notes
 

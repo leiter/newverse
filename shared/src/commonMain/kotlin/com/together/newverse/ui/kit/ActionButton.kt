@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -103,5 +104,9 @@ private fun ButtonContent(spec: ActionButtonSpec, loading: Boolean) {
         else -> KitIcons.resolve(spec.icon)?.let { Icon(it, contentDescription = null, modifier = Modifier.size(iconSize)) }
     }
     if (loading || KitIcons.resolve(spec.icon) != null) Spacer(Modifier.width(d.spacing.s))
-    Text(spec.label)
+    // Wraps for a long translation or a large font, but stops before it pushes the
+    // rest of the screen away.
+    Text(spec.label, maxLines = BUTTON_LABEL_MAX_LINES, overflow = TextOverflow.Ellipsis)
 }
+
+private const val BUTTON_LABEL_MAX_LINES = 3

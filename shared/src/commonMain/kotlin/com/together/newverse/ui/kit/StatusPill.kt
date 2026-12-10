@@ -15,11 +15,11 @@ import kotlinx.serialization.Serializable
 
 /**
  * What a pill says about its subject, as a container colour pair the theme checks
- * for contrast: Neutral (done, past), Primary (in order), Highlight (today, demo),
- * Urgent (soon).
+ * for contrast: Neutral (done, past), Primary (in order), Secondary (a property,
+ * such as a category), Highlight (today, demo), Urgent (soon, running out).
  */
 @Serializable
-enum class PillTone { Neutral, Primary, Highlight, Urgent }
+enum class PillTone { Neutral, Primary, Secondary, Highlight, Urgent }
 
 @Serializable
 enum class PillSize { Small, Regular }
@@ -63,6 +63,7 @@ fun StatusPill(spec: StatusPillSpec, modifier: Modifier = Modifier) {
 private fun ColorScheme.pair(tone: PillTone): Pair<Color, Color> = when (tone) {
     PillTone.Neutral -> surfaceVariant to onSurfaceVariant
     PillTone.Primary -> primaryContainer to onPrimaryContainer
+    PillTone.Secondary -> secondaryContainer to onSecondaryContainer
     PillTone.Highlight -> tertiaryContainer to onTertiaryContainer
     PillTone.Urgent -> errorContainer to onErrorContainer
 }

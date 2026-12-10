@@ -1,11 +1,26 @@
 package com.together.newverse.ui.screens.buy
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import com.together.newverse.ui.kit.ActionButton
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.PillTone
+import com.together.newverse.ui.kit.StateKind
+import com.together.newverse.ui.kit.StateView
+import com.together.newverse.ui.kit.StateViewSpec
+import com.together.newverse.ui.kit.StatusPill
+import com.together.newverse.ui.kit.StatusPillSpec
+import com.together.newverse.ui.components.ArticleBadgeChip
+import com.together.newverse.ui.components.labelRes
+import com.together.newverse.ui.theme.AppTheme
 import com.together.newverse.ui.kit.KitAction
 import com.together.newverse.ui.kit.QuantityStepper
 import com.together.newverse.ui.kit.QuantityStepperSpec
 import com.together.newverse.ui.kit.formatQuantity
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,58 +32,30 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.together.newverse.domain.model.Article
 import com.together.newverse.domain.model.ResolvedPrice
@@ -77,27 +64,15 @@ import com.together.newverse.domain.model.OrderedProduct
 import com.together.newverse.ui.a11y.productPriceLabel
 import com.together.newverse.ui.adaptive.LocalWindowWidthClass
 import com.together.newverse.ui.adaptive.WindowWidthClass
-import com.together.newverse.ui.components.NoTextSelectionMenu
 import com.together.newverse.ui.components.ProductImage
 import com.together.newverse.util.formatPrice
 import com.together.newverse.util.formatString
-import com.together.newverse.util.rememberKeyboardManager
 import org.jetbrains.compose.resources.StringResource
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.product_scarcity_last_few
 import newverse.shared.generated.resources.product_scarcity_limited
 import newverse.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
-
-/**
- * How far a button label may wrap before it is cut short.
- *
- * Three lines is what "Aus dem Warenkorb entfernen" needs at half the width of a
- * phone, so the labels that exist today all fit. The clamp is for the ones that do
- * not: a longer translation, or a larger font scale, would otherwise grow the pair of
- * buttons without limit and push the rest of the screen off the bottom.
- */
-private const val BUTTON_LABEL_MAX_LINES = 3
 
 @Composable
 fun ProductDetailScreen(
@@ -115,15 +90,8 @@ fun ProductDetailScreen(
     onNavigateBack: () -> Unit
 ) {
     if (article == null) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(Res.string.products_detail_not_found),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            StateView(StateViewSpec("product", StateKind.Empty, stringResource(Res.string.products_detail_not_found)), {})
         }
         return
     }
@@ -190,7 +158,7 @@ fun ProductDetailScreen(
                 article = article,
                 isFavourite = isFavourite,
                 onToggleFavourite = onToggleFavourite,
-                modifier = Modifier.fillMaxWidth().height(280.dp)
+                modifier = Modifier.fillMaxWidth().height(AppTheme.dimens.spacing.x5l * 6 - AppTheme.dimens.spacing.s)
             )
             ProductDetailsColumn(
                 article = article,
@@ -236,7 +204,7 @@ private fun ProductImageSection(
             onClick = { onToggleFavourite(article.id) },
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(8.dp)
+                .padding(AppTheme.dimens.spacing.s)
                 .background(
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
                     shape = RoundedCornerShape(50)
@@ -279,8 +247,10 @@ private fun ProductDetailsColumn(
     // --- Accessibility labels -------------------------------------------------
     // One spoken summary for the header: name, price per unit, and — once an
     // amount is chosen — the running total and the amount itself.
+    val badgeText = article.badge?.let { stringResource(it.labelRes()) }
     val productSummary = buildString {
         append(article.productName)
+        badgeText?.let { append(", "); append(it) }
         append(", ")
         append(productPriceLabel(price.gross, article.unit))
         if (quantity > 0) {
@@ -304,10 +274,11 @@ private fun ProductDetailsColumn(
     val chooseAmountReason = stringResource(Res.string.a11y_reason_choose_amount)
     val noChangesReason = stringResource(Res.string.a11y_reason_no_changes)
 
+    val d = AppTheme.dimens
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp)
+            .padding(d.spacing.l)
     ) {
         // Name + price collapse into one focus stop reading the whole summary.
         Column(
@@ -322,12 +293,14 @@ private fun ProductDetailsColumn(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            article.badge?.let { ArticleBadgeChip(it, modifier = Modifier.padding(top = d.spacing.xs)) }
+
+            Spacer(modifier = Modifier.height(d.spacing.s))
 
             // Price
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(d.spacing.s)
             ) {
                 Text(
                     text = "${price.gross.formatPrice()}€ / ${article.unit}",
@@ -356,50 +329,22 @@ private fun ProductDetailsColumn(
         // ever as a band. It describes the shop, not this buyer's chances: nothing
         // is reserved, so a number would be a promise. §4f
         article.scarcity.labelRes()?.let { label ->
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(label),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.error
+            StatusPill(
+                StatusPillSpec("scarcity-${article.id}", stringResource(label), PillTone.Urgent),
+                modifier = Modifier.padding(top = d.spacing.s)
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(d.spacing.l))
 
         // Category
         if (article.category.isNotEmpty()) {
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer
-                ),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                        .semantics(mergeDescendants = true) {
-                            contentDescription = "$categoryLabel: ${article.category}"
-                        },
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "$categoryLabel: ",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                    Text(
-                        text = article.category,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-            }
+            StatusPill(StatusPillSpec("category-${article.id}", "$categoryLabel: ${article.category}", PillTone.Secondary))
         }
 
         // Description / Detail Info
         if (article.detailInfo.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(d.spacing.l))
 
             Text(
                 text = stringResource(Res.string.products_detail_description),
@@ -409,7 +354,7 @@ private fun ProductDetailsColumn(
                 modifier = Modifier.semantics { heading() }
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(d.spacing.s))
 
             Text(
                 text = article.detailInfo,
@@ -418,7 +363,7 @@ private fun ProductDetailsColumn(
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(d.spacing.xxl))
 
         // Amount and the basket action.
         //
@@ -434,7 +379,7 @@ private fun ProductDetailsColumn(
         if (amountBesideAction) {
             QuantityHeading()
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(d.spacing.s))
 
             // The selector and the button stand the same height, whatever their
             // contents do.
@@ -454,7 +399,7 @@ private fun ProductDetailsColumn(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(d.spacing.m),
             ) {
                 QuantityStepper(
                     spec = QuantityStepperSpec(article.id, quantity, article.unit, isWeightBased),
@@ -475,7 +420,7 @@ private fun ProductDetailsColumn(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .heightIn(min = 56.dp),
+                        .heightIn(min = d.spacing.x5l + d.spacing.s),
                 )
             }
 
@@ -483,8 +428,9 @@ private fun ProductDetailsColumn(
             // its own: three controls in that row would crowd it, and a destructive
             // action is the last thing to shrink to an icon.
             if (isInBasket) {
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(d.spacing.m))
                 RemoveFromBasketButton(
+                    articleId = article.id,
                     onClick = { onRemoveFromCart(article.id) },
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -492,7 +438,7 @@ private fun ProductDetailsColumn(
         } else {
             QuantityHeading()
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(d.spacing.s))
 
             QuantityStepper(
                 spec = QuantityStepperSpec(article.id, quantity, article.unit, isWeightBased),
@@ -500,7 +446,7 @@ private fun ProductDetailsColumn(
                 modifier = Modifier.widthIn(max = QuantitySelectorMaxWidth),
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(d.spacing.xxl))
 
             if (isInBasket) {
                 // Both buttons stand the same height, whatever their labels do.
@@ -516,7 +462,7 @@ private fun ProductDetailsColumn(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(d.spacing.m)
                 ) {
                     AddOrUpdateBasketButton(
                         article = article,
@@ -531,6 +477,7 @@ private fun ProductDetailsColumn(
                             .fillMaxHeight(),
                     )
                     RemoveFromBasketButton(
+                        articleId = article.id,
                         onClick = { onRemoveFromCart(article.id) },
                         modifier = Modifier
                             .weight(1f)
@@ -550,12 +497,12 @@ private fun ProductDetailsColumn(
                         .fillMaxWidth()
                         // A minimum, not a fixed height: at 56.dp a label that
                         // wrapped would be cut off rather than wrapped.
-                        .heightIn(min = 56.dp),
+                        .heightIn(min = d.spacing.x5l + d.spacing.s),
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(d.spacing.l))
     }
 }
 
@@ -581,10 +528,9 @@ private fun QuantityHeading() {
 }
 
 /**
- * "In den Warenkorb", or "Warenkorb aktualisieren" once the article is in it.
- *
- * One composable for both, so the two layouts -- stacked and side by side -- each
- * place the same button rather than keeping a copy of it.
+ * "In den Warenkorb", or "Warenkorb aktualisieren" once the article is in it. One
+ * composable for both, so the stacked and the side-by-side layout place the same
+ * button. Disabled, it says why: no amount chosen, or nothing changed.
  */
 @Composable
 private fun AddOrUpdateBasketButton(
@@ -597,70 +543,37 @@ private fun AddOrUpdateBasketButton(
     noChangesReason: String,
     modifier: Modifier = Modifier,
 ) {
-    if (isInBasket) {
-        val updateLabel = stringResource(Res.string.products_detail_update_cart)
-        val canUpdate = quantity != originalQuantity && quantity > 0
-        Button(
-            onClick = { onAddToCart(article, quantity) },
-            enabled = canUpdate,
-            modifier = modifier.semantics {
-                contentDescription = when {
-                    canUpdate -> updateLabel
-                    quantity <= 0 -> "$updateLabel, $chooseAmountReason"
-                    else -> "$updateLabel, $noChangesReason"
-                }
-            },
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Icon(Icons.Default.ShoppingCart, contentDescription = null, modifier = Modifier.size(20.dp))
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(updateLabel, maxLines = BUTTON_LABEL_MAX_LINES, overflow = TextOverflow.Ellipsis)
-        }
-    } else {
-        val addLabel = stringResource(Res.string.products_detail_add_to_cart)
-        Button(
-            onClick = { onAddToCart(article, quantity) },
-            enabled = quantity > 0,
-            modifier = modifier.semantics {
-                contentDescription =
-                    if (quantity > 0) addLabel else "$addLabel, $chooseAmountReason"
-            },
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Icon(Icons.Default.ShoppingCart, contentDescription = null, modifier = Modifier.size(24.dp))
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = addLabel,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = BUTTON_LABEL_MAX_LINES,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
+    val enabled = if (isInBasket) quantity != originalQuantity && quantity > 0 else quantity > 0
+    ActionButton(
+        ActionButtonSpec(
+            id = "basket-${article.id}",
+            label = stringResource(if (isInBasket) Res.string.products_detail_update_cart else Res.string.products_detail_add_to_cart),
+            icon = IconRef("cart"),
+            disabledReason = if (quantity <= 0) chooseAmountReason else noChangesReason,
+        ),
+        onAction = { onAddToCart(article, quantity) },
+        modifier = modifier,
+        state = if (enabled) KitState.Ready else KitState.Disabled,
+    )
 }
 
 /** "Aus dem Warenkorb entfernen". */
 @Composable
 private fun RemoveFromBasketButton(
+    articleId: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    OutlinedButton(
-        onClick = onClick,
+    ActionButton(
+        ActionButtonSpec(
+            id = "remove-$articleId",
+            label = stringResource(Res.string.products_detail_remove_from_cart),
+            variant = ButtonVariant.NegativeSecondary,
+            icon = IconRef("delete"),
+        ),
+        onAction = { onClick() },
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.error
-        )
-    ) {
-        Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(20.dp))
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = stringResource(Res.string.products_detail_remove_from_cart),
-            maxLines = BUTTON_LABEL_MAX_LINES,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
+    )
 }
 
 /**
