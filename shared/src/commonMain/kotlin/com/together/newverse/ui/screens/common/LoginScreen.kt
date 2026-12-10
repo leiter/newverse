@@ -21,14 +21,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.together.newverse.util.keyboardPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +42,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -55,7 +52,6 @@ import com.together.newverse.ui.state.AuthScreenState
 import com.together.newverse.ui.components.AppLogoMark
 import com.together.newverse.ui.modifier.clearFocusOnTap
 import newverse.shared.generated.resources.Res
-import newverse.shared.generated.resources.a11y_signing_in
 import newverse.shared.generated.resources.button_continue_guest
 import newverse.shared.generated.resources.button_sign_in
 import newverse.shared.generated.resources.divider_or
@@ -102,7 +98,6 @@ fun LoginScreen(
     val errorEmailInvalid = stringResource(Res.string.error_email_invalid)
     val errorPasswordRequired = stringResource(Res.string.error_password_required)
     val errorPasswordLength = stringResource(Res.string.error_password_length)
-    val signingInLabel = stringResource(Res.string.a11y_signing_in)
 
     // Validate email format
     fun validateEmail(): Boolean {
@@ -222,8 +217,9 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         // Sign In Button
-        Button(
-            onClick = {
+        ActionButton(
+            ActionButtonSpec("sign-in", stringResource(Res.string.button_sign_in)),
+            {
                 val emailValid = validateEmail()
                 val passwordValid = validatePassword()
 
@@ -231,30 +227,9 @@ fun LoginScreen(
                     onLogin(email, password)
                 }
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .then(
-                    if (authState.isLoading) {
-                        Modifier.semantics {
-                            contentDescription = signingInLabel
-                            liveRegion = LiveRegionMode.Polite
-                        }
-                    } else {
-                        Modifier
-                    }
-                ),
-            enabled = !authState.isLoading
-        ) {
-            if (authState.isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-            } else {
-                Text(stringResource(Res.string.button_sign_in), style = MaterialTheme.typography.labelLarge)
-            }
-        }
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            state = if (authState.isLoading) KitState.Loading else KitState.Ready,
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -348,18 +323,12 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         // Continue as Guest Button
-        OutlinedButton(
-            onClick = onContinueAsGuest,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            enabled = !authState.isLoading,
-            colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = MaterialTheme.colorScheme.surface
-            )
-        ) {
-            Text(stringResource(Res.string.button_continue_guest), style = MaterialTheme.typography.labelLarge)
-        }
+        ActionButton(
+            ActionButtonSpec("continue-guest", stringResource(Res.string.button_continue_guest), ButtonVariant.Secondary),
+            { onContinueAsGuest() },
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            state = if (authState.isLoading) KitState.Disabled else KitState.Ready,
+        )
 
         Spacer(modifier = Modifier.height(24.dp))
 

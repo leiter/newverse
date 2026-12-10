@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.common
 
+import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.kit.CardTone
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.ButtonVariant
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.ActionButton
@@ -35,15 +39,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import com.together.newverse.util.keyboardPadding
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -58,7 +58,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -72,7 +71,6 @@ import com.together.newverse.ui.state.AuthScreenState
 import com.together.newverse.ui.components.AppLogoMark
 import com.together.newverse.ui.modifier.clearFocusOnTap
 import newverse.shared.generated.resources.Res
-import newverse.shared.generated.resources.a11y_signing_in
 import newverse.shared.generated.resources.button_sign_in
 import newverse.shared.generated.resources.divider_or
 import newverse.shared.generated.resources.error_email_invalid
@@ -138,7 +136,6 @@ fun ForcedLoginScreen(
     val errorEmailInvalid = stringResource(Res.string.error_email_invalid)
     val errorPasswordRequired = stringResource(Res.string.error_password_required)
     val errorPasswordLength = stringResource(Res.string.error_password_length)
-    val signingInLabel = stringResource(Res.string.a11y_signing_in)
 
     // Validate email format
     fun validateEmail(): Boolean {
@@ -231,15 +228,10 @@ fun ForcedLoginScreen(
             Spacer(modifier = Modifier.height(48.dp))
 
             // Login Form Card
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            KitCard(
+                KitCardSpec("login-form", padding = CardPadding.None),
+                {},
+                modifier = Modifier.padding(horizontal = 8.dp),
             ) {
                 Column(
                     modifier = Modifier.padding(24.dp),
@@ -290,42 +282,12 @@ fun ForcedLoginScreen(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     // Sign In Button
-                    Button(
-                        onClick = { handleLogin() },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp)
-                            .then(
-                                if (isLoading) {
-                                    Modifier.semantics {
-                                        contentDescription = signingInLabel
-                                        liveRegion = LiveRegionMode.Polite
-                                    }
-                                } else {
-                                    Modifier
-                                }
-                            ),
-                        enabled = !isLoading,
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary
-                        ),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-                    ) {
-                        if (isLoading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(24.dp),
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Text(
-                                text = stringResource(Res.string.button_sign_in),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
+                    ActionButton(
+                        ActionButtonSpec("sign-in", stringResource(Res.string.button_sign_in)),
+                        { handleLogin() },
+                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                        state = if (isLoading) KitState.Loading else KitState.Ready,
+                    )
 
                     Spacer(modifier = Modifier.height(24.dp))
 
@@ -382,13 +344,7 @@ fun ForcedLoginScreen(
                     // Error Message Display
                     if (authState.error != null) {
                         Spacer(modifier = Modifier.height(16.dp))
-                        Card(
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer
-                            ),
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
+                        KitCard(KitCardSpec("login-error", CardTone.Negative, raised = false, padding = CardPadding.None), {}) {
                             Text(
                                 text = authState.error,
                                 color = MaterialTheme.colorScheme.onErrorContainer,

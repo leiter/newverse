@@ -82,7 +82,6 @@ fun RegisterScreen(
     val errorConfirmPassword = stringResource(Res.string.error_confirm_password)
     val errorPasswordsMismatch = stringResource(Res.string.error_passwords_mismatch)
     val errorTermsRequired = stringResource(Res.string.error_terms_required)
-    val creatingAccountLabel = stringResource(Res.string.a11y_creating_account)
 
     // Validation functions
     fun validateName(): Boolean {
@@ -294,8 +293,9 @@ fun RegisterScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         // Sign Up Button
-        Button(
-            onClick = {
+        ActionButton(
+            ActionButtonSpec("sign-up", stringResource(Res.string.button_sign_up)),
+            {
                 val nameValid = validateName()
                 val emailValid = validateEmail()
                 val passwordValid = validatePassword()
@@ -306,30 +306,9 @@ fun RegisterScreen(
                     onRegister(email, password, name)
                 }
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .then(
-                    if (authState.isLoading) {
-                        Modifier.semantics {
-                            contentDescription = creatingAccountLabel
-                            liveRegion = LiveRegionMode.Polite
-                        }
-                    } else {
-                        Modifier
-                    }
-                ),
-            enabled = !authState.isLoading
-        ) {
-            if (authState.isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-            } else {
-                Text(stringResource(Res.string.button_sign_up), style = MaterialTheme.typography.labelLarge)
-            }
-        }
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            state = if (authState.isLoading) KitState.Loading else KitState.Ready,
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
