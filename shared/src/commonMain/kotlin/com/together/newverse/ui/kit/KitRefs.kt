@@ -1,6 +1,7 @@
 package com.together.newverse.ui.kit
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
@@ -32,6 +33,7 @@ object KitIcons {
             "cart" to Icons.Default.ShoppingCart,
             "delete" to Icons.Default.Delete,
             "email" to Icons.Default.Email,
+            "message" to Icons.AutoMirrored.Filled.Message,
             "lock" to Icons.Default.Lock,
             "search" to Icons.Default.Search,
             "person" to Icons.Default.Person,

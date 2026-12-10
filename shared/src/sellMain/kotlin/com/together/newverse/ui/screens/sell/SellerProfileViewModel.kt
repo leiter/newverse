@@ -693,18 +693,3 @@ data class InvitationManagementState(
     val isSendingToBuyer: Boolean = false,
     val lastSentInvitation: Invitation? = null
 )
-
-/**
- * @deprecated Use profileState: AsyncState<SellerProfile>, statsState: ProfileStats, dialogState: ProfileDialogState instead
- */
-@Deprecated("Use separate state flows: profileState, statsState, dialogState")
-data class SellerProfileUiState(
-    val isLoading: Boolean = false,
-    val profile: SellerProfile? = null,
-    val error: String? = null,
-    val showMarketDialog: Boolean = false,
-    val editingMarket: Market? = null,
-    val showPaymentInfo: Boolean = false,
-    val productCount: Int = 0,
-    val orderCount: Int = 0
-)

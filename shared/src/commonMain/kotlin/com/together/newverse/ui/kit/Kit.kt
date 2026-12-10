@@ -1,7 +1,10 @@
 package com.together.newverse.ui.kit
 
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 
 /*
  * The component kit's shared base (doc/plans/humus-branch.md, Phase 3).
@@ -52,5 +55,9 @@ sealed interface KitAction {
  * The test tag of a kit node: `Component/id`, or `Component/id/part`. The one way
  * kit nodes are tagged, so UI tests and Maestro flows find them by the same names.
  */
+@OptIn(ExperimentalComposeUiApi::class)
 fun Modifier.kitTag(component: String, id: String, part: String? = null): Modifier =
-    testTag(if (part == null) "$component/$id" else "$component/$id/$part")
+    // As a resource id too, on the node itself: a dialog is a window of its own, which
+    // the activity's setting never reaches, and Maestro on Android reads resource ids.
+    semantics { testTagsAsResourceId = true }
+        .testTag(if (part == null) "$component/$id" else "$component/$id/$part")
