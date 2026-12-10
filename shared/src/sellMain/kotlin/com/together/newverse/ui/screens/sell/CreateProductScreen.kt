@@ -1,5 +1,11 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.a11y.fieldLabel
+import com.together.newverse.ui.a11y.fieldName
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.InputKind
+import com.together.newverse.ui.kit.InputFieldSpec
+import com.together.newverse.ui.kit.InputField
 import com.together.newverse.domain.model.BadgeKey
 import com.together.newverse.ui.components.labelRes
 import androidx.compose.foundation.layout.FlowRow
@@ -19,7 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
@@ -59,7 +64,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.together.newverse.domain.model.ProductUnit
 import com.together.newverse.ui.components.NoTextSelectionMenu
@@ -148,8 +152,6 @@ fun CreateProductScreen(
     )
 
     // Number fields accept "0,80" as well as "0.80"
-    val decimalKeyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-
     // Shown under the field it belongs to; null while the field is fine
     fun fieldError(error: ValidationError): String? =
         formState.fieldErrors[error.fieldName]?.let { validationMessages[error.fieldName] ?: it }
@@ -235,39 +237,39 @@ fun CreateProductScreen(
         )
 
             // Product Name (required)
-            OutlinedTextField(
-                value = productName,
-                onValueChange = viewModel::onProductNameChange,
-                label = { Text(stringResource(Res.string.create_product_name_required)) },
-                isError = fieldError(ValidationError.ProductNameRequired) != null,
-                supportingText = fieldError(ValidationError.ProductNameRequired)?.let { { Text(it) } },
+            InputField(
+                InputFieldSpec(
+                    id = "name",
+                    label = stringResource(Res.string.create_product_name_required),
+                    value = productName,
+                    error = fieldError(ValidationError.ProductNameRequired),
+                ),
+                onAction = { if (it is KitAction.TextChange) viewModel.onProductNameChange(it.text) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
             )
 
             // Search Terms (required)
-            OutlinedTextField(
-                value = searchTerms,
-                onValueChange = viewModel::onSearchTermsChange,
-                label = { Text(stringResource(Res.string.create_product_search_terms)) },
-                isError = fieldError(ValidationError.SearchTermsRequired) != null,
-                supportingText = {
-                    Text(
-                        fieldError(ValidationError.SearchTermsRequired)
-                            ?: stringResource(Res.string.create_product_search_terms_hint)
-                    )
-                },
+            InputField(
+                InputFieldSpec(
+                    id = "search-terms",
+                    label = stringResource(Res.string.create_product_search_terms),
+                    value = searchTerms,
+                    error = fieldError(ValidationError.SearchTermsRequired),
+                    supporting = stringResource(Res.string.create_product_search_terms_hint),
+                ),
+                onAction = { if (it is KitAction.TextChange) viewModel.onSearchTermsChange(it.text) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
             )
 
             // Product ID (optional)
-            OutlinedTextField(
-                value = productId,
-                onValueChange = viewModel::onProductIdChange,
-                label = { Text(stringResource(Res.string.create_product_article_number)) },
+            InputField(
+                InputFieldSpec(
+                    id = "article-number",
+                    label = stringResource(Res.string.create_product_article_number),
+                    value = productId,
+                ),
+                onAction = { if (it is KitAction.TextChange) viewModel.onProductIdChange(it.text) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
             )
 
             // Price and Unit (required)
@@ -280,16 +282,17 @@ fun CreateProductScreen(
                 // and the free-text fields keep theirs -- those do get pasted, out
                 // of a supplier's list.
                 NoTextSelectionMenu {
-                    OutlinedTextField(
-                        value = price,
-                        onValueChange = viewModel::onPriceChange,
-                        label = { Text(stringResource(Res.string.create_product_price_required)) },
-                        prefix = { Text(stringResource(Res.string.create_product_price_prefix)) },
-                        keyboardOptions = decimalKeyboard,
-                        isError = fieldError(ValidationError.PriceRequired) != null,
-                        supportingText = fieldError(ValidationError.PriceRequired)?.let { { Text(it) } },
+                    InputField(
+                        InputFieldSpec(
+                            id = "price",
+                            label = stringResource(Res.string.create_product_price_required),
+                            value = price,
+                            kind = InputKind.Decimal,
+                            suffix = stringResource(Res.string.create_product_price_prefix),
+                            error = fieldError(ValidationError.PriceRequired),
+                        ),
+                        onAction = { if (it is KitAction.TextChange) viewModel.onPriceChange(it.text) },
                         modifier = Modifier.weight(1f),
-                        singleLine = true
                     )
                 }
 
@@ -305,14 +308,16 @@ fun CreateProductScreen(
             // Acquire Price (optional)
             // No Copy/Paste popup on a number field.
             NoTextSelectionMenu {
-                OutlinedTextField(
-                    value = acquirePrice,
-                    onValueChange = viewModel::onAcquirePriceChange,
-                    label = { Text(stringResource(Res.string.create_product_acquire_price)) },
-                    prefix = { Text(stringResource(Res.string.create_product_price_prefix)) },
-                    keyboardOptions = decimalKeyboard,
+                InputField(
+                    InputFieldSpec(
+                        id = "acquire-price",
+                        label = stringResource(Res.string.create_product_acquire_price),
+                        value = acquirePrice,
+                        kind = InputKind.Decimal,
+                        suffix = stringResource(Res.string.create_product_price_prefix),
+                    ),
+                    onAction = { if (it is KitAction.TextChange) viewModel.onAcquirePriceChange(it.text) },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
                 )
             }
 
@@ -323,14 +328,16 @@ fun CreateProductScreen(
             ) {
                 // No Copy/Paste popup on a number field.
                 NoTextSelectionMenu {
-                    OutlinedTextField(
-                        value = markupPercent,
-                        onValueChange = viewModel::onMarkupChange,
-                        label = { Text(stringResource(Res.string.create_product_markup_factor)) },
-                        suffix = { Text("%") },
-                        keyboardOptions = decimalKeyboard,
+                    InputField(
+                        InputFieldSpec(
+                            id = "markup",
+                            label = stringResource(Res.string.create_product_markup_factor),
+                            value = markupPercent,
+                            kind = InputKind.Decimal,
+                            suffix = "%",
+                        ),
+                        onAction = { if (it is KitAction.TextChange) viewModel.onMarkupChange(it.text) },
                         modifier = Modifier.weight(1f),
-                        singleLine = true
                     )
                 }
 
@@ -347,15 +354,17 @@ fun CreateProductScreen(
             // Refill threshold (optional): empty means this article is not watched
             // No Copy/Paste popup on a number field.
             NoTextSelectionMenu {
-                OutlinedTextField(
-                    value = reorderLevel,
-                    onValueChange = viewModel::onReorderLevelChange,
-                    label = { Text(stringResource(Res.string.create_product_reorder_level)) },
-                    suffix = { if (unit.isNotEmpty()) Text(unit) },
-                    supportingText = { Text(stringResource(Res.string.create_product_reorder_level_hint)) },
-                    keyboardOptions = decimalKeyboard,
+                InputField(
+                    InputFieldSpec(
+                        id = "reorder-level",
+                        label = stringResource(Res.string.create_product_reorder_level),
+                        value = reorderLevel,
+                        kind = InputKind.Decimal,
+                        suffix = unit.ifEmpty { null },
+                        supporting = stringResource(Res.string.create_product_reorder_level_hint),
+                    ),
+                    onAction = { if (it is KitAction.TextChange) viewModel.onReorderLevelChange(it.text) },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
                 )
             }
 
@@ -364,15 +373,16 @@ fun CreateProductScreen(
             if (unitEnum?.isCountable == true) {
                 // No Copy/Paste popup on a number field.
                 NoTextSelectionMenu {
-                    OutlinedTextField(
-                        value = weightPerPiece,
-                        onValueChange = viewModel::onWeightPerPieceChange,
-                        label = { Text(stringResource(Res.string.create_product_weight_required)) },
-                        keyboardOptions = decimalKeyboard,
-                        isError = fieldError(ValidationError.WeightRequired) != null,
-                        supportingText = fieldError(ValidationError.WeightRequired)?.let { { Text(it) } },
+                    InputField(
+                        InputFieldSpec(
+                            id = "weight-per-piece",
+                            label = stringResource(Res.string.create_product_weight_required),
+                            value = weightPerPiece,
+                            kind = InputKind.Decimal,
+                            error = fieldError(ValidationError.WeightRequired),
+                        ),
+                        onAction = { if (it is KitAction.TextChange) viewModel.onWeightPerPieceChange(it.text) },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
                     )
                 }
             }
@@ -386,14 +396,16 @@ fun CreateProductScreen(
             )
 
             // Detail Info (optional)
-            OutlinedTextField(
-                value = detailInfo,
-                onValueChange = viewModel::onDetailInfoChange,
-                label = { Text(stringResource(Res.string.create_product_additional_info)) },
-                supportingText = { Text(stringResource(Res.string.create_product_additional_info_hint)) },
+            InputField(
+                InputFieldSpec(
+                    id = "detail-info",
+                    label = stringResource(Res.string.create_product_additional_info),
+                    value = detailInfo,
+                    kind = InputKind.Multiline,
+                    supporting = stringResource(Res.string.create_product_additional_info_hint),
+                ),
+                onAction = { if (it is KitAction.TextChange) viewModel.onDetailInfoChange(it.text) },
                 modifier = Modifier.fillMaxWidth(),
-                minLines = 3,
-                maxLines = 5
             )
 
             // Availability Switch — the whole row is one switch so a screen
@@ -653,7 +665,7 @@ private fun TaxRateSelector(
             value = selectedTaxRate.displayName,
             onValueChange = {},
             readOnly = true,
-            label = { Text(stringResource(Res.string.create_product_tax_rate)) },
+            label = { Text(stringResource(Res.string.create_product_tax_rate), modifier = Modifier.fieldLabel()) },
             trailingIcon = {
                 // Decorative — the read-only field already exposes label, value and the expand action.
                 Icon(Icons.Default.ArrowDropDown, contentDescription = null)
@@ -661,6 +673,7 @@ private fun TaxRateSelector(
             modifier = Modifier
                 .fillMaxWidth()
                 .menuAnchor()
+                .fieldName(stringResource(Res.string.create_product_tax_rate))
         )
 
         ExposedDropdownMenu(
@@ -699,13 +712,14 @@ private fun CategorySelector(
             value = selectedCategory,
             onValueChange = {},
             readOnly = true,
-            label = { Text(stringResource(Res.string.create_product_category_required)) },
+            label = { Text(stringResource(Res.string.create_product_category_required), modifier = Modifier.fieldLabel()) },
             trailingIcon = {
                 Icon(Icons.Default.ArrowDropDown, contentDescription = null)
             },
             modifier = Modifier
                 .fillMaxWidth()
                 .menuAnchor()
+                .fieldName(stringResource(Res.string.create_product_category_required))
         )
 
         ExposedDropdownMenu(
@@ -744,13 +758,14 @@ private fun UnitSelector(
             value = selectedUnit,
             onValueChange = {},
             readOnly = true,
-            label = { Text(stringResource(Res.string.create_product_unit_required)) },
+            label = { Text(stringResource(Res.string.create_product_unit_required), modifier = Modifier.fieldLabel()) },
             trailingIcon = {
                 Icon(Icons.Default.ArrowDropDown, contentDescription = null)
             },
             modifier = Modifier
                 .fillMaxWidth()
                 .menuAnchor()
+                .fieldName(stringResource(Res.string.create_product_unit_required))
         )
 
         ExposedDropdownMenu(
