@@ -34,3 +34,10 @@ fun ErrorState.toStateViewSpec(id: String): StateViewSpec {
         actionLabel = if (retryable) stringResource(Res.string.button_retry) else null,
     )
 }
+
+/** An [AsyncState.Error] in the shared error shape: its kind read from the cause, or the message. */
+fun com.together.newverse.ui.state.core.AsyncState.Error.toErrorState(): ErrorState = ErrorState(
+    message = message,
+    type = ErrorType.of(cause ?: Throwable(message)),
+    retryable = retryable,
+)
