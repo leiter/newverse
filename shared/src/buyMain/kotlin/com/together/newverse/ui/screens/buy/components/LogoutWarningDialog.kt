@@ -1,23 +1,22 @@
 package com.together.newverse.ui.screens.buy.components
 
+import com.together.newverse.ui.kit.KitTone
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.PART_DISMISS
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.KitDialogSpec
+import com.together.newverse.ui.kit.KitDialog
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -45,62 +44,36 @@ fun LogoutWarningDialog(
     onDismiss: () -> Unit,
     onConfirmLogout: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = {
-            Icon(
-                imageVector = Icons.Default.Warning,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(32.dp)
-            )
-        },
-        title = {
-            Text(
-                text = stringResource(Res.string.logout_warning_title),
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.semantics { heading() }
-            )
-        },
-        text = {
-            Column {
-                Text(
-                    text = stringResource(Res.string.logout_warning_message),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Bullet list of data that will be deleted
-                BulletItem(stringResource(Res.string.logout_warning_item_favorites))
-                BulletItem(stringResource(Res.string.logout_warning_item_profile))
-                BulletItem(stringResource(Res.string.logout_warning_item_basket))
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Orders preserved notice
-                Text(
-                    text = stringResource(Res.string.logout_warning_orders_preserved),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+    KitDialog(
+        KitDialogSpec(
+            id = "logout-warning",
+            title = stringResource(Res.string.logout_warning_title),
+            message = stringResource(Res.string.logout_warning_message),
+            confirm = ActionButtonSpec("logout", stringResource(Res.string.action_delete_account), ButtonVariant.NegativeSecondary),
+            others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text)),
+            icon = IconRef("warning"),
+            iconTone = KitTone.Negative,
+        ),
+        onAction = { action ->
+            when (action.part) {
+                "logout" -> onConfirmLogout()
+                "cancel", PART_DISMISS -> onDismiss()
             }
         },
-        confirmButton = {
-            TextButton(onClick = onConfirmLogout) {
-                Text(
-                    text = stringResource(Res.string.action_delete_account),
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(Res.string.button_cancel))
-            }
+    ) {
+        // What goes with the guest account
+        Column {
+            BulletItem(stringResource(Res.string.logout_warning_item_favorites))
+            BulletItem(stringResource(Res.string.logout_warning_item_profile))
+            BulletItem(stringResource(Res.string.logout_warning_item_basket))
         }
-    )
+        Text(
+            text = stringResource(Res.string.logout_warning_orders_preserved),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
 }
 
 @Composable

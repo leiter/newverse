@@ -1,5 +1,10 @@
 package com.together.newverse.ui.screens.buy.components
 
+import com.together.newverse.ui.kit.PART_DISMISS
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.KitDialogSpec
+import com.together.newverse.ui.kit.KitDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,11 +14,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.together.newverse.domain.model.Market
@@ -66,67 +68,60 @@ fun MarketChoiceDialog(
         mutableStateOf(currentMarketId.ifEmpty { markets.first().id })
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = stringResource(Res.string.market_choice_title),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.semantics { heading() }
-            )
+    KitDialog(
+        KitDialogSpec(
+            id = "market-choice",
+            title = stringResource(Res.string.market_choice_title),
+            confirm = ActionButtonSpec("choose", stringResource(Res.string.market_choice_confirm), ButtonVariant.Text),
+            others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text)),
+        ),
+        onAction = { action ->
+            when (action.part) {
+                "choose" -> onChoose(selectedId)
+                "cancel", PART_DISMISS -> onDismiss()
+            }
         },
-        text = {
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                text = stringResource(Res.string.market_choice_message),
+                style = MaterialTheme.typography.bodyMedium
+            )
+
+            // Said before the choice, not after: a demo buyer's prices are the real
+            // ones of the market they pick, and they should know that is what they
+            // are picking.
+            if (isDemoMode) {
+                Text(
+                    text = stringResource(Res.string.market_choice_demo_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
+                    .padding(top = 8.dp)
+                    .selectableGroup(),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(
-                    text = stringResource(Res.string.market_choice_message),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-
-                // Said before the choice, not after: a demo buyer's prices are the real
-                // ones of the market they pick, and they should know that is what they
-                // are picking.
-                if (isDemoMode) {
-                    Text(
-                        text = stringResource(Res.string.market_choice_demo_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp)
+                markets.forEach { market ->
+                    MarketRow(
+                        market = market,
+                        selected = market.id == selectedId,
+                        onSelect = { selectedId = market.id }
                     )
                 }
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp)
-                        .selectableGroup(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    markets.forEach { market ->
-                        MarketRow(
-                            market = market,
-                            selected = market.id == selectedId,
-                            onSelect = { selectedId = market.id }
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onChoose(selectedId) }) {
-                Text(stringResource(Res.string.market_choice_confirm))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(Res.string.button_cancel))
             }
         }
-    )
+    }
 }
 
 /**

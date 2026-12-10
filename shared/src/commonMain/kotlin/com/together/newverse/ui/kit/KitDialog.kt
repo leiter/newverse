@@ -1,5 +1,6 @@
 package com.together.newverse.ui.kit
 
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -24,6 +25,10 @@ data class KitDialogSpec(
     val confirm: ActionButtonSpec? = null,
     /** The other answers, in reading order, before [confirm]; usually one Text button. */
     val others: List<ActionButtonSpec> = emptyList(),
+    /** Above the title, decorative: the title says what it means. */
+    val icon: IconRef? = null,
+    /** Negative for a warning before something that cannot be undone. */
+    val iconTone: KitTone = KitTone.Primary,
 )
 
 const val KIT_DIALOG = "KitDialog"
@@ -52,6 +57,9 @@ fun KitDialog(
     AlertDialog(
         onDismissRequest = { if (!busy) onAction(KitAction.Invoke(spec.id, PART_DISMISS)) },
         modifier = modifier.kitTag(KIT_DIALOG, spec.id),
+        icon = KitIcons.resolve(spec.icon)?.let { image ->
+            { Icon(image, contentDescription = null, tint = spec.iconTone.color()) }
+        },
         title = { Text(spec.title, modifier = Modifier.semantics { heading() }) },
         text = if (spec.message == null && content == null) null else {
             {

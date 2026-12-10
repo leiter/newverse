@@ -1,13 +1,12 @@
 package com.together.newverse.ui.screens.buy.components
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
+import com.together.newverse.ui.kit.PART_DISMISS
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.KitDialogSpec
+import com.together.newverse.ui.kit.KitDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import com.together.newverse.ui.state.ConnectionConfirmation
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.invitation_accept
@@ -22,32 +21,19 @@ fun ConnectionConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = stringResource(Res.string.invitation_confirm_title),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.semantics { heading() }
-            )
-        },
-        text = {
-            Text(
-                text = stringResource(
-                    Res.string.invitation_confirm_message,
-                    confirmation.sellerDisplayName
-                )
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(stringResource(Res.string.invitation_accept))
+    KitDialog(
+        KitDialogSpec(
+            id = "connection-confirm",
+            title = stringResource(Res.string.invitation_confirm_title),
+            message = stringResource(Res.string.invitation_confirm_message, confirmation.sellerDisplayName),
+            confirm = ActionButtonSpec("accept", stringResource(Res.string.invitation_accept)),
+            others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text)),
+        ),
+        onAction = { action ->
+            when (action.part) {
+                "accept" -> onConfirm()
+                "cancel", PART_DISMISS -> onDismiss()
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(Res.string.button_cancel))
-            }
-        }
     )
 }

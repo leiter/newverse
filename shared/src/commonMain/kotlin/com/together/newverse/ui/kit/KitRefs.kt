@@ -1,5 +1,6 @@
 package com.together.newverse.ui.kit
 
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Add
@@ -45,6 +46,7 @@ object KitIcons {
             "person" to Icons.Default.Person,
             "calendar" to Icons.Default.DateRange,
             "notifications" to Icons.Default.Notifications,
+            "warning" to Icons.Default.Warning,
         )
     }
 
