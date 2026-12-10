@@ -58,7 +58,8 @@ class KitCatalogueA11yTest {
         composeRule.setContent { KitCatalogueScreen(onBack = {}) }
         listOf(
             "ActionButton", "KitCard", "InputField", "KitDialog", "StatusPill", "SectionHeader",
-            "StateView", "QuantityStepper", "PriceRow", "ProductRow and ProductHero",
+            "StateView", "QuantityStepper", "PriceRow", "ProductRow, ProductTile and ProductHero",
+            "IconAction", "ChipRow", "Avatar",
         ).forEach { composeRule.onAllNodesWithTag("KitCatalogue/$it").fetchSemanticsNodes().let { n -> assertTrue(n.size == 1, it) } }
     }
 

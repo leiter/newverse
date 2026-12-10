@@ -1,5 +1,7 @@
 package com.together.newverse.ui.kit.catalogue
 
+import com.together.newverse.ui.kit.ProductTileSpec
+import com.together.newverse.ui.kit.ProductTile
 import com.together.newverse.ui.kit.PART_CLEAR
 import com.together.newverse.ui.kit.InputIme
 import com.together.newverse.ui.kit.ChipChoice
@@ -396,11 +398,19 @@ private fun Prices() = Section("PriceRow") {
 }
 
 @Composable
-private fun Products() = Section("ProductRow and ProductHero") {
+private fun Products() = Section("ProductRow, ProductTile and ProductHero") {
     var picked by remember { mutableStateOf(false) }
     ProductRow(ProductRowSpec("row", "Feigenbananen", "", 2.30, "kg", BadgeKey.REGIONAL), {})
     ProductRow(ProductRowSpec("row-select", "Erdbeeren", "", 5.69, "Schale", BadgeKey.SEASON, selected = picked), { picked = !picked })
     ProductRow(ProductRowSpec("row-loading", "", "", 0.0, ""), {}, state = KitState.Loading)
+    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.spacing.m)) {
+        ProductTile(
+            ProductTileSpec("tile", "Siglinde Kartoffeln", "", 3.33, "kg", BadgeKey.REGIONAL, note = "Nur noch wenige", detailsLabel = "Details"),
+            {},
+            modifier = Modifier.weight(1f),
+        )
+        ProductTile(ProductTileSpec("tile-loading", "", "", 0.0, ""), {}, modifier = Modifier.weight(1f), state = KitState.Loading)
+    }
     var amount by remember { mutableDoubleStateOf(0.0) }
     ProductHero(
         ProductHeroSpec(
