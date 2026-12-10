@@ -179,6 +179,13 @@ figure and the test buyer's home screen identical to the live app. That needed t
 fake order repository to choose the buyer's order the way the real one does
 (`BuyerOrderSelection`); before, it took the first order it held.
 
+### Maestro flows in fake mode
+
+`maestro/` holds flows that start either app in fake mode on their own (`launchApp:
+arguments:`) and find everything by kit tags: the buyer's home and order path on the
+simulator, the seller's stock screen on the emulator. No account, nothing written.
+`maestro/README.md` lists them and the platform differences they had to handle.
+
 ## Instrumentation tests
 
 `androidApp/src/androidTest/`, Espresso, with:

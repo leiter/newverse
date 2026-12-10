@@ -1,0 +1,30 @@
+# Maestro flows (fake mode)
+
+Flows that start the app in fake mode themselves and find everything by kit tags
+(`<Component>/<id>[/part]`, see `doc/guides/accessibility.md`). They need no account,
+no Firebase and no seller sign-in, and they write nothing anywhere, so they can run
+at any time on the two test devices (CLAUDE.md, "Test Devices and Accounts").
+
+| Flow | App | What it walks |
+|------|-----|---------------|
+| `buy/home.yaml` | buy, iOS simulator | market question, hero, filter chips, search and clear, a grid tile into the hero |
+| `buy/order.yaml` | buy, iOS simulator | an amount into the basket, pickup date, up to the order confirmation (not placed) |
+| `sell/stock.yaml` | sell, Android emulator | overview figures, stock filter chips, the intake dialog (cancelled) |
+
+```bash
+maestro --device <sim-udid> test maestro/buy/home.yaml
+maestro --device emulator-5554 test maestro/sell/stock.yaml
+```
+
+Install a current debug build first (`testing.md`). Things learned writing them:
+
+- `launchApp: arguments:` starts fake mode. iOS takes the keys with their dash
+  (`"-backend": fake`); Android takes them bare (`backend: fake`), as intent extras.
+- A modal dialog hides everything under it from Maestro, the fake-mode label
+  included; answer it first (the market question, `KitDialog/market-choice`).
+- Wait for the label by its text (`"FAKE · .*"`): it is no resource id on Android.
+- A chip's state is `selected` on iOS and `checked` on Android.
+- A tab with a count reads "Warenkorb, 1 Artikel"; match it with `.*`.
+
+Flows that need the real backend and the test buyer's password stay in the
+gitignored `.claude/maestro/` (`buyer-login.yaml`).

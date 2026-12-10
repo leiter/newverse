@@ -1,0 +1,56 @@
+# The order path in fake mode: an amount in the hero, into the basket, to the
+# checkout question. Stops before placing; nothing is written anywhere.
+#   maestro --device <sim-udid> test maestro/buy/order.yaml
+appId: com.together.buy
+---
+- launchApp:
+    stopApp: true
+    arguments:
+      "-backend": fake
+      "-scenario": sample
+- extendedWaitUntil:
+    visible:
+      id: "KitDialog/market-choice"
+    timeout: 20000
+    optional: true
+- tapOn:
+    id: "ActionButton/choose"
+    optional: true
+# The hero's compact stepper is a typed amount.
+- extendedWaitUntil:
+    visible:
+      id: "QuantityStepper/.*/amount"
+    timeout: 20000
+- tapOn:
+    id: "QuantityStepper/.*/amount"
+- inputText: "2"
+- tapOn:
+    id: "SectionHeader/fresh"
+- tapOn:
+    id: "ProductHero/.*/add"
+- tapOn: "(Warenkorb|Basket).*"
+- extendedWaitUntil:
+    visible:
+      id: "ActionButton/checkout"
+    timeout: 10000
+- tapOn:
+    id: "ActionButton/checkout"
+# No slot chosen yet: checkout asks for the pickup date first.
+- extendedWaitUntil:
+    visible:
+      id: "KitDialog/pickup-date"
+    timeout: 10000
+    optional: true
+- tapOn:
+    id: "KitCard/date-.*"
+    index: 0
+    optional: true
+# The date set, the basket is back; checkout now goes to the confirmation.
+- tapOn:
+    id: "ActionButton/checkout"
+- extendedWaitUntil:
+    visible:
+      id: "KitDialog/checkout-confirm"
+    timeout: 10000
+- assertVisible:
+    id: "ActionButton/place"

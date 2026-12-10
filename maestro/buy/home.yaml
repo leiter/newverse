@@ -1,0 +1,61 @@
+# The buyer's home in fake mode: market question, hero, filter chips, search, a
+# grid tile. Everything is found by kit tags ("<Component>/<id>[/part]"), so the
+# flow survives copy and theme changes. Writes nothing anywhere.
+#   maestro --device <sim-udid> test maestro/buy/home.yaml
+appId: com.together.buy
+---
+- launchApp:
+    stopApp: true
+    arguments:
+      "-backend": fake
+      "-scenario": sample
+# Two markets and no default: the buyer is asked once where they collect.
+- extendedWaitUntil:
+    visible:
+      id: "KitDialog/market-choice"
+    timeout: 20000
+    optional: true
+- tapOn:
+    id: "ActionButton/choose"
+    optional: true
+- extendedWaitUntil:
+    visible: "FAKE · .*"
+    timeout: 20000
+- assertVisible:
+    id: "ProductHero/.*/add"
+
+# Filters: one category on, then everything again.
+- tapOn:
+    id: "ChipRow/filter/obst"
+- assertVisible:
+    id: "ChipRow/filter/obst"
+    selected: true
+- tapOn:
+    id: "ChipRow/filter/all"
+- assertVisible:
+    id: "ChipRow/filter/all"
+    selected: true
+
+# Search narrows the grid and folds the hero away; clearing brings it back.
+- tapOn:
+    id: "InputField/product-search"
+- inputText: "Granny"
+- assertVisible:
+    id: "ProductTile/.*"
+- assertNotVisible:
+    id: "ProductHero/.*/add"
+- tapOn:
+    id: "IconAction/product-search-clear"
+- assertVisible:
+    id: "ProductHero/.*/add"
+
+# A tile loads its article into the hero.
+- scrollUntilVisible:
+    element:
+      id: "ProductTile/.*"
+    direction: DOWN
+- tapOn:
+    id: "ProductTile/.*"
+    index: 1
+- assertVisible:
+    id: "ProductHero/.*/add"

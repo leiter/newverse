@@ -1,0 +1,39 @@
+# The seller's stock screen in fake mode: the filter chips and the intake dialog,
+# cancelled. Nothing is written anywhere.
+#   maestro --device emulator-5554 test maestro/sell/stock.yaml
+appId: com.together.sell
+---
+- launchApp:
+    stopApp: true
+    arguments:
+      backend: fake
+      scenario: sample
+- extendedWaitUntil:
+    visible: "FAKE · .*"
+    timeout: 20000
+# The overview's three figures, each one stop.
+- assertVisible:
+    id: "KitCard/stat"
+- tapOn: "Stock|Bestand"
+- tapOn:
+    id: "ChipRow/stock-filter/UNCOUNTED"
+# Android reports a chip's state as checked (iOS as selected).
+- assertVisible:
+    id: "ChipRow/stock-filter/UNCOUNTED"
+    checked: true
+- tapOn:
+    id: "ChipRow/stock-filter/ALL"
+- tapOn:
+    text: "(Intake|Zugang), .*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "InputField/stock-quantity"
+    timeout: 10000
+- tapOn:
+    id: "InputField/stock-quantity"
+- inputText: "12,5"
+- tapOn:
+    id: "ActionButton/cancel"
+- assertNotVisible:
+    id: "InputField/stock-quantity"

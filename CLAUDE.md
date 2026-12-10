@@ -300,6 +300,8 @@ alias), which every debug build already points at. Each app has a fixed device a
 - Maestro on iOS leaves the app in the background when a flow ends. That is not a
   crash; `xcrun simctl launch <udid> com.together.buy` brings it back. Compose exposes
   icon buttons by their content description (e.g. "Menge erhöhen"), not by the glyph.
+- Flows that need no account live in `maestro/` and start fake mode themselves
+  (`maestro --device <udid> test maestro/buy/home.yaml`; `maestro/README.md`).
 - **Fake mode** (debug builds): both apps can start on in-memory fakes instead of
   Firebase, from a named scenario: `--es backend fake --es scenario sample` with
   `am start -S` on Android, `-backend fake -scenario sample` after the bundle id with
