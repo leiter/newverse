@@ -1,6 +1,7 @@
 package com.together.newverse.ui.kit
 
 import androidx.compose.material3.Text
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -92,5 +93,20 @@ class KitCardRenderTest {
         composeRule.setContent { KitCard(KitCardSpec("l"), {}, state = KitState.Loading) { Text("Body") } }
         composeRule.onNodeWithText("Body").assertDoesNotExist()
         composeRule.onAllNodesWithContentDescription("Loading").assertCountEquals(1)
+    }
+
+    @Test
+    fun anOptionCardIsARadioButtonThatSaysWhetherItIsChosen() {
+        composeRule.setContent {
+            androidx.compose.foundation.layout.Column {
+                KitCard(KitCardSpec("a", clickLabel = "Choose", selected = true), {}) { Text("A") }
+                KitCard(KitCardSpec("b", clickLabel = "Choose", selected = false), {}) { Text("B") }
+            }
+        }
+        composeRule.onNodeWithTag("$KIT_CARD/a")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
+        composeRule.onNodeWithTag("$KIT_CARD/b")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, false))
     }
 }

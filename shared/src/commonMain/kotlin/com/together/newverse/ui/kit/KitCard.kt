@@ -2,6 +2,7 @@ package com.together.newverse.ui.kit
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
@@ -84,6 +86,11 @@ data class KitCardSpec(
     val description: String? = null,
     val fold: CardFold? = null,
     val headerAction: CardHeaderAction? = null,
+    /**
+     * Set on a clickable card, it is one option of several: read as a radio button,
+     * selected or not, and outlined while selected.
+     */
+    val selected: Boolean? = null,
 )
 
 const val KIT_CARD = "KitCard"
@@ -115,9 +122,16 @@ fun KitCard(
         .kitTag(KIT_CARD, spec.id)
         .then(
             if (spec.clickLabel != null && spec.fold == null) {
-                Modifier.clickable(enabled = enabled, onClickLabel = spec.clickLabel, role = Role.Button) {
-                    onAction(KitAction.Invoke(spec.id, PART_OPEN))
-                }
+                val isOption = spec.selected != null
+                Modifier
+                    .clickable(
+                        enabled = enabled,
+                        onClickLabel = spec.clickLabel,
+                        role = if (isOption) Role.RadioButton else Role.Button
+                    ) {
+                        onAction(KitAction.Invoke(spec.id, PART_OPEN))
+                    }
+                    .then(if (isOption) Modifier.semantics { selected = spec.selected == true } else Modifier)
             } else Modifier
         )
         .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
@@ -127,6 +141,7 @@ fun KitCard(
         shape = RoundedCornerShape(d.radius.l),
         colors = CardDefaults.cardColors(containerColor = container, contentColor = onContainer),
         elevation = CardDefaults.cardElevation(defaultElevation = if (spec.raised) d.elevation.low else d.elevation.none),
+        border = if (spec.selected == true) BorderStroke(d.stroke.medium, MaterialTheme.colorScheme.primary) else null,
     ) {
         if (state == KitState.Loading) {
             CardSkeleton(inner)

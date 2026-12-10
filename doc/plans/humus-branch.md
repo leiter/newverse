@@ -192,7 +192,13 @@ Component tokens are derived from semantic in code and added with each kit compo
   - `InputField(spec, onAction)`: `InputKind` picks keyboard, capitalisation and hiding (a password has its own show/hide); supporting text, an error set as semantics and announced politely, a counter with `maxLength`, a decorative `IconRef`, the IME key reported as `ime` after its default behaviour. Reports `KitAction.TextChange` (new). Login, forced login, register and change password use it; the forced login's password gained the show/hide it only had a TODO for.
   - `PriceRow(spec)` from `ResolvedPrice.toPriceRowSpec` (replaces `PriceBreakdown` on the buyer's order detail and the seller's price preview) and `ProductRow(spec, onAction)` (replaces `ProductListItem`; name, badge, price as one stop; `open`/`hold`; selection in its semantics). The seller's product list shows the badge.
 - First wave complete except `IconAction` and `Avatar`, which wait for the screens that need them.
-- Next: the screen migrations in order: sell `OrdersScreen`, the `ProductDetailScreen`s, `SellerProfileScreen`, `CustomerProfileScreenModern`, `BasketScreen`; each to the kit and under about 600 lines. Then the kit catalogue debug screen.
+- Screen migrations done (2026-12-10), every file under 600 lines:
+  - sell `OrdersScreen` (715 → 299 + `SellerOrderCards.kt` 295); the `ProductDetailScreen`s; `SellerProfileScreen` (1628 → 571 + `SellerMarketsSection.kt` 383 + `SellerBuyersSection.kt` 553).
+  - `CustomerProfileScreenModern` (2035 → 561 + `ProfileIdentityCards.kt` 531 + `ProfileOrderingCards.kt` 595 + `ProfileAccessCards.kt` 394).
+  - `BasketScreen` (2616 → six files, the largest 468). The single-pane list had its own copies of the status, empty and total cards; both layouts now share one each, and `CheckoutButton` is Loading while the order is sent.
+  - Kit additions on the way: `KitCardSpec.selected` (a clickable card as a radio option, outlined while chosen; replaces `optionSemantics`), `KitDialog` with a content slot, an optional confirm (a picker answers by its options) and a `state` for the confirm (Loading also turns the other answers off and ignores Back). `kitTag` marks every kit node's tag as an Android resource id itself (an `expect`), because a dialog is its own window.
+  - Not yet on the kit: `CheckoutConfirmDialog` and the fulfilment/contact fields inside it and the order card. Its segmented "Lieferung" button breaks mid-word on the iPhone SE (Phase 4 font-scale work).
+- Next: the kit catalogue debug screen, then Phase 4.
 
 **Tenant (build time):**
 - `TenantConfig`: tenant id, seller id per Firebase project, and the bundled default brand. It is generated from a single Gradle source into BuildKonfig.
