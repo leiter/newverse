@@ -3,7 +3,12 @@
     "articles": {
       "$sellerId": {
         ".read": "auth != null",
-        ".write": "auth != null && $sellerId === auth.uid"
+        ".write": "auth != null && $sellerId === auth.uid",
+        "$articleId": {
+          "badge": {
+            ".validate": "newData.isString() && newData.val().matches(/^(REGIONAL|NEW|SEASON|OFFER)$/)"
+          }
+        }
       }
     },
     "seller_articles": {

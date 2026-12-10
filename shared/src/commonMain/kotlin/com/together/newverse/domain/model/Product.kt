@@ -104,5 +104,8 @@ fun Product.toArticle(): Article = Article(
     category = this.category,
     searchTerms = this.searchTerms,
     detailInfo = this.detailInfo,
-    taxRate = this.taxRate
+    taxRate = this.taxRate,
+    // An import file has no badge column; every article made without a choice is
+    // regional, as every article was labelled before badges were data.
+    badge = BadgeKey.REGIONAL
 )

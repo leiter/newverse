@@ -8,6 +8,7 @@ import com.together.newverse.domain.model.ProductPricing
 import com.together.newverse.domain.model.ProductUnit
 import com.together.newverse.domain.model.SellerArticle
 import com.together.newverse.domain.model.SellerArticleData
+import com.together.newverse.domain.model.BadgeKey
 import com.together.newverse.domain.model.TaxRate
 import com.together.newverse.domain.repository.AuthRepository
 import com.together.newverse.domain.repository.SellerArticleRepository
@@ -41,6 +42,8 @@ data class ProductFormData(
     val markupPercent: String = "",       // Aufschlag in %, stored as a factor
     val reorderLevel: String = "",        // Nachfüllen unter dieser Menge; leer = nicht überwacht
     val taxRate: TaxRate = TaxRate.REDUCED,
+    /** The label buyers see; new articles start as regional, as every article was before. */
+    val badge: BadgeKey? = BadgeKey.REGIONAL,
     val unit: String = "",
     val category: String = "",
     val weightPerPiece: String = "",
@@ -63,6 +66,7 @@ data class ProductFormData(
                 markupPercent == other.markupPercent &&
                 reorderLevel == other.reorderLevel &&
                 taxRate == other.taxRate &&
+                badge == other.badge &&
                 unit == other.unit &&
                 category == other.category &&
                 weightPerPiece == other.weightPerPiece &&
@@ -82,6 +86,7 @@ data class ProductFormData(
         result = 31 * result + markupPercent.hashCode()
         result = 31 * result + reorderLevel.hashCode()
         result = 31 * result + taxRate.hashCode()
+        result = 31 * result + (badge?.hashCode() ?: 0)
         result = 31 * result + unit.hashCode()
         result = 31 * result + category.hashCode()
         result = 31 * result + weightPerPiece.hashCode()
@@ -244,6 +249,7 @@ class CreateProductViewModel(
                             ProductPricing.formatPercent(ProductPricing.factorToPercent(sellerData.markupFactor))
                         } else "",
                         taxRate = TaxRate.fromRate(article.taxRate),
+                        badge = article.badge,
                         unit = article.unit.ifBlank { catalogConfig.defaultUnit },
                         category = article.category.ifBlank { catalogConfig.defaultCategory },
                         weightPerPiece = if (article.weightPerPiece > 0) article.weightPerPiece.toString() else "",
@@ -308,6 +314,10 @@ class CreateProductViewModel(
     /** Empty means the seller does not want to be warned about this article. */
     fun onReorderLevelChange(value: String) {
         _formState.update { state -> state.updateField { data -> data.copy(reorderLevel = value) } }
+    }
+
+    fun onBadgeChange(badge: BadgeKey?) {
+        _formState.update { state -> state.updateField { data -> data.copy(badge = badge) } }
     }
 
     fun onTaxRateChange(taxRate: TaxRate) {
@@ -426,6 +436,7 @@ class CreateProductViewModel(
                     productName = formData.productName.trim(),
                     price = ProductPricing.parseDecimal(formData.price) ?: 0.0,
                     taxRate = formData.taxRate.rate,
+                    badge = formData.badge,
                     unit = formData.unit,
                     category = formData.category,
                     searchTerms = prepareSearchTerms(formData),

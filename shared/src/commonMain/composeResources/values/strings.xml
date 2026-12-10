@@ -1479,4 +1479,10 @@
     <string name="brand_editor_saved">Gespeichert. Die Kunden-App zeigt die Änderung jetzt.</string>
     <string name="brand_editor_reset_done">Zurückgesetzt. Die Kunden-App zeigt wieder die Standard-Marke.</string>
     <string name="brand_editor_failed">Nicht gespeichert: %1$s</string>
+    <string name="product_badge_regional">Regional &amp; frisch</string>
+    <string name="product_badge_new">Neu</string>
+    <string name="product_badge_season">Saison</string>
+    <string name="product_badge_offer">Angebot</string>
+    <string name="product_badge_label">Kennzeichnung</string>
+    <string name="product_badge_none">Keine</string>
 </resources>

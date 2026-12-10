@@ -1467,4 +1467,10 @@
     <string name="brand_editor_saved">Saved. The customer app shows the change now.</string>
     <string name="brand_editor_reset_done">Reset. The customer app shows the standard brand again.</string>
     <string name="brand_editor_failed">Not saved: %1$s</string>
+    <string name="product_badge_regional">Regional &amp; fresh</string>
+    <string name="product_badge_new">New</string>
+    <string name="product_badge_season">In season</string>
+    <string name="product_badge_offer">Offer</string>
+    <string name="product_badge_label">Label</string>
+    <string name="product_badge_none">None</string>
 </resources>

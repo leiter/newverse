@@ -536,6 +536,17 @@ internal fun BuyAppViewModel.loadMainScreenArticles() {
                 val currentArticles = _state.value.mainScreen.articles
                 val selectionStillSellable = currentSelectedArticle != null &&
                     currentArticles.any { it.id == currentSelectedArticle.id && it.available }
+                // A selection that stays on sale follows the live article: the hero
+                // card kept the copy it was given when selected, so a new price, name
+                // or badge reached the grid but not the card above it.
+                if (selectionStillSellable) {
+                    val fresh = currentArticles.first { it.id == currentSelectedArticle!!.id }
+                    if (fresh != currentSelectedArticle) {
+                        _state.update { current ->
+                            current.copy(mainScreen = current.mainScreen.copy(selectedArticle = fresh))
+                        }
+                    }
+                }
                 if (!selectionStillSellable) {
                     val firstSellable = currentArticles.firstOrNull { it.available }
                     if (firstSellable != null) {

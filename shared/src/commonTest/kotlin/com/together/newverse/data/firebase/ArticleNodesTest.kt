@@ -271,4 +271,18 @@ class ArticleNodesTest {
 
         assertEquals(ids, joined.map { it.id })
     }
+
+    @Test
+    fun theBadgeIsWrittenByNameAndReadBack() {
+        val stored = ArticleNodes.publicFields(com.together.newverse.domain.model.Article(id = "a", badge = com.together.newverse.domain.model.BadgeKey.SEASON))
+        kotlin.test.assertEquals("SEASON", stored["badge"])
+        kotlin.test.assertEquals(com.together.newverse.domain.model.BadgeKey.SEASON, ArticleNodes.articleFromMap("a", stored).badge)
+    }
+
+    @Test
+    fun noBadgeIsWrittenAsADeleteAndAnUnknownNameReadsAsNone() {
+        val stored = ArticleNodes.publicFields(com.together.newverse.domain.model.Article(id = "a"))
+        kotlin.test.assertTrue(stored.containsKey("badge") && stored["badge"] == null)
+        kotlin.test.assertEquals(null, ArticleNodes.articleFromMap("a", mapOf("badge" to "GOLD")).badge)
+    }
 }

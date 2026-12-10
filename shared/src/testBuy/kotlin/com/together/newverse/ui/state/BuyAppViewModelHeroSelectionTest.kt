@@ -119,6 +119,22 @@ class BuyAppViewModelHeroSelectionTest {
     }
 
     @Test
+    fun `the selected article follows a live change that keeps it on sale`() = runTest {
+        val vm = started(listOf(milan, moehren))
+        assertEquals("Milan", vm.state.value.mainScreen.selectedArticle?.productName)
+
+        articleRepository.emitArticle(
+            milan.copy(price = 9.99, badge = com.together.newverse.domain.model.BadgeKey.SEASON, mode = Article.MODE_CHANGED)
+        )
+        advanceUntilIdle()
+
+        val selected = vm.state.value.mainScreen.selectedArticle
+        assertEquals("Milan", selected?.productName)
+        assertEquals(9.99, selected?.price)
+        assertEquals(com.together.newverse.domain.model.BadgeKey.SEASON, selected?.badge)
+    }
+
+    @Test
     fun `nothing is selected when nothing is on sale`() = runTest {
         // Better than the last withdrawn article: the screen has an empty state, and
         // the card would invite an order nobody can fill.

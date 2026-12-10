@@ -178,7 +178,10 @@ Component tokens are derived from semantic in code and added with each kit compo
 - **Finding from fault injection, for Phase 3 (`StateView`):** the buyer's catalogue error is the raw exception text ("Client is offline …") with no Retry, while the seller's orders screen has a message and Retry. Error states differ per screen; the kit's `StateView` should make them one.
 - 0b step 3 done (2026-12-10): order and profile parsing moved out of the repositories into `OrderNodes` and `ProfileNodes` (pure, unchanged); `RawJson` reads export text as snapshot values; `SnapshotImport` seeds the fakes; `snapshot`/`user` launch arguments on both platforms. `SnapshotImportTest` replays all three fixtures with their own counts. A `/humus` replay matched the live apps on both devices once the fake order repository shared the real selection rules (`BuyerOrderSelection`): it had returned every order to the buyer and taken the first as the open one, which was the "known fake-mode gap" of the sample scenario.
 - Phase 0b done apart from Maestro flows that start in fake mode (step 8); taken up with Phase 3's kit tags.
-- Next: Phase 3, the component kit.
+- **Phase 3 progress (2026-12-10):**
+  - Article badge done: `BadgeKey` (`REGIONAL`, `NEW`, `SEASON`, `OFFER`) on `Article`, stored by name in the public half through `ArticleNodes` (null deletes); rule and 4 rule tests (388/388 both runs, deployed to dev); `ArticleBadgeChip` with a theme colour pair per key, the label part of the buyer hero's screen-reader summary; the literal "Regional & frisch" gone from both hero cards; a badge choice in the seller's product editor. New articles and imported ones start as `REGIONAL`. Migration `firebase/scripts/article-badge-migration.py` run on `/humus` (21 articles; keep it for Phase 6's prod migration).
+  - Found on the device and fixed: the buyer's hero kept the article copy it was selected with, so a live change (badge, and equally price or name) reached the grid but not the card. The selection now follows the live article while it stays on sale (test in `BuyAppViewModelHeroSelectionTest`).
+- Next: the kit's shared base, then `ProductHero`.
 
 **Tenant (build time):**
 - `TenantConfig`: tenant id, seller id per Firebase project, and the bundled default brand. It is generated from a single Gradle source into BuildKonfig.

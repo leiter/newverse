@@ -209,4 +209,34 @@ describe("articles and seller-only article data", () => {
     );
     assert.equal(await exists(`seller_articles/${SELLER}/a1`), true);
   });
+  // --- the article badge: one of four names, nothing else -------------------
+
+  it("lets the seller set each badge and clear it", async () => {
+    for (const badge of ["REGIONAL", "NEW", "SEASON", "OFFER"]) {
+      await assertSucceeds(asUser(env, SELLER).ref(`articles/${SELLER}/a1/badge`).set(badge));
+    }
+    await assertSucceeds(asUser(env, SELLER).ref(`articles/${SELLER}/a1/badge`).remove());
+  });
+
+  it("refuses a badge that is not one of the four names", async () => {
+    await assertFails(asUser(env, SELLER).ref(`articles/${SELLER}/a1/badge`).set("Bio & lecker"));
+    await assertFails(asUser(env, SELLER).ref(`articles/${SELLER}/a1/badge`).set("regional"));
+    await assertFails(asUser(env, SELLER).ref(`articles/${SELLER}/a1/badge`).set(1));
+  });
+
+  it("refuses a badge written by someone else", async () => {
+    await assertFails(asUser(env, MALLORY).ref(`articles/${SELLER}/a1/badge`).set("NEW"));
+  });
+
+  it("takes the badge in the same multi-path save as the rest", async () => {
+    await assertSucceeds(asUser(env, SELLER).ref().update({
+      [`articles/${SELLER}/a1/productName`]: "Apfel Topaz",
+      [`articles/${SELLER}/a1/badge`]: "SEASON",
+      [`seller_articles/${SELLER}/a1/acquirePrice`]: 2.0,
+    }));
+    await assertFails(asUser(env, SELLER).ref().update({
+      [`articles/${SELLER}/a1/productName`]: "Apfel Topaz",
+      [`articles/${SELLER}/a1/badge`]: "FREE",
+    }));
+  });
 });

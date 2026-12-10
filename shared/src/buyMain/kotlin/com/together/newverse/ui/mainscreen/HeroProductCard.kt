@@ -54,6 +54,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.together.newverse.ui.components.ArticleBadgeChip
+import com.together.newverse.ui.components.labelRes
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
@@ -190,7 +192,9 @@ internal fun HeroProductCard(
         // seller has not gated on stock at all.
         else -> null
     }
+    val badgeLabel = product.badge?.let { stringResource(it.labelRes()) }
     val cardSummary = buildString {
+        badgeLabel?.let { append(it); append(", ") }
         append(product.productName)
         append(", ")
         append(priceLabel)
@@ -274,16 +278,9 @@ internal fun HeroProductCard(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Badge(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.clearAndSetSemantics { }
-                                ) {
-                                    Text(
-                                        "Regional & frisch",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        modifier = Modifier.padding(horizontal = 4.dp)
-                                    )
+                                // Heard in the card summary, so silent here.
+                                product.badge?.let { badge ->
+                                    ArticleBadgeChip(badge, Modifier.clearAndSetSemantics { })
                                 }
 
                                 IconButton(

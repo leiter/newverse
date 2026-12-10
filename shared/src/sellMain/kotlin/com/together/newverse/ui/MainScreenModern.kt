@@ -1,5 +1,6 @@
 package com.together.newverse.ui
 
+import com.together.newverse.ui.components.ArticleBadgeChip
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -284,18 +285,10 @@ private fun HeroProductCard(
                     verticalAlignment = Alignment.Top
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Badge(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        ) {
-                            Text(
-                                "Regional & frisch",
-                                style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.padding(horizontal = 4.dp)
-                            )
+                        product.badge?.let { badge ->
+                            ArticleBadgeChip(badge)
+                            Spacer(modifier = Modifier.height(8.dp))
                         }
-
-                        Spacer(modifier = Modifier.height(8.dp))
 
                         Text(
                             text = product.productName,

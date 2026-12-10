@@ -3,6 +3,7 @@ package com.together.newverse.data.firebase
 import com.together.newverse.domain.model.Article
 import com.together.newverse.domain.model.ArticlePublication
 import com.together.newverse.domain.model.ArticleScarcity
+import com.together.newverse.domain.model.BadgeKey
 import com.together.newverse.domain.model.SellerArticle
 import com.together.newverse.domain.model.SellerArticleData
 import com.together.newverse.domain.model.TaxRate
@@ -43,7 +44,9 @@ internal object ArticleNodes {
         "searchTerms" to article.searchTerms,
         "detailInfo" to article.detailInfo,
         "taxRate" to article.taxRate,
-        "scarcity" to article.scarcity.name
+        "scarcity" to article.scarcity.name,
+        // Null removes it: the update is field by field, so a cleared badge is a delete.
+        "badge" to article.badge?.name
     )
 
     fun privateFields(data: SellerArticleData): Map<String, Any?> = mapOf(
@@ -139,7 +142,8 @@ internal object ArticleNodes {
         // rather than guess. UNKNOWN is what an ungated article publishes anyway.
         scarcity = (value["scarcity"] as? String)
             ?.let { stored -> ArticleScarcity.entries.firstOrNull { it.name == stored } }
-            ?: ArticleScarcity.UNKNOWN
+            ?: ArticleScarcity.UNKNOWN,
+        badge = BadgeKey.stored(value["badge"] as? String)
     )
 
     fun sellerDataFromMap(value: Map<*, *>): SellerArticleData = SellerArticleData(

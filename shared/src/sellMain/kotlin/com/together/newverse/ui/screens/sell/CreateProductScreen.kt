@@ -1,5 +1,11 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.domain.model.BadgeKey
+import com.together.newverse.ui.components.labelRes
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.FilterChip
+import newverse.shared.generated.resources.product_badge_label
+import newverse.shared.generated.resources.product_badge_none
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -107,6 +113,7 @@ fun CreateProductScreen(
     val markupPercent = formData.markupPercent
     val reorderLevel = formData.reorderLevel
     val taxRate = formData.taxRate
+    val badge = formData.badge
     val unit = formData.unit
     val category = formData.category
     val weightPerPiece = formData.weightPerPiece
@@ -334,6 +341,8 @@ fun CreateProductScreen(
                     modifier = Modifier.weight(1f)
                 )
             }
+
+            BadgeSelector(selected = badge, onSelect = viewModel::onBadgeChange)
 
             // Refill threshold (optional): empty means this article is not watched
             // No Copy/Paste popup on a number field.
@@ -761,3 +770,24 @@ private fun UnitSelector(
     }
 }
 
+/** The article's label for buyers: none, or one of the closed [BadgeKey]s. */
+@Composable
+private fun BadgeSelector(selected: BadgeKey?, onSelect: (BadgeKey?) -> Unit) {
+    Column {
+        Text(stringResource(Res.string.product_badge_label), style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = selected == null,
+                onClick = { onSelect(null) },
+                label = { Text(stringResource(Res.string.product_badge_none)) },
+            )
+            BadgeKey.entries.forEach { key ->
+                FilterChip(
+                    selected = selected == key,
+                    onClick = { onSelect(key) },
+                    label = { Text(stringResource(key.labelRes())) },
+                )
+            }
+        }
+    }
+}

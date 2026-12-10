@@ -29,6 +29,8 @@ data class Article(
      * `doc/guides/stock-driven-availability-design.md` § "The scarcity band".
      */
     val scarcity: ArticleScarcity = ArticleScarcity.UNKNOWN,
+    /** The seller's label for this article, or null for none ([BadgeKey]). */
+    val badge: BadgeKey? = null,
     val mode: Int = MODE_UNDEFINED
 ) {
     companion object {
