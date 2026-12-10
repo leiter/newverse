@@ -167,6 +167,9 @@ class BuyAppViewModel(
 
     internal var draftSaveJob: Job? = null
 
+    /** The catalogue listener; replaced, not added to, when the catalogue is loaded again. */
+    internal var articlesJob: Job? = null
+
     init {
         Log.d(TAG) { "init: START" }
 

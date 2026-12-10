@@ -1486,4 +1486,10 @@
     <string name="product_badge_label">Kennzeichnung</string>
     <string name="product_badge_none">Keine</string>
     <string name="a11y_kit_loading">Wird geladen</string>
+    <string name="state_error_network_title">Keine Verbindung</string>
+    <string name="state_error_network_message">Prüfe deine Internetverbindung und versuche es noch einmal.</string>
+    <string name="state_error_denied_title">Kein Zugriff</string>
+    <string name="state_error_denied_message">Dafür fehlt gerade die Berechtigung. Versuche es später noch einmal.</string>
+    <string name="state_error_general_title">Etwas ist schiefgegangen</string>
+    <string name="state_error_general_message">Bitte versuche es noch einmal.</string>
 </resources>

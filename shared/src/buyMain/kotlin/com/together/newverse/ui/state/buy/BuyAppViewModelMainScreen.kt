@@ -433,7 +433,10 @@ internal fun BuyAppViewModel.refreshMainScreen() {
  * Load articles for MainScreen
  */
 internal fun BuyAppViewModel.loadMainScreenArticles() {
-    viewModelScope.launch {
+    // A retry after an error, a seller switch or a sign-in loads again; one
+    // listener at a time, or every reload adds another copy of each event.
+    articlesJob?.cancel()
+    articlesJob = viewModelScope.launch {
         Log.d(TAG) { "loadMainScreenArticles: START" }
 
         _state.update { current ->
@@ -458,9 +461,11 @@ internal fun BuyAppViewModel.loadMainScreenArticles() {
                     current.copy(
                         mainScreen = current.mainScreen.copy(
                             isLoading = false,
+                            // The raw text goes to the log only; the buyer is told
+                            // what kind of problem it is, in their language.
                             error = ErrorState(
                                 message = e.message ?: "Failed to load articles",
-                                type = ErrorType.NETWORK
+                                type = ErrorType.of(e)
                             )
                         )
                     )

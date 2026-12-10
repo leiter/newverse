@@ -1474,4 +1474,10 @@
     <string name="product_badge_label">Label</string>
     <string name="product_badge_none">None</string>
     <string name="a11y_kit_loading">Loading</string>
+    <string name="state_error_network_title">No connection</string>
+    <string name="state_error_network_message">Check your internet connection and try again.</string>
+    <string name="state_error_denied_title">No access</string>
+    <string name="state_error_denied_message">You are not allowed to see this right now. Please try again later.</string>
+    <string name="state_error_general_title">Something went wrong</string>
+    <string name="state_error_general_message">Please try again.</string>
 </resources>

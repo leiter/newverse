@@ -171,7 +171,23 @@ enum class ErrorType {
     AUTHORIZATION,
     NOT_FOUND,
     SERVER,
-    GENERAL
+    GENERAL;
+
+    companion object {
+        /**
+         * What kind of failure [error] is, read from its message: the Firebase SDKs
+         * on both platforms report a refused read as "permission denied" and a
+         * missing connection as "offline" or "network", with no shared type.
+         */
+        fun of(error: Throwable): ErrorType {
+            val text = generateSequence(error) { it.cause }.mapNotNull { it.message }.joinToString(" ").lowercase()
+            return when {
+                "permission" in text || "denied" in text -> AUTHORIZATION
+                "offline" in text || "network" in text || "timeout" in text || "timed out" in text -> NETWORK
+                else -> GENERAL
+            }
+        }
+    }
 }
 
 // ===== Navigation State =====

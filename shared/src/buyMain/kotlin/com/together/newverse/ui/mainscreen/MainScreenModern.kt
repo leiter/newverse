@@ -1,5 +1,9 @@
 package com.together.newverse.ui.mainscreen
 
+import com.together.newverse.ui.kit.StateKind
+import com.together.newverse.ui.kit.StateView
+import com.together.newverse.ui.kit.StateViewSpec
+import com.together.newverse.ui.state.toStateViewSpec
 import com.together.newverse.ui.components.ProductCardSkeleton
 import com.together.newverse.ui.kit.KitAction
 import com.together.newverse.ui.kit.KitState
@@ -302,38 +306,24 @@ private fun MainScreenModernContent(
 
                     if (state.error != null) {
                         item {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(32.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    state.error.message,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            }
+                            StateView(
+                                spec = state.error.toStateViewSpec("catalogue"),
+                                onAction = { onAction(BuyMainScreenAction.Refresh) },
+                            )
                         }
                     }
 
                     // No results state when search query returns empty
                     if (!state.isLoading && products.isEmpty() && state.searchQuery.isNotEmpty()) {
                         item {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(32.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    stringResource(Res.string.products_search_no_results),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    // Announce the empty result to a screen reader as the query changes
-                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                                )
-                            }
+                            StateView(
+                                spec = StateViewSpec(
+                                    id = "search",
+                                    kind = StateKind.Empty,
+                                    title = stringResource(Res.string.products_search_no_results),
+                                ),
+                                onAction = {},
+                            )
                         }
                     }
 
