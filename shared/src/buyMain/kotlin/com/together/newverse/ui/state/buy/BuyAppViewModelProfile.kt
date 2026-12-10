@@ -178,7 +178,7 @@ internal fun BuyAppViewModel.loadOrderHistory() {
                                     isLoading = false,
                                     error = ErrorState(
                                         message = e.message ?: "Failed to load order history",
-                                        type = ErrorType.GENERAL
+                                        type = ErrorType.of(e)
                                     )
                                 )
                             )
@@ -220,7 +220,7 @@ internal fun BuyAppViewModel.loadOrderHistory() {
                         isLoading = false,
                         error = ErrorState(
                             message = e.message ?: "Failed to load order history",
-                            type = ErrorType.GENERAL
+                            type = ErrorType.of(e)
                         )
                     )
                 )

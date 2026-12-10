@@ -58,8 +58,8 @@ class StateViewRenderTest {
     @Test
     fun loadingIsOneStopNamedByItsTitle() {
         composeRule.setContent { StateView(StateViewSpec("l", StateKind.Loading, "Loading products"), {}) }
-        composeRule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Loading products")))
-            .assertContentDescriptionEquals("Loading products")
+        composeRule.onNodeWithText("Loading products").assertExists()
+        assertEquals(1, composeRule.onAllNodes(androidx.compose.ui.test.hasText("Loading products", substring = true)).fetchSemanticsNodes().size)
     }
 }
 

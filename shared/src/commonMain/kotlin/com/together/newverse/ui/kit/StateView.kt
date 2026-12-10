@@ -52,7 +52,8 @@ const val PART_RETRY = "retry"
 /**
  * Title and message are read as one stop, and an empty or error state is announced
  * when it appears (a polite live region), since it usually replaces what the person
- * was looking at without their doing anything. Loading is one "title" stop.
+ * was looking at without their doing anything. Loading shows its title under the
+ * spinner, and the title is its one stop.
  */
 @Composable
 fun StateView(
@@ -68,8 +69,12 @@ fun StateView(
         verticalArrangement = Arrangement.spacedBy(d.spacing.m),
     ) {
         if (spec.kind == StateKind.Loading || state == KitState.Loading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(d.spacing.x3l).clearAndSetSemantics { contentDescription = spec.title }
+            CircularProgressIndicator(modifier = Modifier.size(d.spacing.x3l).clearAndSetSemantics { })
+            Text(
+                spec.title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
             return@Column
         }

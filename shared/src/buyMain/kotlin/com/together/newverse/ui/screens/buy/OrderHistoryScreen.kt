@@ -1,5 +1,16 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.ActionButton
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.KitDialog
+import com.together.newverse.ui.kit.KitDialogSpec
+import com.together.newverse.ui.kit.StateKind
+import com.together.newverse.ui.kit.StateView
+import com.together.newverse.ui.kit.StateViewSpec
+import com.together.newverse.ui.state.ErrorState
+import com.together.newverse.ui.state.toStateViewSpec
+import androidx.compose.foundation.layout.wrapContentHeight
 import com.together.newverse.ui.kit.PillSize
 import com.together.newverse.ui.kit.PillTone
 import com.together.newverse.ui.kit.StatusPill
@@ -134,90 +145,31 @@ fun OrderHistoryScreen(
             state = orderHistoryState.toAsyncState(),
             onRetry = onRetry,
             loadingContent = {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        CircularProgressIndicator()
-                        Text(
-                            text = stringResource(Res.string.order_history_loading),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+                StateView(
+                    StateViewSpec("orders", StateKind.Loading, stringResource(Res.string.order_history_loading)),
+                    onAction = {},
+                    modifier = Modifier.fillMaxSize().wrapContentHeight(),
+                )
             },
-            errorContent = { message, retryable ->
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.padding(32.dp)
-                    ) {
-                        Text(
-                            text = message,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                        )
-                        if (retryable) {
-                            Button(onClick = onRetry) {
-                                Text(stringResource(Res.string.button_retry))
-                            }
-                        }
-                    }
-                }
+            errorContent = { _, _, _ ->
+                // The kind of failure in words; the exception text is in the log.
+                val spec = (orderHistoryState.error ?: ErrorState(message = "")).toStateViewSpec("orders")
+                StateView(spec, onAction = { onRetry() }, modifier = Modifier.fillMaxSize().wrapContentHeight())
             }
         ) { orders ->
             val sortedOrders = orders.sortedByDescending { it.pickUpDate }
 
             if (sortedOrders.isEmpty()) {
-                // Empty state
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier
-                            .padding(32.dp)
-                            .semantics(mergeDescendants = true) { heading() }
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(80.dp)
-                        ) {
-                            Icon(
-                                Icons.Default.ShoppingCart,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(20.dp)
-                            )
-                        }
-                        Text(
-                            text = stringResource(Res.string.order_history_empty_title),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = stringResource(Res.string.order_history_empty_subtitle),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+                StateView(
+                    StateViewSpec(
+                        id = "orders",
+                        kind = StateKind.Empty,
+                        title = stringResource(Res.string.order_history_empty_title),
+                        message = stringResource(Res.string.order_history_empty_subtitle),
+                    ),
+                    onAction = {},
+                    modifier = Modifier.fillMaxSize().wrapContentHeight(),
+                )
             } else {
                 // Order list
                 LazyVerticalGrid(
@@ -422,17 +374,17 @@ private fun OrderHistoryCard(
             // A demo order awaiting confirmation has its own pair of endings below.
             if (!awaitsConfirmation && (!isUpcoming || canEdit)) {
                 Spacer(modifier = Modifier.height(12.dp))
-                Button(
-                    onClick = onReuse,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = stringResource(
+                ActionButton(
+                    ActionButtonSpec(
+                        id = "reuse-${order.id}",
+                        label = stringResource(
                             if (isUpcoming) Res.string.order_history_action_edit
                             else Res.string.order_history_action_reorder
-                        )
-                    )
-                }
+                        ),
+                    ),
+                    onAction = { onReuse() },
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
 
             // Only on a demo order the buyer is now approved to make real. It says what
@@ -446,12 +398,11 @@ private fun OrderHistoryCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                Button(
-                    onClick = onConfirm,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(text = stringResource(Res.string.order_demo_confirm_button))
-                }
+                ActionButton(
+                    ActionButtonSpec("confirm-${order.id}", stringResource(Res.string.order_demo_confirm_button)),
+                    onAction = { onConfirm() },
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 // The other honest ending. Without it the only reachable action on a
                 // leftover demo order was Storno on the basket screen, which is the
                 // wrong verb and — past the edit deadline — refused outright.
@@ -460,15 +411,15 @@ private fun OrderHistoryCard(
                 // started here and is gone the moment they answer, unlike the merge
                 // dialog, which the ViewModel raises.
                 var confirmingDiscard by remember { mutableStateOf(false) }
-                OutlinedButton(
-                    onClick = { confirmingDiscard = true },
+                ActionButton(
+                    ActionButtonSpec(
+                        "discard-${order.id}",
+                        stringResource(Res.string.order_demo_discard_button),
+                        ButtonVariant.NegativeSecondary,
+                    ),
+                    onAction = { confirmingDiscard = true },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error
-                    )
-                ) {
-                    Text(text = stringResource(Res.string.order_demo_discard_button))
-                }
+                )
                 if (confirmingDiscard) {
                     DiscardDemoOrderDialog(
                         onConfirm = {
@@ -493,30 +444,15 @@ private fun DiscardDemoOrderDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = stringResource(Res.string.order_demo_discard_confirm_title),
-                modifier = Modifier.semantics { heading() }
-            )
-        },
-        text = { Text(stringResource(Res.string.order_demo_discard_confirm_message)) },
-        confirmButton = {
-            Button(
-                onClick = onConfirm,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error
-                )
-            ) {
-                Text(stringResource(Res.string.order_demo_discard_confirm_button))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(Res.string.button_dismiss))
-            }
-        }
+    KitDialog(
+        KitDialogSpec(
+            id = "discard-demo",
+            title = stringResource(Res.string.order_demo_discard_confirm_title),
+            message = stringResource(Res.string.order_demo_discard_confirm_message),
+            confirm = ActionButtonSpec("discard", stringResource(Res.string.order_demo_discard_confirm_button), ButtonVariant.Negative),
+            others = listOf(ActionButtonSpec("keep", stringResource(Res.string.button_dismiss), ButtonVariant.Text)),
+        ),
+        onAction = { if (it.part == "discard") onConfirm() else onDismiss() },
     )
 }
 
@@ -534,25 +470,15 @@ private fun DraftOverwriteDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = stringResource(Res.string.order_draft_overwrite_title),
-                modifier = Modifier.semantics { heading() }
-            )
-        },
-        text = { Text(stringResource(Res.string.order_draft_overwrite_message)) },
-        confirmButton = {
-            Button(onClick = onConfirm) {
-                Text(stringResource(Res.string.order_draft_overwrite_confirm))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(Res.string.button_cancel))
-            }
-        }
+    KitDialog(
+        KitDialogSpec(
+            id = "draft-overwrite",
+            title = stringResource(Res.string.order_draft_overwrite_title),
+            message = stringResource(Res.string.order_draft_overwrite_message),
+            confirm = ActionButtonSpec("overwrite", stringResource(Res.string.order_draft_overwrite_confirm)),
+            others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text)),
+        ),
+        onAction = { if (it.part == "overwrite") onConfirm() else onDismiss() },
     )
 }
 
@@ -562,28 +488,24 @@ private fun OrderHistoryMergeDialog(
     onDiscard: () -> Unit,
     onCancel: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onCancel,
-        title = {
-            Text(
-                text = stringResource(Res.string.order_history_merge_title),
-                modifier = Modifier.semantics { heading() }
-            )
-        },
-        text = { Text(stringResource(Res.string.order_history_merge_message)) },
-        confirmButton = {
-            Button(onClick = onMerge) {
-                Text(stringResource(Res.string.basket_merge_confirm))
+    KitDialog(
+        KitDialogSpec(
+            id = "history-merge",
+            title = stringResource(Res.string.order_history_merge_title),
+            message = stringResource(Res.string.order_history_merge_message),
+            confirm = ActionButtonSpec("merge", stringResource(Res.string.basket_merge_confirm)),
+            others = listOf(
+                ActionButtonSpec("discard", stringResource(Res.string.basket_draft_discard_continue), ButtonVariant.Text),
+                ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text),
+            ),
+        ),
+        onAction = {
+            when (it.part) {
+                "merge" -> onMerge()
+                "discard" -> onDiscard()
+                else -> onCancel()
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDiscard) {
-                Text(stringResource(Res.string.basket_draft_discard_continue))
-            }
-            TextButton(onClick = onCancel) {
-                Text(stringResource(Res.string.button_cancel))
-            }
-        }
     )
 }
 
