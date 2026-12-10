@@ -933,6 +933,7 @@
     <string name="a11y_reason_choose_amount">choose an amount first</string>
     <string name="a11y_reason_no_changes">nothing changed</string>
     <string name="a11y_reason_fill_form">fill in all fields first</string>
+    <string name="a11y_reason_write_message">write a message first</string>
     <!-- Expand/collapse state for a disclosure control -->
     <string name="a11y_toggle_section">Expand or collapse section</string>
     <string name="a11y_state_expanded">expanded</string>

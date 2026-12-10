@@ -257,6 +257,12 @@ Dead / unused, not planned: `ContactActionButton` (never rendered).
   `LinkAccountDialog`, `LogoutWarningDialog`. New strings
   `a11y_deleting_account` / `a11y_linking_account`.
 
+  Since 2026-12-10 every dialog in both apps is a `KitDialog` (the only
+  `AlertDialog` left is inside it). A busy answer is the dialog's Loading state:
+  the `ActionButton` says "…, Wird geladen" as a polite live region, so
+  `a11y_linking_account` and `a11y_changing_password` went; deleting still
+  shows "Konto wird gelöscht" as live text.
+
   The dialog's announce-on-open pane title stays the generic "Dialog":
   `BasicAlertDialog` sets `paneTitle` after the caller's modifier, so it can't be
   overridden from the slot API without `clearAndSetSemantics`. The title text is

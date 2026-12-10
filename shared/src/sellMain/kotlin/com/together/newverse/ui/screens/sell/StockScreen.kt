@@ -1,5 +1,12 @@
 package com.together.newverse.ui.screens.sell
 
+import newverse.shared.generated.resources.a11y_reason_write_message
+import com.together.newverse.ui.kit.PART_DISMISS
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.KitDialogSpec
+import com.together.newverse.ui.kit.KitDialog
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import newverse.shared.generated.resources.cd_message
@@ -24,7 +31,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Scale
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -322,37 +328,49 @@ private fun ShortfallMessageDialog(
     onSend: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.stock_message_title)) },
-        text = {
-            // Scrollable because the keyboard shrinks the dialog window, and a
-            // six-line message box leaves nothing to spare.
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = draft.buyerName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                InputField(
-                    InputFieldSpec("stock-message", stringResource(Res.string.cd_message), draft.text, kind = InputKind.Multiline),
-                    onAction = { if (it is KitAction.TextChange) onTextChange(it.text) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onSend, enabled = !isSending && draft.text.isNotBlank()) {
-                Text(stringResource(Res.string.stock_message_send))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.stock_cancel)) }
+    KitDialog(
+        KitDialogSpec(
+            id = "stock-message",
+            title = stringResource(Res.string.stock_message_title),
+            confirm = ActionButtonSpec(
+                "send",
+                stringResource(Res.string.stock_message_send),
+                ButtonVariant.Text,
+                disabledReason = stringResource(Res.string.a11y_reason_write_message),
+            ),
+            others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.stock_cancel), ButtonVariant.Text)),
+        ),
+        onAction = { action ->
+        when (action.part) {
+            "send" -> onSend()
+            "cancel", PART_DISMISS -> onDismiss()
         }
-    )
+    },
+        state = when {
+        isSending -> KitState.Loading
+        draft.text.isBlank() -> KitState.Disabled
+        else -> KitState.Ready
+    },
+    ) {
+        // Scrollable because the keyboard shrinks the dialog window, and a
+        // six-line message box leaves nothing to spare.
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = draft.buyerName,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            InputField(
+                InputFieldSpec("stock-message", stringResource(Res.string.cd_message), draft.text, kind = InputKind.Multiline),
+                onAction = { if (it is KitAction.TextChange) onTextChange(it.text) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+    }
 }
 
 @Composable
@@ -484,73 +502,76 @@ private fun BookingDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(editor.kind.titleRes())) },
-        text = {
-            // Scrollable because the keyboard shrinks the dialog window and this
-            // one holds two fields under a heading.
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(text = editor.productName, style = MaterialTheme.typography.titleSmall)
+    KitDialog(
+        KitDialogSpec(
+            id = "stock-editor",
+            title = stringResource(editor.kind.titleRes()),
+            confirm = ActionButtonSpec("save", stringResource(Res.string.stock_save), ButtonVariant.Text),
+            others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.stock_cancel), ButtonVariant.Text)),
+        ),
+        onAction = { action ->
+        when (action.part) {
+            "save" -> onConfirm()
+            "cancel", PART_DISMISS -> onDismiss()
+        }
+    },
+        state = if (state.isSaving) KitState.Loading else KitState.Ready,
+    ) {
+        // Scrollable because the keyboard shrinks the dialog window and this
+        // one holds two fields under a heading.
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(text = editor.productName, style = MaterialTheme.typography.titleSmall)
 
-                // No Copy/Paste popup on the amount. The note field below keeps its own:
-                // that one is prose, and prose gets pasted.
-                NoTextSelectionMenu {
-                    InputField(
-                        InputFieldSpec(
-                            id = "stock-quantity",
-                            label = stringResource(Res.string.stock_quantity),
-                            value = editor.quantityInput,
-                            kind = InputKind.Decimal,
-                            suffix = editor.unit.ifEmpty { null },
-                        ),
-                        onAction = { if (it is KitAction.TextChange) onQuantityChange(it.text) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-
-                // Only offered where a scale could actually be connected.
-                if (state.scaleStatus.isPossibleHere) {
-                    TextButton(onClick = onFillFromScale, enabled = state.canWeigh) {
-                        Icon(Icons.Default.Scale, contentDescription = null)
-                        Text(
-                            text = if (state.canWeigh) {
-                                stringResource(Res.string.stock_from_scale)
-                            } else {
-                                stringResource(Res.string.stock_scale_unavailable)
-                            },
-                            modifier = Modifier.padding(start = 8.dp)
-                        )
-                    }
-                }
-
+            // No Copy/Paste popup on the amount. The note field below keeps its own:
+            // that one is prose, and prose gets pasted.
+            NoTextSelectionMenu {
                 InputField(
-                    InputFieldSpec("stock-note", stringResource(Res.string.stock_note), editor.note),
-                    onAction = { if (it is KitAction.TextChange) onNoteChange(it.text) },
+                    InputFieldSpec(
+                        id = "stock-quantity",
+                        label = stringResource(Res.string.stock_quantity),
+                        value = editor.quantityInput,
+                        kind = InputKind.Decimal,
+                        suffix = editor.unit.ifEmpty { null },
+                    ),
+                    onAction = { if (it is KitAction.TextChange) onQuantityChange(it.text) },
                     modifier = Modifier.fillMaxWidth(),
                 )
+            }
 
-                state.message?.let { message ->
+            // Only offered where a scale could actually be connected.
+            if (state.scaleStatus.isPossibleHere) {
+                TextButton(onClick = onFillFromScale, enabled = state.canWeigh) {
+                    Icon(Icons.Default.Scale, contentDescription = null)
                     Text(
-                        text = stringResource(message.labelRes()),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
+                        text = if (state.canWeigh) {
+                            stringResource(Res.string.stock_from_scale)
+                        } else {
+                            stringResource(Res.string.stock_scale_unavailable)
+                        },
+                        modifier = Modifier.padding(start = 8.dp)
                     )
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm, enabled = !state.isSaving) {
-                Text(stringResource(Res.string.stock_save))
+
+            InputField(
+                InputFieldSpec("stock-note", stringResource(Res.string.stock_note), editor.note),
+                onAction = { if (it is KitAction.TextChange) onNoteChange(it.text) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            state.message?.let { message ->
+                Text(
+                    text = stringResource(message.labelRes()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.stock_cancel)) }
         }
-    )
+
+    }
 }
 
 private fun RefillState.labelRes() = when (this) {

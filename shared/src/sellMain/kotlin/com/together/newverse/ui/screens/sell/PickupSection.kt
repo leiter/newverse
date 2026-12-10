@@ -1,5 +1,12 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.ActionButton
+import com.together.newverse.ui.kit.PART_DISMISS
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.KitDialogSpec
+import com.together.newverse.ui.kit.KitDialog
 import com.together.newverse.ui.kit.KitAction
 import com.together.newverse.ui.kit.InputKind
 import com.together.newverse.ui.kit.InputFieldSpec
@@ -13,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -133,20 +139,18 @@ fun PickupSection(
     }
 
     if (confirmCancel) {
-        AlertDialog(
-            onDismissRequest = { confirmCancel = false },
-            title = { Text(stringResource(Res.string.pickup_cancel_title)) },
-            text = { Text(stringResource(Res.string.pickup_cancel_text)) },
-            confirmButton = {
-                Button(onClick = { confirmCancel = false; onCancelBooking() }) {
-                    Text(stringResource(Res.string.pickup_cancel_booking))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmCancel = false }) {
-                    Text(stringResource(Res.string.button_cancel))
-                }
-            }
+        KitDialog(
+            KitDialogSpec(
+                id = "pickup-cancel",
+                title = stringResource(Res.string.pickup_cancel_title),
+                message = stringResource(Res.string.pickup_cancel_text),
+                confirm = ActionButtonSpec("cancel-booking", stringResource(Res.string.pickup_cancel_booking), ButtonVariant.NegativeSecondary),
+                others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text)),
+            ),
+            onAction = { action ->
+            confirmCancel = false
+            if (action.part == "cancel-booking") onCancelBooking()
+        },
         )
     }
 }
@@ -160,54 +164,62 @@ private fun PickupEditorDialog(
     onBook: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.pickup_editor_title)) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(stringResource(Res.string.pickup_editor_hint), style = MaterialTheme.typography.bodySmall)
-                lines.forEachIndexed { index, line ->
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            // No Copy/Paste popup on a number field.
-                            NoTextSelectionMenu {
-                                InputField(
-                                    InputFieldSpec(
-                                        id = "pickup-quantity-$index",
-                                        // The product names its field: "Feigenbananen, 2", not a bare number.
-                                        label = line.name,
-                                        value = line.input,
-                                        kind = InputKind.Decimal,
-                                        suffix = line.unit,
-                                        supporting = stringResource(Res.string.pickup_ordered, formatAmount(line.orderedQuantity), line.unit),
-                                    ),
-                                    onAction = { if (it is KitAction.TextChange) onQuantityChange(index, it.text) },
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                            Spacer(Modifier.width(8.dp))
-                            TextButton(onClick = { onMissing(index) }) {
-                                Text(stringResource(Res.string.pickup_missing))
-                            }
+    KitDialog(
+        KitDialogSpec(
+            id = "pickup-editor",
+            title = stringResource(Res.string.pickup_editor_title),
+            confirm = ActionButtonSpec("book", stringResource(Res.string.pickup_book)),
+            others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text)),
+        ),
+        onAction = { action ->
+        when (action.part) {
+            "book" -> onBook()
+            "cancel", PART_DISMISS -> onDismiss()
+        }
+    },
+        state = if (isSaving) KitState.Loading else KitState.Ready,
+    ) {
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(stringResource(Res.string.pickup_editor_hint), style = MaterialTheme.typography.bodySmall)
+            lines.forEachIndexed { index, line ->
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        // No Copy/Paste popup on a number field.
+                        NoTextSelectionMenu {
+                            InputField(
+                                InputFieldSpec(
+                                    id = "pickup-quantity-$index",
+                                    // The product names its field: "Feigenbananen, 2", not a bare number.
+                                    label = line.name,
+                                    value = line.input,
+                                    kind = InputKind.Decimal,
+                                    suffix = line.unit,
+                                    supporting = stringResource(Res.string.pickup_ordered, formatAmount(line.orderedQuantity), line.unit),
+                                ),
+                                onAction = { if (it is KitAction.TextChange) onQuantityChange(index, it.text) },
+                                modifier = Modifier.weight(1f),
+                            )
                         }
+                        Spacer(Modifier.width(8.dp))
+                        // "Fehlt" on every line; each says which product is missing.
+                        ActionButton(
+                            ActionButtonSpec(
+                                "missing-$index",
+                                stringResource(Res.string.pickup_missing),
+                                ButtonVariant.Text,
+                                spokenLabel = stringResource(Res.string.pickup_missing) + ", " + line.name,
+                            ),
+                            { onMissing(index) },
+                        )
                     }
                 }
             }
-        },
-        confirmButton = {
-            Button(onClick = onBook, enabled = !isSaving) {
-                Text(stringResource(Res.string.pickup_book))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(Res.string.button_cancel))
-            }
         }
-    )
+
+    }
 }
 
 private fun formatAmount(quantity: Double): String =

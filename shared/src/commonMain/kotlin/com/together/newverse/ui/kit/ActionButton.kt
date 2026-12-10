@@ -1,5 +1,7 @@
 package com.together.newverse.ui.kit
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -59,7 +61,8 @@ const val PART_PRESS = "press"
 
 /**
  * A labelled button. Reports `Invoke(id, "press")`. Loading shows a spinner in place
- * of the icon, takes no presses, and says "loading" after the label.
+ * of the icon, takes no presses, and says "loading" after the label, announced as it
+ * starts (a polite live region).
  */
 @Composable
 fun ActionButton(
@@ -82,6 +85,8 @@ fun ActionButton(
         .focusRing(if (spec.variant == ButtonVariant.Text) ButtonDefaults.textShape else ButtonDefaults.shape, interaction)
         .kitTag(ACTION_BUTTON, spec.id)
         .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
+        // Polite while busy, so the change to "…, loading" is heard without moving to it.
+        .then(if (loading) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier)
     val onClick = { onAction(KitAction.Invoke(spec.id, PART_PRESS)) }
     // With a description, the label inside goes silent: iOS appends a merged child's
     // text to the description ("In den Korb, …, In den Korb"); Android does not.

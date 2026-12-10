@@ -1,22 +1,21 @@
 package com.together.newverse.ui.components
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.KitDialog
+import com.together.newverse.ui.kit.KitDialogSpec
 import com.together.newverse.ui.state.DialogState
 import com.together.newverse.ui.state.localizedCancelLabel
 import com.together.newverse.ui.state.localizedConfirmLabel
 import com.together.newverse.ui.state.localizedDismissLabel
-import com.together.newverse.ui.state.localizedErrorMessage
 import com.together.newverse.ui.state.localizedRetryLabel
 import com.together.newverse.ui.state.localizedTitle
 
 /**
- * App dialog component for seller app
+ * The seller app's [DialogState], drawn as a [KitDialog]. The answer that confirms
+ * (or retries) calls [onConfirm], or closes when there is none; every other answer
+ * and a tap outside close it.
  */
 @Composable
 fun AppDialog(
@@ -24,70 +23,32 @@ fun AppDialog(
     onDismiss: () -> Unit,
     onConfirm: (() -> Unit)? = null
 ) {
-    when (dialog) {
-        is DialogState.Confirmation -> {
-            AlertDialog(
-                onDismissRequest = onDismiss,
-                title = {
-                    Text(text = dialog.title, modifier = Modifier.semantics { heading() })
-                },
-                text = {
-                    Text(text = dialog.message)
-                },
-                confirmButton = {
-                    TextButton(onClick = { onConfirm?.invoke() ?: onDismiss() }) {
-                        Text(dialog.localizedConfirmLabel())
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = onDismiss) {
-                        Text(dialog.localizedCancelLabel())
-                    }
-                }
-            )
-        }
-        is DialogState.Information -> {
-            AlertDialog(
-                onDismissRequest = onDismiss,
-                title = {
-                    Text(text = dialog.title, modifier = Modifier.semantics { heading() })
-                },
-                text = {
-                    Text(text = dialog.message)
-                },
-                confirmButton = {
-                    TextButton(onClick = onDismiss) {
-                        Text(dialog.localizedDismissLabel())
-                    }
-                }
-            )
-        }
-        is DialogState.Error -> {
-            AlertDialog(
-                onDismissRequest = onDismiss,
-                title = {
-                    Text(text = dialog.localizedTitle(), modifier = Modifier.semantics { heading() })
-                },
-                text = {
-                    Text(text = dialog.message)
-                },
-                confirmButton = {
-                    TextButton(onClick = { onConfirm?.invoke() ?: onDismiss() }) {
-                        Text(dialog.localizedRetryLabel())
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = onDismiss) {
-                        Text(dialog.localizedDismissLabel())
-                    }
-                }
-            )
-        }
-        is DialogState.DraftBasketWarning -> {
-            // Not used in seller app
-        }
-        null -> {
-            // No dialog to show
-        }
+    val spec = when (dialog) {
+        is DialogState.Confirmation -> KitDialogSpec(
+            id = "confirmation",
+            title = dialog.title,
+            message = dialog.message,
+            confirm = ActionButtonSpec("confirm", dialog.localizedConfirmLabel(), ButtonVariant.Text),
+            others = listOf(ActionButtonSpec("cancel", dialog.localizedCancelLabel(), ButtonVariant.Text)),
+        )
+        is DialogState.Information -> KitDialogSpec(
+            id = "information",
+            title = dialog.title,
+            message = dialog.message,
+            confirm = ActionButtonSpec("dismiss-ok", dialog.localizedDismissLabel(), ButtonVariant.Text),
+        )
+        is DialogState.Error -> KitDialogSpec(
+            id = "error",
+            title = dialog.localizedTitle(),
+            message = dialog.message,
+            confirm = ActionButtonSpec("confirm", dialog.localizedRetryLabel(), ButtonVariant.Text),
+            others = listOf(ActionButtonSpec("cancel", dialog.localizedDismissLabel(), ButtonVariant.Text)),
+        )
+        // Not used in the seller app.
+        is DialogState.DraftBasketWarning, null -> return
     }
+    KitDialog(
+        spec,
+        onAction = { if (it.part == "confirm") onConfirm?.invoke() ?: onDismiss() else onDismiss() },
+    )
 }

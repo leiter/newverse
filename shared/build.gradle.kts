@@ -121,6 +121,13 @@ kotlin {
         // Sell flavor test source set - depends on commonTest and sellMain
         val testSell by creating {
             dependsOn(commonTest.get())
+            // Same as testBuy: the seller's screens get Compose render tests too.
+            dependencies {
+                implementation("org.robolectric:robolectric:4.14.1")
+                implementation("androidx.compose.ui:ui-test-junit4-android:1.9.0")
+                implementation("androidx.compose.ui:ui-test-manifest:1.9.0")
+                implementation("androidx.activity:activity-compose:1.9.3")
+            }
             dependsOn(sellMain)
         }
 

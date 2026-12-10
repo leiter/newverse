@@ -1,5 +1,12 @@
 package com.together.newverse.ui.screens.sell
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import com.together.newverse.ui.kit.KitDialogSpec
+import com.together.newverse.ui.kit.KitDialog
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
 import com.together.newverse.ui.components.MenuField
@@ -21,7 +28,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -140,239 +146,242 @@ internal fun MarketEditDialog(
         stringResource(Res.string.day_sunday) to 6
     )
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                if (market == null) stringResource(Res.string.seller_profile_add_market)
-                else stringResource(Res.string.market_edit)
+    // Checks the form; saves and closes when it holds, otherwise says what is missing.
+    fun save() {
+        // Validation
+        when {
+            name.isBlank() || street.isBlank() || houseNumber.isBlank() ||
+            zipCode.isBlank() || city.isBlank() || dayOfWeek.isBlank() ||
+            begin.isBlank() || end.isBlank() -> {
+                validationError = errorFillAll
+            }
+            begin >= end -> {
+                validationError = errorTimeOrder
+            }
+            else -> {
+                val newMarket = Market(
+                    id = market?.id ?: Uuid.random().toString(),
+                    name = name.trim(),
+                    street = street.trim(),
+                    houseNumber = houseNumber.trim(),
+                    city = city.trim(),
+                    zipCode = zipCode.trim(),
+                    dayOfWeek = dayOfWeek,
+                    begin = begin.trim(),
+                    end = end.trim(),
+                    dayIndex = dayIndex,
+                    contacts = contacts.normalizedForSave(),
+                    priceConditions = priceConditions.normalizedForSave(),
+                    // Bumped whenever the conditions actually differ, so
+                    // an order can be told apart from what the same
+                    // basket would cost under today's prices.
+                    pricingRevision = (market?.pricingRevision ?: 0L).let { current ->
+                        if (priceConditions.normalizedForSave() == market?.priceConditions) current
+                        else current + 1
+                    },
+                    active = market?.active ?: true,
+                    allowsDelivery = allowsDelivery
+                )
+                onSave(newMarket)
+                onDismiss()
+            }
+        }
+
+    }
+
+    KitDialog(
+        KitDialogSpec(
+            id = "market-editor",
+            title = if (market == null) stringResource(Res.string.seller_profile_add_market)
+            else stringResource(Res.string.market_edit),
+            confirm = ActionButtonSpec("save-market", stringResource(Res.string.market_save), ButtonVariant.Text),
+            others = listOf(ActionButtonSpec("cancel-market", stringResource(Res.string.button_cancel), ButtonVariant.Text)),
+        ),
+        onAction = { action -> if (action.part == "save-market") save() else onDismiss() },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            InputField(
+                InputFieldSpec(
+                    id = "market-name",
+                    label = stringResource(Res.string.market_name),
+                    value = name,
+                    ime = InputIme.Next,
+                ),
+                onAction = { if (it is KitAction.TextChange) name = it.text },
             )
-        },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+
+            InputField(
+                InputFieldSpec(
+                    id = "market-street",
+                    label = stringResource(Res.string.market_street),
+                    value = street,
+                    ime = InputIme.Next,
+                ),
+                onAction = { if (it is KitAction.TextChange) street = it.text },
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 InputField(
                     InputFieldSpec(
-                        id = "market-name",
-                        label = stringResource(Res.string.market_name),
-                        value = name,
+                        id = "market-houseNumber",
+                        label = stringResource(Res.string.market_house_number),
+                        value = houseNumber,
                         ime = InputIme.Next,
                     ),
-                    onAction = { if (it is KitAction.TextChange) name = it.text },
+                    onAction = { if (it is KitAction.TextChange) houseNumber = it.text },
+                    modifier = Modifier.weight(1f),
                 )
-
                 InputField(
                     InputFieldSpec(
-                        id = "market-street",
-                        label = stringResource(Res.string.market_street),
-                        value = street,
+                        id = "market-zipCode",
+                        label = stringResource(Res.string.market_zip_code),
+                        value = zipCode,
+                        kind = InputKind.Number,
                         ime = InputIme.Next,
                     ),
-                    onAction = { if (it is KitAction.TextChange) street = it.text },
+                    onAction = { if (it is KitAction.TextChange) zipCode = it.text },
+                    modifier = Modifier.weight(1f),
                 )
+            }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    InputField(
-                        InputFieldSpec(
-                            id = "market-houseNumber",
-                            label = stringResource(Res.string.market_house_number),
-                            value = houseNumber,
-                            ime = InputIme.Next,
-                        ),
-                        onAction = { if (it is KitAction.TextChange) houseNumber = it.text },
-                        modifier = Modifier.weight(1f),
-                    )
-                    InputField(
-                        InputFieldSpec(
-                            id = "market-zipCode",
-                            label = stringResource(Res.string.market_zip_code),
-                            value = zipCode,
-                            kind = InputKind.Number,
-                            ime = InputIme.Next,
-                        ),
-                        onAction = { if (it is KitAction.TextChange) zipCode = it.text },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+            InputField(
+                InputFieldSpec(
+                    id = "market-city",
+                    label = stringResource(Res.string.market_city),
+                    value = city,
+                    ime = InputIme.Next,
+                ),
+                onAction = { if (it is KitAction.TextChange) city = it.text },
+            )
 
-                InputField(
-                    InputFieldSpec(
-                        id = "market-city",
-                        label = stringResource(Res.string.market_city),
-                        value = city,
-                        ime = InputIme.Next,
-                    ),
-                    onAction = { if (it is KitAction.TextChange) city = it.text },
-                )
+            // Day picker
+            MenuField(stringResource(Res.string.market_day), dayOfWeek, onOpen = { showDayPicker = true })
 
-                // Day picker
-                MenuField(stringResource(Res.string.market_day), dayOfWeek, onOpen = { showDayPicker = true })
-
-                // Day selection chips
-                if (showDayPicker) {
-                    Column {
-                        days.forEach { (day, index) ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        dayOfWeek = day
-                                        dayIndex = index
-                                        showDayPicker = false
-                                    }
-                                    .padding(vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RadioButton(
-                                    selected = dayIndex == index,
-                                    onClick = {
-                                        dayOfWeek = day
-                                        dayIndex = index
-                                        showDayPicker = false
-                                    }
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(day)
-                            }
+            // Day selection chips
+            if (showDayPicker) {
+                Column {
+                    days.forEach { (day, index) ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    dayOfWeek = day
+                                    dayIndex = index
+                                    showDayPicker = false
+                                }
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = dayIndex == index,
+                                onClick = {
+                                    dayOfWeek = day
+                                    dayIndex = index
+                                    showDayPicker = false
+                                }
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(day)
                         }
                     }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    InputField(
-                        InputFieldSpec(
-                            id = "market-begin",
-                            label = stringResource(Res.string.market_begin),
-                            value = begin,
-                            placeholder = "09:00",
-                            ime = InputIme.Next,
-                        ),
-                        onAction = { if (it is KitAction.TextChange) begin = it.text },
-                        modifier = Modifier.weight(1f),
-                    )
-                    InputField(
-                        InputFieldSpec(
-                            id = "market-end",
-                            label = stringResource(Res.string.market_end),
-                            value = end,
-                            placeholder = "14:00",
-                            ime = InputIme.Next,
-                        ),
-                        onAction = { if (it is KitAction.TextChange) end = it.text },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-
-                // Whether the round that goes with this market day exists at all. A
-                // buyer at a stall with this off can only collect — see
-                // `Fulfilment.forMarket`.
-                // The row is the switch: its text names it, and the whole row takes the tap.
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .toggleable(value = allowsDelivery, role = Role.Switch, onValueChange = { allowsDelivery = it }),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(Res.string.market_allows_delivery),
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        Text(
-                            text = stringResource(
-                                if (allowsDelivery) Res.string.market_delivery_allowed
-                                else Res.string.market_pickup_only
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(checked = allowsDelivery, onCheckedChange = null)
-                }
-
-                HorizontalDivider()
-
-                ContactListEditor(
-                    title = stringResource(Res.string.contact_section_market),
-                    contacts = contacts,
-                    onContactsChange = { contacts = it }
-                )
-
-                HorizontalDivider()
-
-                PriceConditionEditor(
-                    conditions = priceConditions,
-                    onConditionsChange = { priceConditions = it },
-                    articles = pricingArticles
-                )
-
-                validationError?.let { error ->
-                    Text(
-                        text = error,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall
-                    )
                 }
             }
-        },
-        confirmButton = {
-            ActionButton(
-                ActionButtonSpec("save-market", stringResource(Res.string.market_save), ButtonVariant.Text),
-                onAction = {
-                    // Validation
-                    when {
-                        name.isBlank() || street.isBlank() || houseNumber.isBlank() ||
-                        zipCode.isBlank() || city.isBlank() || dayOfWeek.isBlank() ||
-                        begin.isBlank() || end.isBlank() -> {
-                            validationError = errorFillAll
-                        }
-                        begin >= end -> {
-                            validationError = errorTimeOrder
-                        }
-                        else -> {
-                            val newMarket = Market(
-                                id = market?.id ?: Uuid.random().toString(),
-                                name = name.trim(),
-                                street = street.trim(),
-                                houseNumber = houseNumber.trim(),
-                                city = city.trim(),
-                                zipCode = zipCode.trim(),
-                                dayOfWeek = dayOfWeek,
-                                begin = begin.trim(),
-                                end = end.trim(),
-                                dayIndex = dayIndex,
-                                contacts = contacts.normalizedForSave(),
-                                priceConditions = priceConditions.normalizedForSave(),
-                                // Bumped whenever the conditions actually differ, so
-                                // an order can be told apart from what the same
-                                // basket would cost under today's prices.
-                                pricingRevision = (market?.pricingRevision ?: 0L).let { current ->
-                                    if (priceConditions.normalizedForSave() == market?.priceConditions) current
-                                    else current + 1
-                                },
-                                active = market?.active ?: true,
-                                allowsDelivery = allowsDelivery
-                            )
-                            onSave(newMarket)
-                            onDismiss()
-                        }
-                    }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                InputField(
+                    InputFieldSpec(
+                        id = "market-begin",
+                        label = stringResource(Res.string.market_begin),
+                        value = begin,
+                        placeholder = "09:00",
+                        ime = InputIme.Next,
+                    ),
+                    onAction = { if (it is KitAction.TextChange) begin = it.text },
+                    modifier = Modifier.weight(1f),
+                )
+                InputField(
+                    InputFieldSpec(
+                        id = "market-end",
+                        label = stringResource(Res.string.market_end),
+                        value = end,
+                        placeholder = "14:00",
+                        ime = InputIme.Next,
+                    ),
+                    onAction = { if (it is KitAction.TextChange) end = it.text },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            // Whether the round that goes with this market day exists at all. A
+            // buyer at a stall with this off can only collect — see
+            // `Fulfilment.forMarket`.
+            // The row is the switch: its text names it, and the whole row takes the tap.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = allowsDelivery, role = Role.Switch, onValueChange = { allowsDelivery = it }),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(Res.string.market_allows_delivery),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Text(
+                        text = stringResource(
+                            if (allowsDelivery) Res.string.market_delivery_allowed
+                            else Res.string.market_pickup_only
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
+                Switch(checked = allowsDelivery, onCheckedChange = null)
+            }
+
+            HorizontalDivider()
+
+            ContactListEditor(
+                title = stringResource(Res.string.contact_section_market),
+                contacts = contacts,
+                onContactsChange = { contacts = it }
             )
-        },
-        dismissButton = {
-            ActionButton(ActionButtonSpec("cancel-market", stringResource(Res.string.button_cancel), ButtonVariant.Text), { onDismiss() })
+
+            HorizontalDivider()
+
+            PriceConditionEditor(
+                conditions = priceConditions,
+                onConditionsChange = { priceConditions = it },
+                articles = pricingArticles
+            )
+
+            // At the foot of a long form, so it is scrolled to and announced: otherwise
+            // "Save" seems to do nothing.
+            validationError?.let { error ->
+                val bring = remember { BringIntoViewRequester() }
+                LaunchedEffect(error) { bring.bringIntoView() }
+                Text(
+                    text = error,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier
+                        .bringIntoViewRequester(bring)
+                        .semantics { liveRegion = LiveRegionMode.Polite }
+                )
+            }
         }
-    )
+
+    }
 }

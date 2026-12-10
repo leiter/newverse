@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.KitDialogSpec
+import com.together.newverse.ui.kit.KitDialog
 import com.together.newverse.ui.a11y.fieldLabel
 import com.together.newverse.ui.a11y.fieldName
 import com.together.newverse.ui.kit.KitAction
@@ -33,7 +37,6 @@ import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -62,8 +65,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.together.newverse.domain.model.ProductUnit
 import com.together.newverse.ui.components.NoTextSelectionMenu
@@ -533,50 +534,28 @@ fun CreateProductScreen(
     // see from "Topaz Apfel wirklich löschen?" that they are on the row they meant,
     // which a bare "1 Produkt" cannot tell them.
     if (showRemoveDialog) {
-        AlertDialog(
-            onDismissRequest = { showRemoveDialog = false },
-            title = {
-                Text(
-                    stringResource(Res.string.create_product_delete_title),
-                    modifier = Modifier.semantics { heading() }
-                )
-            },
-            text = {
-                Text(
-                    stringResource(
-                        Res.string.create_product_delete_confirm,
-                        productName.ifBlank { stringResource(Res.string.create_product_this_product) }
-                    )
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showRemoveDialog = false
-                        viewModel.deleteArticle()
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error
-                    )
-                ) {
-                    Text(stringResource(Res.string.button_delete))
-                }
-            },
-            dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { showRemoveDialog = false }) {
-                        Text(stringResource(Res.string.button_cancel))
-                    }
-                    TextButton(
-                        onClick = {
-                            showRemoveDialog = false
-                            viewModel.hideArticle()
-                        }
-                    ) {
-                        Text(stringResource(Res.string.create_product_hide_instead))
-                    }
-                }
+        KitDialog(
+            KitDialogSpec(
+                id = "delete-product",
+                title = stringResource(Res.string.create_product_delete_title),
+                message = stringResource(
+                    Res.string.create_product_delete_confirm,
+                    productName.ifBlank { stringResource(Res.string.create_product_this_product) }
+                ),
+                confirm = ActionButtonSpec("delete", stringResource(Res.string.button_delete), ButtonVariant.Negative),
+                // Hiding keeps the product and its history; offered beside deleting, not instead.
+                others = listOf(
+                    ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text),
+                    ActionButtonSpec("hide", stringResource(Res.string.create_product_hide_instead), ButtonVariant.Text),
+                ),
+            ),
+            onAction = { action ->
+            showRemoveDialog = false
+            when (action.part) {
+                "delete" -> viewModel.deleteArticle()
+                "hide" -> viewModel.hideArticle()
             }
+        },
         )
     }
 }

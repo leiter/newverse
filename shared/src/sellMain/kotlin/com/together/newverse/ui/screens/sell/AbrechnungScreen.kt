@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.KitDialogSpec
+import com.together.newverse.ui.kit.KitDialog
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,8 +23,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -402,20 +404,18 @@ private fun BookingRow(sale: Sale, isCancelled: Boolean, onCancelWalkIn: (Sale) 
     )
 
     if (confirmCancel) {
-        AlertDialog(
-            onDismissRequest = { confirmCancel = false },
-            title = { Text(stringResource(Res.string.booking_cancel_title)) },
-            text = { Text(stringResource(Res.string.booking_cancel_text)) },
-            confirmButton = {
-                Button(onClick = { confirmCancel = false; onCancelWalkIn(sale) }) {
-                    Text(stringResource(Res.string.booking_cancel))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmCancel = false }) {
-                    Text(stringResource(Res.string.button_cancel))
-                }
-            }
+        KitDialog(
+            KitDialogSpec(
+                id = "booking-cancel",
+                title = stringResource(Res.string.booking_cancel_title),
+                message = stringResource(Res.string.booking_cancel_text),
+                confirm = ActionButtonSpec("cancel-booking", stringResource(Res.string.booking_cancel), ButtonVariant.NegativeSecondary),
+                others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text)),
+            ),
+            onAction = { action ->
+            confirmCancel = false
+            if (action.part == "cancel-booking") onCancelWalkIn(sale)
+        },
         )
     }
 }

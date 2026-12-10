@@ -1,5 +1,9 @@
 package com.together.newverse.ui.kit
 
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -49,6 +53,8 @@ class ActionButtonRenderTest {
         composeRule.setContent { ActionButton(ActionButtonSpec("save", "Save"), { actions += it }, state = KitState.Loading) }
         composeRule.onNodeWithTag("$ACTION_BUTTON/save").assertIsNotEnabled()
             .assertContentDescriptionEquals("Save, Loading")
+            // Heard as it starts, without the user moving to the button.
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
         assertEquals(emptyList<KitAction>(), actions)
     }
 

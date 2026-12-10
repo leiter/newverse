@@ -1,5 +1,11 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.PART_DISMISS
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.KitDialogSpec
+import com.together.newverse.ui.kit.KitDialog
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import newverse.shared.generated.resources.order_date_at
 import androidx.compose.foundation.clickable
@@ -559,49 +565,21 @@ private fun DeleteOrderConfirmationDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = { if (!isDeleting) onDismiss() },
-        title = {
-            Text(
-                stringResource(Res.string.delete_order_title),
-                modifier = Modifier.semantics { heading() }
-            )
-        },
-        text = {
-            Text(
-                stringResource(
-                    Res.string.delete_order_confirmation,
-                    order.buyerProfile.displayName
-                )
-            )
-        },
-        confirmButton = {
-            Button(
-                onClick = onConfirm,
-                enabled = !isDeleting,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error
-                )
-            ) {
-                if (isDeleting) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        color = MaterialTheme.colorScheme.onError,
-                        strokeWidth = 2.dp
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                }
-                Text(stringResource(Res.string.delete))
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                enabled = !isDeleting
-            ) {
-                Text(stringResource(Res.string.button_cancel))
-            }
+    KitDialog(
+        KitDialogSpec(
+            id = "delete-order",
+            title = stringResource(Res.string.delete_order_title),
+            message = stringResource(Res.string.delete_order_confirmation, order.buyerProfile.displayName),
+            confirm = ActionButtonSpec("delete", stringResource(Res.string.delete), ButtonVariant.Negative),
+            others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text)),
+        ),
+        onAction = { action ->
+        when (action.part) {
+            "delete" -> onConfirm()
+            "cancel", PART_DISMISS -> onDismiss()
         }
+    },
+        state = if (isDeleting) KitState.Loading else KitState.Ready,
     )
 }
 

@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.KitDialogSpec
+import com.together.newverse.ui.kit.KitDialog
 import com.together.newverse.ui.components.isLargeText
 import com.together.newverse.ui.kit.PART_OPEN
 import com.together.newverse.ui.kit.ProductRow
@@ -217,106 +221,61 @@ fun OverviewScreen(
 
         // Delete confirmation dialog
         if (showDeleteDialog) {
-            AlertDialog(
-                onDismissRequest = { showDeleteDialog = false },
-                title = {
-                    Text(
-                        stringResource(Res.string.overview_delete_products_title),
-                        modifier = Modifier.semantics { heading() }
-                    )
-                },
-                text = {
-                    Text(stringResource(Res.string.overview_delete_products_confirm, selectedArticleIds.size))
-                },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            viewModel.deleteArticles(selectedArticleIds)
-                            showDeleteDialog = false
-                            onSelectionModeChange(false)
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error
-                        )
-                    ) {
-                        Text(stringResource(Res.string.button_delete))
+            KitDialog(
+                KitDialogSpec(
+                    id = "delete-products",
+                    title = stringResource(Res.string.overview_delete_products_title),
+                    message = stringResource(Res.string.overview_delete_products_confirm, selectedArticleIds.size),
+                    confirm = ActionButtonSpec("ok", stringResource(Res.string.button_delete), ButtonVariant.Negative),
+                    others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text)),
+                ),
+                onAction = { action ->
+                    if (action.part == "ok") {
+                        viewModel.deleteArticles(selectedArticleIds)
+                        onSelectionModeChange(false)
                     }
+                    showDeleteDialog = false
                 },
-                dismissButton = {
-                    TextButton(onClick = { showDeleteDialog = false }) {
-                        Text(stringResource(Res.string.button_cancel))
-                    }
-                }
             )
         }
 
         // Available confirmation dialog
         if (showAvailableDialog) {
-            AlertDialog(
-                onDismissRequest = { showAvailableDialog = false },
-                title = {
-                    Text(
-                        stringResource(Res.string.overview_set_available_title),
-                        modifier = Modifier.semantics { heading() }
-                    )
-                },
-                text = {
-                    Text(stringResource(Res.string.overview_set_available_confirm, selectedArticleIds.size))
-                },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            viewModel.updateArticlesAvailability(selectedArticleIds, available = true)
-                            showAvailableDialog = false
-                            onAvailabilityModeChange(false)
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary
-                        )
-                    ) {
-                        Text(stringResource(Res.string.button_ok))
+            KitDialog(
+                KitDialogSpec(
+                    id = "set-available",
+                    title = stringResource(Res.string.overview_set_available_title),
+                    message = stringResource(Res.string.overview_set_available_confirm, selectedArticleIds.size),
+                    confirm = ActionButtonSpec("ok", stringResource(Res.string.button_ok)),
+                    others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text)),
+                ),
+                onAction = { action ->
+                    if (action.part == "ok") {
+                        viewModel.updateArticlesAvailability(selectedArticleIds, available = true)
+                        onAvailabilityModeChange(false)
                     }
+                    showAvailableDialog = false
                 },
-                dismissButton = {
-                    TextButton(onClick = { showAvailableDialog = false }) {
-                        Text(stringResource(Res.string.button_cancel))
-                    }
-                }
             )
         }
 
         // Unavailable confirmation dialog
         if (showUnavailableDialog) {
-            AlertDialog(
-                onDismissRequest = { showUnavailableDialog = false },
-                title = {
-                    Text(
-                        stringResource(Res.string.overview_set_unavailable_title),
-                        modifier = Modifier.semantics { heading() }
-                    )
-                },
-                text = {
-                    Text(stringResource(Res.string.overview_set_unavailable_confirm, selectedArticleIds.size))
-                },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            viewModel.updateArticlesAvailability(selectedArticleIds, available = false)
-                            showUnavailableDialog = false
-                            onAvailabilityModeChange(false)
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error
-                        )
-                    ) {
-                        Text(stringResource(Res.string.button_ok))
+            KitDialog(
+                KitDialogSpec(
+                    id = "set-unavailable",
+                    title = stringResource(Res.string.overview_set_unavailable_title),
+                    message = stringResource(Res.string.overview_set_unavailable_confirm, selectedArticleIds.size),
+                    confirm = ActionButtonSpec("ok", stringResource(Res.string.button_ok)),
+                    others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text)),
+                ),
+                onAction = { action ->
+                    if (action.part == "ok") {
+                        viewModel.updateArticlesAvailability(selectedArticleIds, available = false)
+                        onAvailabilityModeChange(false)
                     }
+                    showUnavailableDialog = false
                 },
-                dismissButton = {
-                    TextButton(onClick = { showUnavailableDialog = false }) {
-                        Text(stringResource(Res.string.button_cancel))
-                    }
-                }
             )
         }
 
@@ -324,67 +283,38 @@ fun OverviewScreen(
         if (showImportResultDialog) {
             when (val state = importState) {
                 is ImportState.Success -> {
-                    AlertDialog(
-                        onDismissRequest = {
+                    KitDialog(
+                        KitDialogSpec(
+                            id = "import-result",
+                            title = stringResource(Res.string.overview_import_success),
+                            message = if (state.errorCount > 0) {
+                                stringResource(Res.string.overview_import_result, state.importedCount, state.errorCount)
+                            } else {
+                                stringResource(Res.string.overview_import_result_success, state.importedCount)
+                            },
+                            confirm = ActionButtonSpec("ok", stringResource(Res.string.button_ok)),
+                        ),
+                        onAction = {
                             showImportResultDialog = false
                             viewModel.resetImportState()
                         },
-                        title = {
-                            Text(
-                                stringResource(Res.string.overview_import_success),
-                                modifier = Modifier.semantics { heading() }
-                            )
-                        },
-                        text = {
-                            Text(
-                                if (state.errorCount > 0) {
-                                    stringResource(Res.string.overview_import_result, state.importedCount, state.errorCount)
-                                } else {
-                                    stringResource(Res.string.overview_import_result_success, state.importedCount)
-                                }
-                            )
-                        },
-                        confirmButton = {
-                            Button(
-                                onClick = {
-                                    showImportResultDialog = false
-                                    viewModel.resetImportState()
-                                }
-                            ) {
-                                Text(stringResource(Res.string.button_ok))
-                            }
-                        }
                     )
                 }
                 is ImportState.Error -> {
-                    AlertDialog(
-                        onDismissRequest = {
+                    KitDialog(
+                        KitDialogSpec(
+                            id = "import-failed",
+                            title = stringResource(Res.string.overview_import_failed),
+                            confirm = ActionButtonSpec("ok", stringResource(Res.string.button_ok)),
+                        ),
+                        onAction = {
                             showImportResultDialog = false
                             viewModel.resetImportState()
                         },
-                        title = {
-                            Text(
-                                stringResource(Res.string.overview_import_failed),
-                                modifier = Modifier.semantics { heading() }
-                            )
-                        },
-                        text = {
-                            Text(
-                                state.message,
-                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                            )
-                        },
-                        confirmButton = {
-                            Button(
-                                onClick = {
-                                    showImportResultDialog = false
-                                    viewModel.resetImportState()
-                                }
-                            ) {
-                                Text(stringResource(Res.string.button_ok))
-                            }
-                        }
-                    )
+                    ) {
+                        // Announced as it appears: it says why the import stopped.
+                        Text(state.message, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    }
                 }
                 else -> {}
             }

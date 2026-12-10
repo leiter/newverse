@@ -208,7 +208,7 @@ What makes that work is in `shared/build.gradle.kts`:
 
 - `compose.uiTest` in `commonTest`,
 - Robolectric, `ui-test-junit4-android`, `ui-test-manifest` and `activity-compose` in
-  the `testBuy` source set,
+  the `testBuy` and `testSell` source sets (`testSell` since 2026-12-10),
 - `android.testOptions.unitTests.isIncludeAndroidResources = true`, without which
   `stringResource` returns nothing and every text assertion fails for the wrong reason.
 
