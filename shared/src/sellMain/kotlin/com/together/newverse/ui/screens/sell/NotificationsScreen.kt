@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.kit.CardTone
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.KitCard
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -11,7 +15,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -51,7 +54,7 @@ fun NotificationsScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         // Order Notifications Card
-        NotificationCard(title = stringResource(Res.string.seller_notif_section_orders)) {
+        NotificationCard(id = "orders", title = stringResource(Res.string.seller_notif_section_orders)) {
             NotificationToggleItem(
                 title = stringResource(Res.string.seller_notif_new_orders),
                 description = stringResource(Res.string.seller_notif_new_orders_desc),
@@ -70,7 +73,7 @@ fun NotificationsScreen(
         }
 
         // Inventory Notifications Card
-        NotificationCard(title = stringResource(Res.string.seller_notif_section_stock)) {
+        NotificationCard(id = "stock", title = stringResource(Res.string.seller_notif_section_stock)) {
             NotificationToggleItem(
                 title = stringResource(Res.string.seller_notif_low_stock),
                 description = stringResource(Res.string.seller_notif_low_stock_desc),
@@ -80,7 +83,7 @@ fun NotificationsScreen(
         }
 
         // Marketing Notifications Card
-        NotificationCard(title = stringResource(Res.string.seller_notif_section_marketing)) {
+        NotificationCard(id = "marketing", title = stringResource(Res.string.seller_notif_section_marketing)) {
             NotificationToggleItem(
                 title = stringResource(Res.string.seller_notif_marketing),
                 description = stringResource(Res.string.seller_notif_marketing_desc),
@@ -91,9 +94,9 @@ fun NotificationsScreen(
 
         // Delivery Methods Card
         NotificationCard(
+            id = "delivery",
             title = stringResource(Res.string.seller_notif_section_delivery),
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            titleColor = MaterialTheme.colorScheme.onPrimaryContainer
+            tone = CardTone.Primary,
         ) {
             NotificationToggleItem(
                 title = stringResource(Res.string.seller_notif_email),
@@ -118,15 +121,12 @@ fun NotificationsScreen(
 
 @Composable
 private fun NotificationCard(
+    id: String,
     title: String,
-    containerColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.surfaceVariant,
-    titleColor: androidx.compose.ui.graphics.Color = Color.Unspecified,
+    tone: CardTone = CardTone.Muted,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = containerColor)
-    ) {
+    KitCard(KitCardSpec(id, tone, raised = false, padding = CardPadding.None), {}) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -136,7 +136,6 @@ private fun NotificationCard(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = titleColor,
                 // Let TalkBack's next-heading gesture land on each section
                 modifier = Modifier.semantics { heading() }
             )

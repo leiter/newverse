@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.common
 
+import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.kit.CardTone
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.KitCard
 import newverse.shared.generated.resources.nav_kit_catalogue
 import com.together.newverse.ui.kit.ButtonVariant
 import com.together.newverse.ui.kit.ActionButtonSpec
@@ -36,7 +40,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -178,12 +181,7 @@ fun AboutScreenModern(
 
 @Composable
 private fun HeroSection() {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
+    KitCard(KitCardSpec("about-hero", padding = CardPadding.None), {}) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -263,12 +261,7 @@ private fun ContactCard(
     // in that case too.
     val hasShownContacts = contacts.sellerContacts.any(isShown) ||
         contacts.marketContacts.values.any { list -> list.any(isShown) }
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
+    KitCard(KitCardSpec("about-contact-title", CardTone.Muted, padding = CardPadding.None), {}) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -377,12 +370,7 @@ private fun ContactCard(
 
 @Composable
 private fun LegalInfoCard() {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
+    KitCard(KitCardSpec("about-impressum-title", padding = CardPadding.None), {}) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -442,12 +430,7 @@ private fun LegalInfoCard() {
 
 @Composable
 private fun PrivacyCard(uriHandler: androidx.compose.ui.platform.UriHandler) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
+    KitCard(KitCardSpec("about-privacy-title", padding = CardPadding.None), {}) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -526,14 +509,7 @@ private fun PrivacyCard(uriHandler: androidx.compose.ui.platform.UriHandler) {
 
 @Composable
 private fun MissionCard() {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
+    KitCard(KitCardSpec("about-mission-title", CardTone.Primary, padding = CardPadding.None), {}) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

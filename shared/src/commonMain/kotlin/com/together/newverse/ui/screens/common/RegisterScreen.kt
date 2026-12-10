@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.common
 
+import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.kit.CardTone
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.ButtonVariant
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.ActionButton
@@ -364,12 +368,7 @@ fun RegisterScreen(
         // Error Message Display
         authState.error?.let { errorMessage ->
             Spacer(modifier = Modifier.height(16.dp))
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            KitCard(KitCardSpec("register-error", CardTone.Negative, raised = false, padding = CardPadding.None), {}) {
                 Text(
                     text = errorMessage,
                     color = MaterialTheme.colorScheme.onErrorContainer,
@@ -384,12 +383,7 @@ fun RegisterScreen(
         // Success Message
         if (authState.isSuccess) {
             Spacer(modifier = Modifier.height(16.dp))
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            KitCard(KitCardSpec("register-success", CardTone.Primary, raised = false, padding = CardPadding.None), {}) {
                 Column(
                     modifier = Modifier
                         .padding(16.dp)

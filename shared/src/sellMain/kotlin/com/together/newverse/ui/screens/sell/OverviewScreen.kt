@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.kit.CardTone
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.IconRef
 import com.together.newverse.ui.kit.IconActionSpec
@@ -586,14 +590,7 @@ private fun SuccessContent(
         if (data.recentArticles.isEmpty()) {
             // Empty state. Keeps its own bottom padding -- unlike the list, a card
             // is a finished object and should not touch the bottom bar.
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
-            ) {
+            KitCard(KitCardSpec("products-search-no-results", CardTone.Muted, raised = false, padding = CardPadding.None), {}, modifier = Modifier.padding(bottom = 16.dp)) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -701,12 +698,7 @@ private fun StatCard(
     value: String,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        )
-    ) {
+    KitCard(KitCardSpec("stat", CardTone.Primary, raised = false, padding = CardPadding.None), {}, modifier = modifier) {
         Column(
             // One stop reading "label: value" instead of the bare number first
             modifier = Modifier

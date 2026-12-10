@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.kit.CardTone
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.IconRef
 import com.together.newverse.ui.kit.KitState
 import com.together.newverse.ui.kit.ButtonVariant
@@ -105,14 +109,7 @@ fun ImportPreviewScreen(
                 .padding(innerPadding)
         ) {
             // Summary
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                )
-            ) {
+            KitCard(KitCardSpec("import-products-found-label", CardTone.Primary, raised = false, padding = CardPadding.None), {}, modifier = Modifier.padding(16.dp)) {
                 val foundLabel = stringResource(Res.string.import_products_found_label)
                 val selectedLabel = stringResource(Res.string.import_selected_label)
                 Row(

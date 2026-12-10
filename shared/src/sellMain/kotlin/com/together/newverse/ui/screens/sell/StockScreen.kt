@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.kit.CardTone
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.IconRef
 import com.together.newverse.ui.kit.ActionButton
 import newverse.shared.generated.resources.a11y_reason_write_message
@@ -34,8 +38,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Scale
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -286,11 +288,7 @@ fun StockContent(
  */
 @Composable
 private fun ShortfallCard(shortfall: OrderShortfall, onMessageBuyer: (String) -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-        )
-    ) {
+    KitCard(KitCardSpec("stock-affected-orders", CardTone.Muted, raised = false, padding = CardPadding.None), {}) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = shortfall.buyerName.ifBlank { stringResource(Res.string.stock_affected_orders) },
@@ -377,14 +375,11 @@ private fun ShortfallMessageDialog(
 
 @Composable
 private fun RefillCard(need: RefillNeed, onBook: (String, StockMovementKind) -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = when (need.state) {
-                RefillState.SHORT, RefillState.EMPTY -> MaterialTheme.colorScheme.errorContainer
-                else -> MaterialTheme.colorScheme.surfaceContainerHighest
-            }
-        )
-    ) {
+    val tone = when (need.state) {
+        RefillState.SHORT, RefillState.EMPTY -> CardTone.Negative
+        else -> CardTone.Muted
+    }
+    KitCard(KitCardSpec("refill-${need.articleId}", tone, raised = false, padding = CardPadding.None), {}) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(
                 Modifier.fillMaxWidth(),

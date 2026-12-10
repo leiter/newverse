@@ -189,10 +189,11 @@ fun KitCard(
         }
         val fold = spec.fold
         if (fold == null) {
-            // No arrangement: a plain card's content lays itself out. A tappable card
-            // with a description is one stop that says just that, so its content goes
-            // silent (iOS would otherwise read the description and then the content).
-            val silent = description != null && spec.clickLabel != null
+            // No arrangement: a plain card's content lays itself out. A card with a
+            // description is one stop that says just that, so its content goes silent
+            // (iOS would otherwise read the description and then the content). A
+            // control inside must then be offered through `actions`.
+            val silent = description != null
             Column(
                 modifier = Modifier.fillMaxWidth().padding(inner)
                     .then(if (silent) Modifier.clearAndSetSemantics { } else Modifier),

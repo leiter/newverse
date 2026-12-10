@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.kit.CardTone
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.KitState
 import com.together.newverse.ui.kit.IconRef
@@ -25,8 +29,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -210,10 +212,7 @@ private fun PickupHeaderCard(summary: PickupSummary) {
     val dateStr = OrderDateUtils.formatDisplayDate(
         kotlin.time.Instant.fromEpochMilliseconds(summary.pickupDateMs)
     )
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-    ) {
+    KitCard(KitCardSpec("abrechnung-pickup-date", CardTone.Primary, raised = false, padding = CardPadding.None), {}) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = stringResource(Res.string.abrechnung_pickup_date, dateStr),
@@ -243,11 +242,7 @@ private fun AggregatedArticleRow(item: AggregatedItem) {
     val totalWord = stringResource(Res.string.label_total)
     val rowDescription = "${item.productName}, ${formatQuantity(item.totalQuantity, item.unit)}, " +
         "$totalWord ${item.totalGross.formatPrice()} €, $perUnitLabel"
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clearAndSetSemantics { contentDescription = rowDescription }
-    ) {
+    KitCard(KitCardSpec("item-${item.productId}", raised = false, padding = CardPadding.None, description = rowDescription), {}) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -525,10 +520,7 @@ private fun Int.pad2() = toString().padStart(2, '0')
 
 @Composable
 private fun FinancialSummaryCard(financials: OrderFinancials) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
+    KitCard(KitCardSpec("abrechnung-financial-summary", CardTone.Muted, raised = false, padding = CardPadding.None), {}) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = stringResource(Res.string.abrechnung_financial_summary),

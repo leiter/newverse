@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.PriceRow
@@ -20,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -316,7 +318,7 @@ private fun OrderDetailContent(
 /** One ordered line, with the market's price explanation if there was one. */
 @Composable
 private fun OrderedItemCard(item: OrderedProduct) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    KitCard(KitCardSpec("item-${item.productId}", raised = false, padding = CardPadding.None), {}) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -367,7 +369,7 @@ private fun DetailSection(
     title: String?,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    KitCard(KitCardSpec("section", raised = false, padding = CardPadding.None), {}) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

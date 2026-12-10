@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.KitState
 import com.together.newverse.ui.kit.ButtonVariant
 import com.together.newverse.ui.kit.ActionButtonSpec
@@ -24,7 +27,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -152,7 +154,7 @@ private fun BrandPreview(draft: BrandDraft) {
     val theme = draft.theme
     val resolved = remember(theme) { theme?.let { resolveTheme(it, dark = false) } as? ThemeResolution.Valid } ?: return
     val scheme = resolved.theme.colorScheme
-    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+    KitCard(KitCardSpec("brand-editor-preview", raised = false, padding = CardPadding.None), {}) {
         Column(
             modifier = Modifier.background(scheme.background).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),

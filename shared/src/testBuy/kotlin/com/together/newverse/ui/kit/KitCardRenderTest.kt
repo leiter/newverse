@@ -49,6 +49,18 @@ class KitCardRenderTest {
     }
 
     @Test
+    fun aDescribedCardIsOneStopEvenWithoutAClick() {
+        // The tag must survive too: a caller's clearAndSetSemantics on the card's
+        // modifier used to take it with it.
+        composeRule.setContent {
+            KitCard(KitCardSpec("total", description = "Total: 7,50 €"), {}) { Text("7,50 €") }
+        }
+        composeRule.onNodeWithTag("$KIT_CARD/total").assertHasNoClickAction()
+            .assertContentDescriptionEquals("Total: 7,50 €")
+        composeRule.onNodeWithText("7,50 €").assertDoesNotExist()
+    }
+
+    @Test
     fun aDisabledCardTakesNoClick() {
         val actions = mutableListOf<KitAction>()
         composeRule.setContent {

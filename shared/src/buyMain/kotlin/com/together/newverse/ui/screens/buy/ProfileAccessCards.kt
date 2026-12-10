@@ -1,5 +1,7 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.kit.CardTone
 import com.together.newverse.ui.kit.KitState
 import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.ButtonVariant
@@ -27,8 +29,6 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -97,24 +97,24 @@ internal fun AccessStatusCard(
     val statusApproved = stringResource(Res.string.access_status_approved)
     val statusBlocked = stringResource(Res.string.access_status_blocked)
 
-    val (containerColor, contentColor, message) = when (accessStatus) {
+    val (tone, contentColor, message) = when (accessStatus) {
         AccessStatus.NONE -> Triple(
-            MaterialTheme.colorScheme.surfaceVariant,
+            CardTone.Muted,
             MaterialTheme.colorScheme.onSurfaceVariant,
             statusNone
         )
         AccessStatus.PENDING -> Triple(
-            MaterialTheme.colorScheme.secondaryContainer,
+            CardTone.Secondary,
             MaterialTheme.colorScheme.onSecondaryContainer,
             statusPending
         )
         AccessStatus.APPROVED -> Triple(
-            MaterialTheme.colorScheme.primaryContainer,
+            CardTone.Primary,
             MaterialTheme.colorScheme.onPrimaryContainer,
             statusApproved
         )
         AccessStatus.BLOCKED -> Triple(
-            MaterialTheme.colorScheme.errorContainer,
+            CardTone.Negative,
             MaterialTheme.colorScheme.onErrorContainer,
             statusBlocked
         )
@@ -129,10 +129,7 @@ internal fun AccessStatusCard(
     }
     val modeDescription = formatString(stringResource(Res.string.a11y_current_mode), modeText)
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = containerColor)
-    ) {
+    KitCard(KitCardSpec("access-status", tone, raised = false, padding = CardPadding.None), {}) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = modeText,

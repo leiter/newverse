@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.kit.CardTone
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.PART_DISMISS
 import com.together.newverse.ui.kit.KitState
@@ -337,7 +341,7 @@ private fun OrderDetailSection(
     title: String,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    KitCard(KitCardSpec("section", raised = false, padding = CardPadding.None), {}) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -471,11 +475,7 @@ private fun OrderedProductDetailCard(product: com.together.newverse.domain.model
         "${product.productName}, ${product.getFormattedAmount()}, " +
             "$totalWord ${product.getFormattedTotalPrice()} €, $perUnitLabel"
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clearAndSetSemantics { contentDescription = cardDescription }
-    ) {
+    KitCard(KitCardSpec("item-${product.productId}", raised = false, padding = CardPadding.None, description = cardDescription), {}) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -528,15 +528,9 @@ private fun OrderTotalCard(order: Order) {
     val totalLabel = stringResource(Res.string.total_amount)
     val totalValue = "${totalAmount.formatPrice()}€"
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clearAndSetSemantics {
-                contentDescription = "$totalLabel: $totalValue"
-            },
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        )
+    KitCard(
+        KitCardSpec("total-amount", CardTone.Primary, raised = false, padding = CardPadding.None, description = "$totalLabel: $totalValue"),
+        {},
     ) {
         Row(
             modifier = Modifier

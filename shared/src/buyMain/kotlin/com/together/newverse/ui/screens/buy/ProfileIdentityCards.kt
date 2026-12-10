@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.CardPadding
 import com.together.newverse.ui.kit.ImageRef
 import com.together.newverse.ui.kit.AvatarSize
 import com.together.newverse.ui.kit.AvatarContent
@@ -53,7 +54,6 @@ import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -140,12 +140,7 @@ internal fun ProfileHeaderCard(
         }
     }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
+    KitCard(KitCardSpec("profile-header", padding = CardPadding.None), {}) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()

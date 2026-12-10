@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.CardTone
+import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.IconRef
 import com.together.newverse.ui.kit.ButtonVariant
 import com.together.newverse.ui.kit.KitState
@@ -19,8 +23,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,12 +69,7 @@ fun AddBuyerContactScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
             // Your ID section
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
-            ) {
+            KitCard(KitCardSpec("contacts-your-id", CardTone.Muted, raised = false, padding = CardPadding.None), {}) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -117,9 +114,7 @@ fun AddBuyerContactScreen(
             Spacer(Modifier.height(8.dp))
 
             // Add contact manually
-            Card(
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            KitCard(KitCardSpec("contacts-enter-id", raised = false, padding = CardPadding.None), {}) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)

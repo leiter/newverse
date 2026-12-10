@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.ButtonVariant
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.ActionButton
@@ -100,7 +103,7 @@ private fun CustomerDetailContent(
             colors = AssistChipDefaults.assistChipColors(disabledLabelColor = statusColor)
         )
 
-        Card(modifier = Modifier.fillMaxWidth()) {
+        KitCard(KitCardSpec("customer-detail-contact-section", raised = false, padding = CardPadding.None), {}) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -127,7 +130,7 @@ private fun CustomerDetailContent(
             }
         }
 
-        Card(modifier = Modifier.fillMaxWidth()) {
+        KitCard(KitCardSpec("customer-detail-orders-section", raised = false, padding = CardPadding.None), {}) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)

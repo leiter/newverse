@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.buy.components
 
+import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.kit.CardTone
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.ButtonVariant
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.ActionButton
@@ -9,11 +13,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,14 +44,7 @@ fun PendingInvitationsCard(
 ) {
     if (invitations.isEmpty()) return
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
+    KitCard(KitCardSpec("invitation-pending-title", CardTone.Primary, padding = CardPadding.None), {}) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -77,12 +71,7 @@ fun PendingInvitationsCard(
 
             invitations.forEach { invitation ->
                 val sellerName = invitation.sellerDisplayName.ifEmpty { invitation.sellerId }
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    )
-                ) {
+                KitCard(KitCardSpec("invitation-from", raised = false, padding = CardPadding.None), {}) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()

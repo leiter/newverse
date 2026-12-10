@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.common
 
+import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.kit.CardTone
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.ButtonVariant
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.ActionButton
@@ -24,8 +28,6 @@ import androidx.compose.foundation.verticalScroll
 import com.together.newverse.util.keyboardPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -160,12 +162,7 @@ fun LoginScreen(
         // Error Message Display
         authState.error?.let { errorMessage ->
             Spacer(modifier = Modifier.height(16.dp))
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            KitCard(KitCardSpec("login-error", CardTone.Negative, raised = false, padding = CardPadding.None), {}) {
                 Text(
                     text = errorMessage,
                     color = MaterialTheme.colorScheme.onErrorContainer,
@@ -385,12 +382,7 @@ fun LoginScreen(
         // Success Message (if needed)
         if (authState.isSuccess) {
             Spacer(modifier = Modifier.height(16.dp))
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            KitCard(KitCardSpec("login-success", CardTone.Primary, raised = false, padding = CardPadding.None), {}) {
                 Text(
                     text = stringResource(Res.string.login_success),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
