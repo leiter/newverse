@@ -1,5 +1,12 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.a11y.speakAs
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.InputKind
+import com.together.newverse.ui.kit.InputFieldSpec
+import com.together.newverse.ui.kit.InputField
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -285,18 +292,7 @@ private fun UiActionRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                OutlinedTextField(
-                    value = action.location.displayName(),
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text(stringResource(Res.string.seller_actions_location)) },
-                    trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { locationMenuOpen = true },
-                    singleLine = true,
-                    enabled = false
-                )
+                MenuField(stringResource(Res.string.seller_actions_location), action.location.displayName(), onOpen = { locationMenuOpen = true })
                 DropdownMenu(
                     expanded = locationMenuOpen,
                     onDismissRequest = { locationMenuOpen = false }
@@ -345,18 +341,7 @@ private fun UiActionRow(
         // together are the one question the seller is answering: where, and for whom.
         var audienceMenuOpen by remember { mutableStateOf(false) }
         Column {
-            OutlinedTextField(
-                value = action.audience.displayName(),
-                onValueChange = {},
-                readOnly = true,
-                label = { Text(stringResource(Res.string.seller_actions_audience)) },
-                trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { audienceMenuOpen = true },
-                singleLine = true,
-                enabled = false
-            )
+            MenuField(stringResource(Res.string.seller_actions_audience), action.audience.displayName(), onOpen = { audienceMenuOpen = true })
             DropdownMenu(
                 expanded = audienceMenuOpen,
                 onDismissRequest = { audienceMenuOpen = false }
@@ -379,20 +364,7 @@ private fun UiActionRow(
         if (action.kind.hasAction) {
             var persistenceMenuOpen by remember { mutableStateOf(false) }
             Column {
-                OutlinedTextField(
-                    value = action.persistence.displayName(),
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text(stringResource(Res.string.seller_actions_persistence)) },
-                    trailingIcon = {
-                        Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { persistenceMenuOpen = true },
-                    singleLine = true,
-                    enabled = false
-                )
+                MenuField(stringResource(Res.string.seller_actions_persistence), action.persistence.displayName(), onOpen = { persistenceMenuOpen = true })
                 DropdownMenu(
                     expanded = persistenceMenuOpen,
                     onDismissRequest = { persistenceMenuOpen = false }
@@ -416,26 +388,29 @@ private fun UiActionRow(
         // opening words of the text: enough to recognise the row by in a list, and
         // one field rather than two for a market trader to fill in.
         if (!isProse) {
-            OutlinedTextField(
-                value = action.label,
-                onValueChange = {
-                    onChange(action.copy(label = it.take(SellerUiAction.MAX_LABEL_LENGTH)))
-                },
-                label = { Text(stringResource(Res.string.seller_actions_label)) },
+            InputField(
+                InputFieldSpec(
+                    id = "action-label",
+                    label = stringResource(Res.string.seller_actions_label),
+                    value = action.label,
+                    maxLength = SellerUiAction.MAX_LABEL_LENGTH,
+                ),
+                onAction = { if (it is KitAction.TextChange) onChange(action.copy(label = it.text)) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
             )
         }
 
-        OutlinedTextField(
-            value = action.value,
-            onValueChange = { onChange(action.copy(value = it)) },
-            label = { Text(stringResource(valueLabel)) },
+        InputField(
+            InputFieldSpec(
+                id = "action-value",
+                label = stringResource(valueLabel),
+                value = action.value,
+                // An announcement is a sentence, so it gets room to be read while being
+                // typed. An address is one line by nature.
+                kind = if (isProse) InputKind.Multiline else InputKind.Text,
+            ),
+            onAction = { if (it is KitAction.TextChange) onChange(action.copy(value = it.text)) },
             modifier = Modifier.fillMaxWidth(),
-            // An announcement is a sentence, so it gets room to be read while being
-            // typed. An address is one line by nature.
-            singleLine = !isProse,
-            minLines = if (isProse) 2 else 1
         )
 
         // The answers, and how many of them a buyer may give. Below the question,
@@ -495,23 +470,22 @@ private fun ChoiceOptionsEditor(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                OutlinedTextField(
-                    value = option,
-                    onValueChange = { typed ->
+                InputField(
+                    InputFieldSpec(
+                        id = "action-option-$index",
+                        label = stringResource(Res.string.seller_actions_option_hint, index + 1),
+                        value = option,
                         // Capped where it is typed as well as where it is saved, so
                         // the seller finds out at the keyboard rather than at the
                         // refusal -- the same rule the buyer's field follows.
-                        val capped = typed.take(SellerUiAction.MAX_OPTION_LENGTH)
-                        onChange(
-                            action.copy(
-                                options = action.options.toMutableList()
-                                    .also { it[index] = capped }
-                            )
-                        )
+                        maxLength = SellerUiAction.MAX_OPTION_LENGTH,
+                    ),
+                    onAction = {
+                        if (it is KitAction.TextChange) {
+                            onChange(action.copy(options = action.options.toMutableList().also { o -> o[index] = it.text }))
+                        }
                     },
-                    label = { Text(stringResource(Res.string.seller_actions_option_hint, index + 1)) },
                     modifier = Modifier.weight(1f),
-                    singleLine = true
                 )
                 IconButton(
                     onClick = {
@@ -591,18 +565,7 @@ private fun ChoiceOptionsEditor(
         }
 
         Column {
-            OutlinedTextField(
-                value = action.selectionMode.displayName(),
-                onValueChange = {},
-                readOnly = true,
-                label = { Text(stringResource(Res.string.seller_actions_selection_mode)) },
-                trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { modeMenuOpen = true },
-                singleLine = true,
-                enabled = false
-            )
+            MenuField(stringResource(Res.string.seller_actions_selection_mode), action.selectionMode.displayName(), onOpen = { modeMenuOpen = true })
             DropdownMenu(
                 expanded = modeMenuOpen,
                 onDismissRequest = { modeMenuOpen = false }
@@ -752,4 +715,30 @@ private fun ActionLocation.displayName(): String = when (this) {
 private fun SelectionMode.displayName(): String = when (this) {
     SelectionMode.SINGLE -> stringResource(Res.string.seller_actions_selection_single)
     SelectionMode.MULTI -> stringResource(Res.string.seller_actions_selection_multi)
+}
+
+/**
+ * A read-only field that opens a menu. The field only shows label and value, and is
+ * silent; the layer over it takes the tap and is the one screen-reader stop, a
+ * dropdown named by both. (A disabled field made clickable was read as "disabled".)
+ */
+@Composable
+private fun MenuField(label: String, value: String, onOpen: () -> Unit) {
+    Box {
+        OutlinedTextField(
+            value = value,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(label) },
+            trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().clearAndSetSemantics { },
+        )
+        Box(
+            Modifier
+                .matchParentSize()
+                .clickable(role = Role.DropdownList, onClick = onOpen)
+                .speakAs("$label, $value")
+        )
+    }
 }
