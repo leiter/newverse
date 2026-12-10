@@ -315,7 +315,7 @@ Phase 3 builds a11y into the components; this phase proves it and fills the gaps
 ---
 
 ## Phase 5: server-driven screens (ON HOLD since 2026-12-09)
-**Status:** on hold, by decision. Screen templates are built from kit components and theme tokens, so designing them before Phase 3 exists would be guesswork that bends the kit. Nothing in Phases 1–4 depends on this phase.
+**Status:** its pick-up condition was met on 2026-12-10 (the buyer's home is built from kit parts). Next step, not started: target (1), `seller_ui_actions` rendered through the kit (`AppScaffold.kt` ~600–900: title prompt, announcement, collapsed-row icons, choice icon, published buttons/menu), starting with a `KitIntent` that generalises `ActionKind`. Was on hold, by decision. Screen templates are built from kit components and theme tokens, so designing them before Phase 3 exists would be guesswork that bends the kit. Nothing in Phases 1–4 depends on this phase.
 
 **Pick it up when** the first wave of the kit exists and the buyer's home screen is built from it. That home screen becomes the first template, cut from something real.
 
