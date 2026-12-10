@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.sell
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
+import com.together.newverse.ui.components.MenuField
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.together.newverse.ui.kit.CardPadding
 import com.together.newverse.ui.kit.CardTone
@@ -210,16 +213,7 @@ internal fun MarketEditDialog(
                 )
 
                 // Day picker
-                OutlinedTextField(
-                    value = dayOfWeek,
-                    onValueChange = { },
-                    label = { Text(stringResource(Res.string.market_day)) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { showDayPicker = true },
-                    readOnly = true,
-                    enabled = false
-                )
+                MenuField(stringResource(Res.string.market_day), dayOfWeek, onOpen = { showDayPicker = true })
 
                 // Day selection chips
                 if (showDayPicker) {
@@ -282,8 +276,11 @@ internal fun MarketEditDialog(
                 // Whether the round that goes with this market day exists at all. A
                 // buyer at a stall with this off can only collect — see
                 // `Fulfilment.forMarket`.
+                // The row is the switch: its text names it, and the whole row takes the tap.
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(value = allowsDelivery, role = Role.Switch, onValueChange = { allowsDelivery = it }),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -301,10 +298,7 @@ internal fun MarketEditDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Switch(
-                        checked = allowsDelivery,
-                        onCheckedChange = { allowsDelivery = it }
-                    )
+                    Switch(checked = allowsDelivery, onCheckedChange = null)
                 }
 
                 HorizontalDivider()

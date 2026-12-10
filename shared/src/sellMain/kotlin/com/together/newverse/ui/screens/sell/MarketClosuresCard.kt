@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.components.MenuField
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -170,16 +170,10 @@ fun MarketClosuresCard(
 
         if (markets.isNotEmpty()) {
             Column {
-                OutlinedTextField(
-                    value = markets.firstOrNull { it.id == marketInput }?.name ?: allMarkets,
-                    onValueChange = {},
-                    readOnly = true,
-                    enabled = false,
-                    label = { Text(stringResource(Res.string.closures_market)) },
-                    trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { marketMenuOpen = true }
+                MenuField(
+                    stringResource(Res.string.closures_market),
+                    markets.firstOrNull { it.id == marketInput }?.name ?: allMarkets,
+                    onOpen = { marketMenuOpen = true },
                 )
                 DropdownMenu(
                     expanded = marketMenuOpen,

@@ -427,8 +427,11 @@ internal fun OrderReminderCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
+            // The row is the switch: its text names it, and the whole row takes the tap.
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = settings.enabled, role = Role.Switch, onValueChange = onEnabledChange),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -436,7 +439,7 @@ internal fun OrderReminderCard(
                     text = stringResource(Res.string.order_reminder_enabled),
                     style = MaterialTheme.typography.bodyLarge
                 )
-                Switch(checked = settings.enabled, onCheckedChange = onEnabledChange)
+                Switch(checked = settings.enabled, onCheckedChange = null)
             }
 
             if (notificationsBlocked && settings.enabled) {

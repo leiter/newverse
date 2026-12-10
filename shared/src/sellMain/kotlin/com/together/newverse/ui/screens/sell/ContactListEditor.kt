@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.components.MenuField
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -116,18 +116,7 @@ private fun ContactRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                OutlinedTextField(
-                    value = contact.channel.displayName(),
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text(stringResource(Res.string.contact_channel)) },
-                    trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { channelMenuOpen = true },
-                    singleLine = true,
-                    enabled = false
-                )
+                MenuField(stringResource(Res.string.contact_channel), contact.channel.displayName(), onOpen = { channelMenuOpen = true })
                 DropdownMenu(
                     expanded = channelMenuOpen,
                     onDismissRequest = { channelMenuOpen = false }

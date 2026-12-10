@@ -1,8 +1,6 @@
 package com.together.newverse.ui.screens.sell
 
-import com.together.newverse.ui.a11y.speakAs
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.Role
+import com.together.newverse.ui.components.MenuField
 import com.together.newverse.ui.kit.KitAction
 import com.together.newverse.ui.kit.InputKind
 import com.together.newverse.ui.kit.InputFieldSpec
@@ -27,7 +25,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -715,30 +712,4 @@ private fun ActionLocation.displayName(): String = when (this) {
 private fun SelectionMode.displayName(): String = when (this) {
     SelectionMode.SINGLE -> stringResource(Res.string.seller_actions_selection_single)
     SelectionMode.MULTI -> stringResource(Res.string.seller_actions_selection_multi)
-}
-
-/**
- * A read-only field that opens a menu. The field only shows label and value, and is
- * silent; the layer over it takes the tap and is the one screen-reader stop, a
- * dropdown named by both. (A disabled field made clickable was read as "disabled".)
- */
-@Composable
-private fun MenuField(label: String, value: String, onOpen: () -> Unit) {
-    Box {
-        OutlinedTextField(
-            value = value,
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(label) },
-            trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().clearAndSetSemantics { },
-        )
-        Box(
-            Modifier
-                .matchParentSize()
-                .clickable(role = Role.DropdownList, onClick = onOpen)
-                .speakAs("$label, $value")
-        )
-    }
 }

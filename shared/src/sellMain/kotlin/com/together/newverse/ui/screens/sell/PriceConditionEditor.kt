@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.components.MenuField
 import com.together.newverse.ui.kit.PriceRow
 import com.together.newverse.ui.state.toPriceRowSpec
 import androidx.compose.foundation.clickable
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -462,16 +462,7 @@ private fun Picker(
     items: @Composable () -> Unit,
 ) {
     Column(modifier = modifier) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = {},
-            readOnly = true,
-            enabled = false,
-            label = { Text(label) },
-            trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
-            modifier = Modifier.fillMaxWidth().clickable { onOpenChange(true) },
-            singleLine = true
-        )
+        MenuField(label, value, onOpen = { onOpenChange(true) })
         DropdownMenu(expanded = open, onDismissRequest = { onOpenChange(false) }) { items() }
     }
 }
