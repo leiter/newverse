@@ -202,7 +202,8 @@ Component tokens are derived from semantic in code and added with each kit compo
 - Phase 4 started (2026-12-10):
   - `KitCatalogueA11yTest` checks every interactive node in the catalogue (so every kit component in every state), light and dark at 200 % text: touch area ≥ 48 dp and a spoken name. The kit passed; the catalogue's own switches did not and were fixed.
   - `Surface`-tone cards carry an `outlineVariant` hairline in both schemes (they had no edge in dark), and a disabled card's content fades to Material's disabled opacity (it looked enabled).
-- Next in Phase 4: font scale on the main screens, focus indicator and traversal, the screen-reader passes on both devices, `accessibility.md` coverage map, `ContactChannelUi.kt`.
+  - `accessibility.md` has a kit section (each component's built-in semantics, and the test that enforces them). `ContactChannelUi.kt` needed nothing: it is used (18 imports) and draws nothing; it names channels.
+- Next in Phase 4: font scale on the main screens, focus indicator and traversal, the screen-reader passes on both devices.
 
 **Tenant (build time):**
 - `TenantConfig`: tenant id, seller id per Firebase project, and the bundled default brand. It is generated from a single Gradle source into BuildKonfig.

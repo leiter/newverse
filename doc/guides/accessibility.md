@@ -1,10 +1,9 @@
 # Accessibility
 
-**Status:** current guidance; **coverage map below is incomplete** as of 2026-10-20.
-Components added since the map was written are not in it, and
-`ContactChannelUi.kt` has no accessibility semantics at all. Verified to have
-semantics: `MarketScopePicker`, `PriceConditionEditor`, `MarketClosuresCard`,
-`WalkInSaleDialog`. Treat the principles as binding and the map as a to-do.
+**Status:** current guidance. The kit section is current as of 2026-12-10 and is
+enforced by tests; the coverage map below is kept by hand. (`ContactChannelUi.kt`,
+once listed here as lacking semantics, draws nothing: it gives each contact channel
+the name a contact row is read by, and its icon.)
 
 Screen-reader support for the shared Compose UI (TalkBack on Android, VoiceOver on iOS).
 
@@ -56,6 +55,32 @@ Screen-reader support for the shared Compose UI (TalkBack on Android, VoiceOver 
 | `productPriceLabel(price, unit)` | `ui/a11y/ProductSemantics.kt` | "2,50 € pro kg" spoken phrase (replaces "2,50€ / kg"). |
 | `Modifier.productCardSemantics(description)` | `ui/a11y/ProductSemantics.kt` | Merge a card/row into one node with the given description. |
 
+## The kit
+
+`ui/kit` builds the semantics in, so a screen that uses a kit component gets them
+without deciding anything. Every interactive kit node is checked by
+`KitCatalogueA11yTest`, which renders the kit catalogue (every component in every
+state) in light, and in dark at 200 % text: a touch area of at least 48 × 48 dp and
+a name a screen reader can say. Each component's own render test checks its roles
+and states.
+
+| Component | What a screen reader gets |
+|---|---|
+| `ActionButton` | A button named by its label; while disabled, the `disabledReason` after it; while Loading, "loading" after it and no presses. The label wraps to three lines before it is cut. |
+| `KitCard` | Plain: nothing of its own. With `clickLabel`: one button stop, read as its `description` when it has one. With `selected`: a radio button, selected or not (and outlined). Folding: the header is a heading "Title (n)" and a button with expanded/collapsed state; its header action is a labelled button of its own. Loading: one "Loading" stop. Disabled: no tap, content faded. |
+| `InputField` | The label names the field; an error is set as the field's error and its text is a polite live region; a password has a labelled show/hide button; `maxLength` shows a counter; the icon is decorative. |
+| `KitDialog` | The title is a heading, so it is said first; the answers are `ActionButton`s. Loading ignores Back and outside taps and turns the other answers off. |
+| `StatusPill` | Read as its text; the colour only repeats it. |
+| `SectionHeader` | A heading, with its subtitle in the same stop; the icon is decorative. |
+| `StateView` | Title and message as one stop; Empty and Error are polite live regions, since they replace what was on screen; Loading is read by its title. |
+| `QuantityStepper` | A traversal group read amount, +, −; the unit is said with the field's label; the compact buttons keep a 48 dp touch area. |
+| `PriceRow` | The breakdown as one stop; nothing at all when nothing was adjusted. |
+| `ProductRow` | One stop: name, badge, price per unit; in selection mode, whether it is picked. |
+| `ProductHero` | One summary stop (name, badge, price, amount in the basket), then its own controls. |
+
+Test tags come from the spec id (`Component/id[/part]`, `Modifier.kitTag`) and are
+also Android resource ids, so Maestro finds the same names on both platforms.
+
 ## Status
 
 ### Coverage map
@@ -65,9 +90,9 @@ Screen-reader support for the shared Compose UI (TalkBack on Android, VoiceOver 
 | Product grid & hero (`MainScreenModern`) | `ModernProductCard`, `HeroProductCard`, `ProductSearchField`, `CategoryChips`, `SectionHeader` | — |
 | Favourites (`FavoritesScreen`) | `FavoriteProductCard` | — |
 | Product detail (`ProductDetailScreen`) | whole screen | — |
-| Profile (`CustomerProfileScreenModern`) | `ProfileHeaderCard`, `PersonalInfoCard`, `GemusedateCard` (+ `TimePickerField`), `DemoModeCard`, `PendingInvitationsCard`, `AccessStatusCard`, `LoginStatusCard`, `QuickActionsCard` | — |
+| Profile (`CustomerProfileScreenModern`, `ProfileIdentityCards`, `ProfileOrderingCards`, `ProfileAccessCards`) | `ProfileHeaderCard`, `PersonalInfoCard`, `GemusedateCard` (+ `TimePickerField`), `DemoModeCard`, `PendingInvitationsCard`, `AccessStatusCard`, `LoginStatusCard`, `QuickActionsCard` | — |
 | App chrome | `AppScaffold` top bar, `BuyerBottomBar` (+ nav rail) | — |
-| Basket (`BasketScreen`) | `BasketItemCard`, `BasketTotalCard`, `BasketEmptyCard`, `OrderInfoCard`, `BasketStatusMessages`, `DateOption` / `ResolutionOption` / `MergeConflictItem`, all five basket dialogs, `BasketContent` / `BasketTwoPane` traversal | — |
+| Basket (`BasketScreen`, `BasketTwoPane`, `BasketItemCards`, `BasketOrderInfo`, `BasketDateDialogs`, `BasketMergeDialogs`) | `BasketItemCard`, `BasketTotalCard`, `BasketEmptyCard`, `OrderInfoCard`, `BasketStatusMessages`, `DateOption` / `ResolutionOption` (kit option cards) / `MergeConflictItem`, all five basket dialogs, `BasketContent` / `BasketTwoPane` traversal | — |
 | Pickup-time editor | `TimePickerDialog` | — |
 | Account dialogs (`components/`) | `ConnectionConfirmDialog`, `DeleteAccountDialog`, `EmailLinkingDialog`, `LinkAccountDialog`, `LogoutWarningDialog` | announce-on-open pane title (framework-limited, see below) |
 | Order history (`OrderHistoryScreen`) | order card, count header, empty & error states, merge dialog | — |
