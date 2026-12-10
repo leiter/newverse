@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.state.OrderStanding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -163,7 +164,7 @@ private fun OrderDetailContent(
             DetailSection(title = stringResource(Res.string.order_information)) {
                 DetailRow(
                     label = stringResource(Res.string.order_status),
-                    value = buyerFacingStatus(daysUntilPickup, canEdit)
+                    value = stringResource(OrderStanding.of(daysUntilPickup, canEdit).label)
                 )
                 DetailRow(
                     label = stringResource(Res.string.pickup_date),
@@ -440,20 +441,6 @@ private fun DetailDraftOverwriteDialog(
             }
         }
     )
-}
-
-/**
- * What the status badge on the history row says, in words a buyer uses: where this
- * order stands relative to its own pickup day, not which lifecycle enum it holds.
- */
-@Composable
-private fun buyerFacingStatus(daysUntilPickup: Long, canEdit: Boolean): String = when {
-    daysUntilPickup < 0 -> stringResource(Res.string.order_status_picked_up)
-    daysUntilPickup == 0L -> stringResource(Res.string.basket_today)
-    daysUntilPickup == 1L -> stringResource(Res.string.basket_tomorrow)
-    daysUntilPickup <= 3 -> stringResource(Res.string.order_status_soon)
-    canEdit -> stringResource(Res.string.order_status_editable)
-    else -> stringResource(Res.string.order_status_scheduled)
 }
 
 /** Calendar days to the pickup day, not hours — the row counts the same way. */

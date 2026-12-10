@@ -1,5 +1,10 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.PillSize
+import com.together.newverse.ui.kit.PillTone
+import com.together.newverse.ui.kit.StatusPill
+import com.together.newverse.ui.kit.StatusPillSpec
+import com.together.newverse.ui.state.OrderStanding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -280,13 +285,8 @@ private fun OrderHistoryCard(
     val itemCountText = formatString(stringResource(Res.string.format_item_count), itemCount)
     val totalLabel = stringResource(Res.string.label_total_plain)
     val priceText = "${totalPrice.formatPrice()} €"
-    val statusText = when {
-        daysUntilPickup < 0 -> stringResource(Res.string.order_status_picked_up)
-        daysUntilPickup == 0L -> stringResource(Res.string.basket_today)
-        daysUntilPickup == 1L -> stringResource(Res.string.basket_tomorrow)
-        daysUntilPickup <= 3 -> stringResource(Res.string.order_status_soon)
-        else -> if (canEdit) stringResource(Res.string.order_status_editable) else stringResource(Res.string.order_status_scheduled)
-    }
+    val standing = OrderStanding.of(daysUntilPickup, canEdit)
+    val statusText = stringResource(standing.label)
 
     // Demo orders are kept locally (or in demo_orders/) and are not binding, so
     // they stay distinguishable from real ones in the history.
@@ -345,44 +345,11 @@ private fun OrderHistoryCard(
                     )
                     if (order.origin.isDemo) {
                         Spacer(modifier = Modifier.height(4.dp))
-                        Surface(
-                            shape = RoundedCornerShape(20.dp),
-                            color = MaterialTheme.colorScheme.tertiaryContainer
-                        ) {
-                            Text(
-                                text = demoText,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                            )
-                        }
+                        StatusPill(StatusPillSpec("demo-${order.id}", demoText, PillTone.Highlight, PillSize.Small))
                     }
                 }
 
-                // Status badge
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = when {
-                        daysUntilPickup < 0 -> MaterialTheme.colorScheme.surfaceVariant
-                        daysUntilPickup == 0L -> MaterialTheme.colorScheme.tertiaryContainer
-                        daysUntilPickup <= 3 -> MaterialTheme.colorScheme.errorContainer
-                        else -> MaterialTheme.colorScheme.primaryContainer
-                    }
-                ) {
-                    Text(
-                        text = statusText,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = when {
-                            daysUntilPickup < 0 -> MaterialTheme.colorScheme.onSurfaceVariant
-                            daysUntilPickup == 0L -> MaterialTheme.colorScheme.onTertiaryContainer
-                            daysUntilPickup <= 3 -> MaterialTheme.colorScheme.onErrorContainer
-                            else -> MaterialTheme.colorScheme.onPrimaryContainer
-                        },
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                    )
-                }
+                StatusPill(StatusPillSpec(order.id, statusText, standing.tone))
             }
 
             Spacer(modifier = Modifier.height(12.dp))
