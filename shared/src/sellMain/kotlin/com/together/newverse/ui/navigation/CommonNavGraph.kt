@@ -3,7 +3,6 @@ package com.together.newverse.ui.navigation
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
-import com.together.newverse.ui.MainScreenModern
 import com.together.newverse.ui.screens.common.*
 import com.together.newverse.ui.state.AuthMode
 import com.together.newverse.ui.state.MainScreenState
@@ -27,14 +26,11 @@ fun NavGraphBuilder.commonNavGraph(
     onAction: (SellAction) -> Unit
 ) {
     // Home/Main Screen
-    composable(NavRoutes.Home.route) {
-        // Sell app uses Overview as start destination; Home route is unused
-        // but must compile for shared CommonNavGraph structure
-        MainScreenModern(
-            state = MainScreenState(),
-            onAction = onAction
-        )
-    }
+    // The sell app starts at Overview and never opens Home. The route stays so a
+    // stray navigation to it lands on an empty screen instead of crashing; the
+    // buyer's home screen that was drawn here (with its own copy of the hero card)
+    // was never reachable and is gone (branch humus, Phase 3).
+    composable(NavRoutes.Home.route) { }
 
     // Common Screens
     composable(NavRoutes.About.route) {

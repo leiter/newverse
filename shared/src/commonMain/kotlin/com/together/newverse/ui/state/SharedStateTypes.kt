@@ -763,6 +763,21 @@ data class MainScreenState(
     fun priceOf(article: Article): ResolvedPrice = resolvePrice(article, pricing)
 
     /**
+     * The ordering panel for the selected article, or null when none is selected.
+     * Matches the basket line by id (an order's key) or productId (a fresh add).
+     */
+    val heroSpec: com.together.newverse.ui.kit.ProductHeroSpec?
+        get() = selectedArticle?.let { article ->
+            val line = basketItems.find { it.id == article.id || it.productId == article.id }
+            article.toHeroSpec(
+                price = priceOf(article),
+                amount = selectedQuantity,
+                amountInBasket = line?.amountCount,
+                favourite = article.id in favouriteArticles,
+            )
+        }
+
+    /**
      * The catalogue after everything the buyer has asked for, narrowed in one place.
      *
      * Four stages that each only ever remove, applied in a fixed order so the result

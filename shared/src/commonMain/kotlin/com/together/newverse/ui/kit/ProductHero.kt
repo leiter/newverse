@@ -1,4 +1,4 @@
-package com.together.newverse.ui.mainscreen
+package com.together.newverse.ui.kit
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -71,9 +71,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalDensity
-import com.together.newverse.domain.model.Article
+import com.together.newverse.domain.model.BadgeKey
 import com.together.newverse.domain.model.ArticleScarcity
-import com.together.newverse.domain.model.ResolvedPrice
+import com.together.newverse.ui.components.HeroProductCardSkeleton
+import kotlinx.serialization.Serializable
 import com.together.newverse.ui.a11y.productPriceLabel
 import com.together.newverse.ui.components.NoTextSelectionMenu
 import com.together.newverse.ui.components.ProductImage
@@ -86,40 +87,88 @@ import newverse.shared.generated.resources.product_scarcity_limited
 import newverse.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
-@Composable
-internal fun HeroProductCard(
-    product: Article,
-    /**
-     * What this article costs at the market in context — `MainScreenState.priceOf`.
-     * Not `product.price`: this card is where the buyer reads the price they are
-     * about to be charged, and it quoted the base price instead.
-     */
-    price: ResolvedPrice,
-    quantity: Double,
-    originalQuantity: Double,
-    isInBasket: Boolean,
-    isFavourite: Boolean,
-    onQuantityChange: (Double) -> Unit,
-    /**
-     * The amount field gained or lost focus. Raised so the top bar can offer the
-     * basket while the number pad covers the one in the bottom bar.
-     */
-    onQuantityFocusChange: (Boolean) -> Unit = {},
-    onAddToCart: () -> Unit,
-    onRemoveFromBasket: () -> Unit,
-    onToggleFavourite: () -> Unit,
-    onNavigateToDetail: () -> Unit = {},
-    modifier: Modifier = Modifier,
+
+/**
+ * The ordering panel for one article (doc/plans/humus-branch.md, Phase 3): what the
+ * buyer is about to order, how much, and what it costs. Plain data, projected from
+ * an article by `Article.toHeroSpec`; prices are already the ones charged at the
+ * buyer's market.
+ */
+@Serializable
+data class ProductHeroSpec(
+    /** The article's id; also the component id in tags and actions. */
+    val id: String,
+    val name: String,
+    val imageUrl: String = "",
+    val badge: BadgeKey? = null,
+    val unit: String,
+    /** What one [unit] costs, gross, at the buyer's market. */
+    val unitPrice: Double,
+    val scarcity: ArticleScarcity = ArticleScarcity.UNKNOWN,
+    /** Can be ordered now; when not, the card says so and adding is off. */
+    val sellable: Boolean = true,
+    /** The amount entered. */
+    val amount: Double = 0.0,
+    /** What the basket holds of it, or null when it is not in the basket. */
+    val amountInBasket: Double? = null,
+    val favourite: Boolean = false,
 ) {
+    val inBasket: Boolean get() = amountInBasket != null
+
+    /** Entered by weight in a field; by the piece also with − and +. */
+    val weightBased: Boolean get() = unit.lowercase() in WEIGHT_UNITS
+}
+
+private val WEIGHT_UNITS = setOf("kg", "g", "kilogramm", "gramm")
+
+/** The component name in tags: `ProductHero/{articleId}[/part]`. */
+const val PRODUCT_HERO = "ProductHero"
+private const val COMPONENT = PRODUCT_HERO
+
+/** The parts of a [ProductHero] that report actions; also the last segment of their tags. */
+const val PART_ADD = "add"
+const val PART_REMOVE = "remove"
+const val PART_AMOUNT = "amount"
+const val PART_INCREASE = "increase"
+const val PART_DECREASE = "decrease"
+const val PART_FAVOURITE = "favourite"
+const val PART_DETAILS = "details"
+
+@Composable
+fun ProductHero(
+    spec: ProductHeroSpec,
+    onAction: (KitAction) -> Unit,
+    modifier: Modifier = Modifier,
+    state: KitState = KitState.Ready,
+) {
+    if (state == KitState.Loading) {
+        // One stop that says "loading", instead of a run of unlabelled shapes.
+        val loading = stringResource(Res.string.a11y_kit_loading)
+        HeroProductCardSkeleton(
+            modifier.kitTag(COMPONENT, spec.id).clearAndSetSemantics { contentDescription = loading }
+        )
+        return
+    }
+    val id = spec.id
+    val quantity = spec.amount
+    val originalQuantity = spec.amountInBasket ?: 0.0
+    val isInBasket = spec.inBasket
+    val isFavourite = spec.favourite
+    val onQuantityChange: (Double) -> Unit = { onAction(KitAction.ValueChange(id, PART_AMOUNT, it)) }
+    val onQuantityFocusChange: (Boolean) -> Unit = { onAction(KitAction.Focus(id, PART_AMOUNT, it)) }
+    val onAddToCart: () -> Unit = { onAction(KitAction.Invoke(id, PART_ADD)) }
+    val onRemoveFromBasket: () -> Unit = { onAction(KitAction.Invoke(id, PART_REMOVE)) }
+    val onToggleFavourite: () -> Unit = { onAction(KitAction.Toggle(id, PART_FAVOURITE, !spec.favourite)) }
+    val onNavigateToDetail: () -> Unit = { onAction(KitAction.Invoke(id, PART_DETAILS)) }
     // Whether this article can be ordered at all. The selection is kept on sale by
     // `loadMainScreenArticles`, so this should always be true — it is here because the
     // card must not be the thing that offers an order checkout would refuse, whatever
     // put the article in front of it. An unavailable hero says so and its add button
     // goes off, rather than filling a basket that fails at the till.
-    val isSellable = product.available
+    val isSellable = spec.sellable && state == KitState.Ready
 
     // Helper function to check if unit is weight-based
-    val isWeightBased = product.unit.lowercase() in listOf("kg", "g", "kilogramm", "gramm")
+    val isWeightBased = spec.weightBased
 
     // onFocusChanged does not necessarily fire when the field is removed rather
     // than blurred -- another product selected, the screen left -- and a flag left
@@ -141,7 +190,7 @@ internal fun HeroProductCard(
     // goes through the same path, so the caret is put at the end on every rebuild:
     // without that it would fall back to offset 0 and the second digit typed would
     // appear in front of the first.
-    var quantityField by remember(quantity, product.id) {
+    var quantityField by remember(quantity, spec.id) {
         val text = formatQuantity(quantity, isWeightBased)
         mutableStateOf(TextFieldValue(text, TextRange(text.length)))
     }
@@ -179,42 +228,42 @@ internal fun HeroProductCard(
     // --- Accessibility labels ---------------------------------------------------
     // One spoken summary for the whole card: name, price per unit, and — once an
     // amount is chosen — the running total and the amount itself.
-    val priceLabel = productPriceLabel(price.gross, product.unit)
+    val priceLabel = productPriceLabel(spec.unitPrice, spec.unit)
     val scarcityLabel = when {
         // "nicht mehr verfügbar" outranks any band: a withdrawn article is not
         // "running low", and the band would read as an invitation to hurry.
         !isSellable -> stringResource(Res.string.basket_item_unavailable)
-        product.scarcity == ArticleScarcity.LAST_FEW ->
+        spec.scarcity == ArticleScarcity.LAST_FEW ->
             stringResource(Res.string.product_scarcity_last_few)
-        product.scarcity == ArticleScarcity.LIMITED ->
+        spec.scarcity == ArticleScarcity.LIMITED ->
             stringResource(Res.string.product_scarcity_limited)
         // Nothing to say about an article nobody is running out of, or one the
         // seller has not gated on stock at all.
         else -> null
     }
-    val badgeLabel = product.badge?.let { stringResource(it.labelRes()) }
+    val badgeLabel = spec.badge?.let { stringResource(it.labelRes()) }
     val cardSummary = buildString {
         badgeLabel?.let { append(it); append(", ") }
-        append(product.productName)
+        append(spec.name)
         append(", ")
         append(priceLabel)
         // Said early, before the price of something that may not be there.
         scarcityLabel?.let { append(", "); append(it) }
         if (quantity > 0.0) {
-            val total = price.gross * quantity
+            val total = spec.unitPrice * quantity
             append(", ")
             append(formatString(stringResource(Res.string.a11y_hero_total), total.formatPrice()))
             append(", ")
             append(
                 formatString(
                     stringResource(Res.string.a11y_hero_amount),
-                    "${formatQuantity(quantity, isWeightBased)} ${product.unit}"
+                    "${formatQuantity(quantity, isWeightBased)} ${spec.unit}"
                 )
             )
         }
     }
     val quantityFieldLabel = if (isWeightBased) {
-        formatString(stringResource(Res.string.cd_quantity_input_unit), product.unit)
+        formatString(stringResource(Res.string.cd_quantity_input_unit), spec.unit)
     } else {
         stringResource(Res.string.cd_quantity_input)
     }
@@ -230,7 +279,7 @@ internal fun HeroProductCard(
     val chooseAmountReason = stringResource(Res.string.a11y_reason_choose_amount)
     val noChangesReason = stringResource(Res.string.a11y_reason_no_changes)
 
-    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth().kitTag(COMPONENT, id)) {
         // Responsive sizing based on screen width
         val isCompact = maxWidth < 400.dp
         val imageSize = if (isCompact) 80.dp else 100.dp
@@ -279,7 +328,7 @@ internal fun HeroProductCard(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 // Heard in the card summary, so silent here.
-                                product.badge?.let { badge ->
+                                spec.badge?.let { badge ->
                                     ArticleBadgeChip(badge, Modifier.clearAndSetSemantics { })
                                 }
 
@@ -287,6 +336,7 @@ internal fun HeroProductCard(
                                     onClick = onToggleFavourite,
                                     modifier = Modifier
                                         .size(32.dp)
+                                        .kitTag(COMPONENT, id, PART_FAVOURITE)
                                         .semantics {
                                             traversalIndex = 6f
                                             stateDescription = favouriteState
@@ -304,6 +354,7 @@ internal fun HeroProductCard(
                                     onClick = onNavigateToDetail,
                                     modifier = Modifier
                                         .size(32.dp)
+                                        .kitTag(COMPONENT, id, PART_DETAILS)
                                         .semantics { traversalIndex = 7f }
                                 ) {
                                     Icon(
@@ -328,7 +379,7 @@ internal fun HeroProductCard(
                                     }
                             ) {
                                 Text(
-                                    text = product.productName,
+                                    text = spec.name,
                                     style = MaterialTheme.typography.headlineSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
@@ -354,7 +405,7 @@ internal fun HeroProductCard(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Text(
-                                        text = "${price.gross.formatPrice()}€ / ${product.unit}",
+                                        text = "${spec.unitPrice.formatPrice()}€ / ${spec.unit}",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -365,7 +416,7 @@ internal fun HeroProductCard(
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
-                                        val totalPrice = price.gross * quantity
+                                        val totalPrice = spec.unitPrice * quantity
                                         Text(
                                             text = "${totalPrice.formatPrice()}€",
                                             style = MaterialTheme.typography.titleMedium,
@@ -401,7 +452,7 @@ internal fun HeroProductCard(
                         // traversalIndex 7 already names this action for a screen
                         // reader, and a second unlabelled stop would only be noise.
                         ProductImage(
-                            url = product.imageUrl,
+                            url = spec.imageUrl,
                             modifier = Modifier
                                 .size(imageSize)
                                 .pointerInput(Unit) {
@@ -471,6 +522,7 @@ internal fun HeroProductCard(
                                             },
                                             modifier = Modifier
                                                 .size(36.dp)
+                                                .kitTag(COMPONENT, id, PART_DECREASE)
                                                 .semantics {
                                                     traversalIndex = 3f
                                                     contentDescription = decreaseLabel
@@ -552,6 +604,7 @@ internal fun HeroProductCard(
                                                     .fillMaxWidth()
                                                     .padding(horizontal = 4.dp)
                                                     .focusRequester(quantityFocusRequester)
+                                                    .kitTag(COMPONENT, id, PART_AMOUNT)
                                                     .onFocusChanged { onQuantityFocusChange(it.isFocused) }
                                                     .semantics {
                                                         contentDescription = quantityFieldLabel
@@ -566,7 +619,7 @@ internal fun HeroProductCard(
                                         Spacer(modifier = Modifier.width(4.dp))
 
                                         Text(
-                                            text = product.unit,
+                                            text = spec.unit,
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             fontWeight = FontWeight.Medium,
@@ -590,6 +643,7 @@ internal fun HeroProductCard(
                                             },
                                             modifier = Modifier
                                                 .size(36.dp)
+                                                .kitTag(COMPONENT, id, PART_INCREASE)
                                                 .semantics {
                                                     traversalIndex = 2f
                                                     contentDescription = increaseLabel
@@ -616,6 +670,7 @@ internal fun HeroProductCard(
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier
                                     .height(44.dp)
+                                    .kitTag(COMPONENT, id, PART_ADD)
                                     .semantics {
                                         traversalIndex = 4f
                                         contentDescription =
@@ -646,6 +701,7 @@ internal fun HeroProductCard(
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier
                                     .height(44.dp)
+                                    .kitTag(COMPONENT, id, PART_ADD)
                                     .semantics {
                                         traversalIndex = 4f
                                         contentDescription =
@@ -673,6 +729,7 @@ internal fun HeroProductCard(
                                 },
                                 modifier = Modifier
                                     .size(44.dp)
+                                    .kitTag(COMPONENT, id, PART_REMOVE)
                                     .semantics { traversalIndex = 5f }
                             ) {
                                 Icon(

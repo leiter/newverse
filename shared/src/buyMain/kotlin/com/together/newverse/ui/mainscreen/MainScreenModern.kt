@@ -1,5 +1,15 @@
 package com.together.newverse.ui.mainscreen
 
+import com.together.newverse.ui.components.ProductCardSkeleton
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.ProductHero
+import com.together.newverse.ui.kit.ProductHeroSpec
+import com.together.newverse.ui.kit.PART_ADD
+import com.together.newverse.ui.kit.PART_AMOUNT
+import com.together.newverse.ui.kit.PART_DETAILS
+import com.together.newverse.ui.kit.PART_FAVOURITE
+import com.together.newverse.ui.kit.PART_REMOVE
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
@@ -386,34 +396,29 @@ private fun HeroSection(
     onNavigateToProductDetail: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val selectedProduct = state.selectedArticle
+    val hero = state.heroSpec
     Box(modifier = modifier) {
-        if (state.isLoading && selectedProduct == null) {
-            HeroProductCardSkeleton()
-        } else {
-            selectedProduct?.let { product ->
-                // Match by id (Firebase key when loaded from order) or productId
-                // (Firebase key when freshly added)
-                val basketItem = state.basketItems.find {
-                    it.id == product.id || it.productId == product.id
+        if (state.isLoading && hero == null) {
+            ProductHero(
+                spec = ProductHeroSpec(id = "loading", name = "", unit = "", unitPrice = 0.0),
+                onAction = {},
+                state = KitState.Loading,
+            )
+        } else if (hero != null) {
+            ProductHero(spec = hero, onAction = { action ->
+                // The one place a hero action becomes a buy action.
+                when (action.part) {
+                    PART_AMOUNT -> when (action) {
+                        is KitAction.ValueChange -> onAction(BuyMainScreenAction.UpdateQuantity(action.value))
+                        is KitAction.Focus -> onAction(BuyMainScreenAction.SetQuantityInputFocused(action.focused))
+                        else -> Unit
+                    }
+                    PART_ADD -> onAction(BuyMainScreenAction.AddToCart)
+                    PART_REMOVE -> onAction(BuyMainScreenAction.RemoveFromBasket)
+                    PART_FAVOURITE -> onAction(BuyMainScreenAction.ToggleFavourite(action.id))
+                    PART_DETAILS -> onNavigateToProductDetail(action.id)
                 }
-                HeroProductCard(
-                    product = product,
-                    price = state.priceOf(product),
-                    quantity = state.selectedQuantity,
-                    originalQuantity = basketItem?.amountCount ?: 0.0,
-                    isInBasket = basketItem != null,
-                    isFavourite = state.favouriteArticles.contains(product.id),
-                    onQuantityChange = { onAction(BuyMainScreenAction.UpdateQuantity(it)) },
-                    onQuantityFocusChange = {
-                        onAction(BuyMainScreenAction.SetQuantityInputFocused(it))
-                    },
-                    onAddToCart = { onAction(BuyMainScreenAction.AddToCart) },
-                    onRemoveFromBasket = { onAction(BuyMainScreenAction.RemoveFromBasket) },
-                    onToggleFavourite = { onAction(BuyMainScreenAction.ToggleFavourite(product.id)) },
-                    onNavigateToDetail = { onNavigateToProductDetail(product.id) }
-                )
-            }
+            })
         }
     }
 }

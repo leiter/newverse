@@ -1473,4 +1473,5 @@
     <string name="product_badge_offer">Offer</string>
     <string name="product_badge_label">Label</string>
     <string name="product_badge_none">None</string>
+    <string name="a11y_kit_loading">Loading</string>
 </resources>

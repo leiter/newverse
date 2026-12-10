@@ -1,4 +1,4 @@
-package com.together.newverse.ui.mainscreen
+package com.together.newverse.ui.kit
 
 /**
  * Formats quantity for display based on whether it's weight-based or piece-based
