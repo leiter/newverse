@@ -188,7 +188,7 @@ Component tokens are derived from semantic in code and added with each kit compo
   - `StatusPill(spec)` with `PillTone` (Neutral, Primary, Highlight, Urgent: container pairs the theme checks) and two sizes. `OrderStanding.of(daysUntilPickup, canEdit)` is the one buyer-facing status rule with its label and tone (tested); the history row's badge and demo marker are pills, and the order detail reads the same rule instead of its own copy.
   - `ActionButton(spec, onAction)` (Primary, Secondary, Text, Negative, NegativeSecondary; a `disabledReason` said after the label; Loading shows a spinner and says so) and `KitDialog(spec, onAction)` (a heading title, answers as `ActionButtonSpec`s reported as `Invoke(dialogId, buttonId)`, `dismiss` for outside/Back).
   - First screen migrated: **OrderHistoryScreen** (659 → 548 lines). Loading, error and empty are `StateView`s (the error in words, from `ErrorType.of(e)`, which its two loaders now set instead of GENERAL), card buttons `ActionButton`s, its three dialogs `KitDialog`s. Checked live and with `fault orders:denied`.
-- Next: the rest of the first wave ( `StatusPill`, `ActionButton`…), then the screen migrations, `OrderHistoryScreen` first.
+- Next: `KitCard`, `InputField`, `PriceRow`/`ProductRow`; then the screen migrations in order: sell `OrdersScreen`, the `ProductDetailScreen`s, `SellerProfileScreen`, `CustomerProfileScreenModern`, `BasketScreen`. The kit catalogue debug screen when the first wave is complete.
 
 **Tenant (build time):**
 - `TenantConfig`: tenant id, seller id per Firebase project, and the bundled default brand. It is generated from a single Gradle source into BuildKonfig.
