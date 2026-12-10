@@ -96,7 +96,13 @@
     <string name="format_price_euro">%s€</string>
     <string name="format_price_per_unit">%s€/%s</string>
     <string name="format_item_count">%d Artikel</string>
-    <string name="format_product_count">%d Produkte</string>
+    <plurals name="order_product_count">
+        <item quantity="one">%1$d Produkt</item>
+        <item quantity="other">%1$d Produkte</item>
+    </plurals>
+    <!-- An order's pickup: %1$s = date, %2$s = time -->
+    <string name="order_pickup_on">Abholung %1$s um %2$s Uhr</string>
+    <string name="order_date_at">%1$s um %2$s Uhr</string>
     <string name="format_quantity">x %s</string>
     <string name="format_order_id">Bestellung #%s</string>
     <string name="format_note">Hinweis: %s</string>

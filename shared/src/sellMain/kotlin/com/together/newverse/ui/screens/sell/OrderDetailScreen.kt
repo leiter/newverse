@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens.sell
 
+import newverse.shared.generated.resources.order_date_at
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -277,7 +278,7 @@ private fun OrderDetailContent(order: Order, pickupSection: @Composable () -> Un
                 )
                 OrderDetailRow(
                     label = stringResource(Res.string.pickup_date),
-                    value = order.getFormattedPickupDateAndTime()
+                    value = order.pickupDateAndTime().let { (date, time) -> stringResource(Res.string.order_date_at, date, time) }
                 )
                 OrderDetailRow(
                     label = stringResource(Res.string.order_status),

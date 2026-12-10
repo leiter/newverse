@@ -222,11 +222,10 @@ data class Order(
     }
 
     /**
-     * Get formatted pickup date and time
-     * Format: "Abholung DD.MM.YYYY um HH:MM Uhr"
-     * Based on universe project's toPickUpText() extension
+     * The pickup's date ("DD.MM.YYYY") and time ("HH:MM"), without words: a screen
+     * puts them into its own localized sentence (`order_pickup_on`, `order_date_at`).
      */
-    fun getFormattedPickupDateAndTime(): String {
+    fun pickupDateAndTime(): Pair<String, String> {
         val instant = Instant.fromEpochMilliseconds(pickUpDate)
         val localDateTime = instant.toLocalDateTime(TimeZone.currentSystemDefault())
 
@@ -236,7 +235,7 @@ data class Order(
         val hour = localDateTime.hour.toString().padStart(2, '0')
         val minute = localDateTime.minute.toString().padStart(2, '0')
 
-        return "Abholung $day.$month.$year um $hour:$minute Uhr"
+        return "$day.$month.$year" to "$hour:$minute"
     }
 
     /**

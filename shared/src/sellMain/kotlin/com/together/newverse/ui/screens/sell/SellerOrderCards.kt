@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.sell
 
+import newverse.shared.generated.resources.order_pickup_on
+import newverse.shared.generated.resources.order_product_count
+import org.jetbrains.compose.resources.pluralStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,7 +45,6 @@ import newverse.shared.generated.resources.a11y_open_order_details
 import newverse.shared.generated.resources.a11y_state_collapsed
 import newverse.shared.generated.resources.a11y_state_expanded
 import newverse.shared.generated.resources.a11y_toggle_order
-import newverse.shared.generated.resources.format_product_count
 import newverse.shared.generated.resources.fulfilment_address_missing
 import newverse.shared.generated.resources.fulfilment_delivery
 import newverse.shared.generated.resources.order_delivery_name_stated
@@ -83,7 +85,8 @@ internal fun CancelledOrdersCard(
         )
         HorizontalDivider()
         orders.forEach { order ->
-            val line = "${order.buyerProfile.displayName}, ${order.getFormattedPickupDateAndTime()}"
+            val pickup = pickupLine(order)
+            val line = "${order.buyerProfile.displayName}, $pickup"
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -102,7 +105,7 @@ internal fun CancelledOrdersCard(
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    text = order.getFormattedPickupDateAndTime(),
+                    text = pickup,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -132,7 +135,8 @@ internal fun SellerOrderCard(
     val isOpen = order.pickUpDate > now && !isCancelled
 
     val cancelledLabel = stringResource(Res.string.order_status_cancelled)
-    val productCountLabel = formatString(stringResource(Res.string.format_product_count), order.articles.size)
+    val productCountLabel = pluralStringResource(Res.plurals.order_product_count, order.articles.size, order.articles.size)
+    val pickup = pickupLine(order)
     val openLabel = stringResource(Res.string.a11y_open_order_details)
     val toggleLabel = stringResource(Res.string.a11y_toggle_order)
     val stateLabel = stringResource(if (expanded) Res.string.a11y_state_expanded else Res.string.a11y_state_collapsed)
@@ -166,7 +170,7 @@ internal fun SellerOrderCard(
         append(", "); append(productCountLabel)
         collectorLine?.let { append(", "); append(it) }
         order.statedPickupPhone?.let { append(", "); append(it) }
-        append(", "); append(order.getFormattedPickupDateAndTime())
+        append(", "); append(pickup)
         pickupTimeLine?.let { append(", "); append(it) }
         if (order.message.isNotEmpty()) { append(", "); append(order.message) }
         order.articles.forEach { product -> append(", "); append(product.getFormattedAmount()); append(" "); append(product.productName) }
@@ -231,7 +235,7 @@ internal fun SellerOrderCard(
         }
 
         Text(
-            text = order.getFormattedPickupDateAndTime(),
+            text = pickupLine(order),
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = d.spacing.s)
@@ -294,4 +298,11 @@ private fun OrderedProductLine(product: OrderedProduct) {
         Text(text = product.getFormattedAmount(), style = MaterialTheme.typography.bodyLarge)
         Text(text = product.productName, style = MaterialTheme.typography.titleMedium)
     }
+}
+
+/** "Abholung 05.11.2023 um 17:00 Uhr" / "Pickup 05.11.2023 at 17:00". */
+@Composable
+internal fun pickupLine(order: Order): String {
+    val (date, time) = order.pickupDateAndTime()
+    return stringResource(Res.string.order_pickup_on, date, time)
 }
