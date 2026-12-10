@@ -97,6 +97,7 @@ fun ProductRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .focusRing(RoundedCornerShape(d.radius.m))
                 .kitTag(PRODUCT_ROW, spec.id)
                 .combinedClickable(
                     enabled = enabled,

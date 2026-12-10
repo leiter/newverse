@@ -206,7 +206,8 @@ Component tokens are derived from semantic in code and added with each kit compo
   - Font scale, checked at 200 % on the seller emulator and at iOS's largest size on the buyer simulator. Fixed: every text style hyphenates (`Hyphens.Auto`, `LineBreak.Paragraph`), so "Feigen-bananen" instead of "Feigenbana / nen" (Android only: Compose on iOS ignores it, a platform limit); bottom-bar and rail labels stay on one line and grow to 130 % at most (`NavBarLabel`; iOS's own tab bar does not scale at all; the full name is still spoken); the seller's three stat cards and the buyer hero's stepper and button stack once the text is large (`isLargeText()`, ≥ 150 %); the hero's stepper and buttons have a minimum height instead of a fixed 44 dp.
   - The hero's badge, favourite and info row wraps (`FlowRow`); at iOS's largest size the info button had been pushed out of the card.
   - The checkout dialog's pickup/delivery chips wrap ("Lieferung" broke mid-word on the iPhone SE even at default size), and the home search placeholder keeps to one line (it was cut in half at iOS's largest size).
-- Next in Phase 4: focus indicator and traversal, the screen-reader passes on both devices.
+  - Focus indicator: `Modifier.focusRing` on `ActionButton`, clickable `KitCard` and `ProductRow`; checked with a hardware Tab on the seller emulator.
+- Next in Phase 4: traversal order, the screen-reader passes on both devices.
 
 **Tenant (build time):**
 - `TenantConfig`: tenant id, seller id per Firebase project, and the bundled default brand. It is generated from a single Gradle source into BuildKonfig.

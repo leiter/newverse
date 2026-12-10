@@ -122,6 +122,7 @@ fun KitCard(
     val description = spec.description
     val m = modifier
         .fillMaxWidth()
+        .focusRing(RoundedCornerShape(d.radius.l))
         .kitTag(KIT_CARD, spec.id)
         .then(
             if (spec.clickLabel != null && spec.fold == null) {

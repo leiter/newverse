@@ -69,6 +69,7 @@ fun ActionButton(
         else -> null
     }
     val m = modifier
+        .focusRing(if (spec.variant == ButtonVariant.Text) ButtonDefaults.textShape else ButtonDefaults.shape)
         .kitTag(ACTION_BUTTON, spec.id)
         .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
     val onClick = { onAction(KitAction.Invoke(spec.id, PART_PRESS)) }

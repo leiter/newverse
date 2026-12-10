@@ -81,6 +81,12 @@ and states.
 Test tags come from the spec id (`Component/id[/part]`, `Modifier.kitTag`) and are
 also Android resource ids, so Maestro finds the same names on both platforms.
 
+Focus: `ActionButton`, a clickable `KitCard` and `ProductRow` draw a ring in the
+primary colour while they hold focus (`Modifier.focusRing`), so a keyboard, switch or
+D-pad user sees where they are; Material's own focus overlay is too faint on the
+cream surfaces. Touch never moves focus there, so a tap shows no ring. The ring
+follows the control's own focus, not a field inside it.
+
 ## Status
 
 ### Coverage map

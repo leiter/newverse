@@ -1,5 +1,15 @@
 package com.together.newverse.ui.kit
 
+import com.together.newverse.ui.theme.AppTheme
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.composed
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.border
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 
@@ -60,3 +70,17 @@ fun Modifier.kitTag(component: String, id: String, part: String? = null): Modifi
 
 /** Android: test tags below this node are also resource ids. Elsewhere: nothing to do. */
 internal expect fun Modifier.tagsAsResourceIds(): Modifier
+
+/**
+ * Draws a ring in the primary colour while the control right below it has focus
+ * (not a field inside it: a card would light up around a focused text field), so a keyboard, switch or D-pad user can see where they are. Material's own
+ * focus state is a faint overlay, too faint on the cream surfaces; touch never moves
+ * focus to these controls, so the ring never shows for a tap.
+ */
+fun Modifier.focusRing(shape: Shape): Modifier = composed {
+    var focused by remember { mutableStateOf(false) }
+    val ring = if (focused) {
+        Modifier.border(AppTheme.dimens.stroke.medium, MaterialTheme.colorScheme.primary, shape)
+    } else Modifier
+    onFocusChanged { focused = it.isFocused }.then(ring)
+}
