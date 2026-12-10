@@ -86,11 +86,17 @@ Checked and fine:
    Typing on iOS also showed that a field fed from a ViewModel scrambled fast input
    ("01234" became "12340"). `InputField` now keeps its own text and caret, and a test
    reproduces the old fault.
-3. **"Sie" and "du" are mixed** in the German copy. Login, registration and the
-   basket hints say "Sie"; the rest of the app says "du". That is a copy decision,
-   not an accessibility one.
+3. **"Sie" and "du" are mixed** in the German copy: 50 strings say "Sie" (login,
+   registration, account dialogs, basket hints, the seller's overview), 24 say "du"
+   (checkout, market choice, delivery, most newer copy). Not an accessibility fault but a
+   copy decision, so it waits for the user. Recommendation: "du", which the newer,
+   buyer-facing copy already uses and which fits a market stall.
 4. **Numbers keep the German decimal comma in English** ("2,000 kg Feigenbananen").
-   This is app-wide number formatting.
+   `formatPrice` and `formatQuantity` are German by design. Making them follow the
+   language changes every price on screen, where the € goes, and what a quantity field
+   accepts, and prices are a legal display (PAngV), so this too waits for the user.
+   Recommendation: keep German numbers in both languages while the market is German,
+   and say so in the English store listing.
 
 ## Still to do by hand
 

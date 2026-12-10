@@ -211,7 +211,7 @@ Component tokens are derived from semantic in code and added with each kit compo
   - Screen-reader audit (`doc/reports/screen-reader-audit-2026-12-10.md`): a live TalkBack/VoiceOver pass could not be driven without a person, so the accessibility tree was read along one path per app instead. Fixed: VoiceOver repeating a summary's or button's text (`speakAs`, `spokenLabel`), filled fields losing their label on iOS (`fieldName`), German pickup line and "1 products" in the English seller app, "Gesamt::".
   - Seller side: 13 text-only merge-plus-description sites now clear their children; four that hold a control are listed in the report.
   - Every text field is on `InputField` or named with `fieldName`/`fieldLabel`; disabled-but-clickable pickers became `MenuField`; unnamed switches became row toggles.
-- Next in Phase 4: the live pass by hand (the report lists what to listen for); it needs a person. Open from the audit: "Sie"/"du" in the German copy; the decimal comma in English.
+- Next in Phase 4: the live pass by hand (the report lists what to listen for); it needs a person. Open from the audit, both waiting for the user (the report has a recommendation for each): "Sie"/"du" in the German copy; the decimal comma in English.
 
 **Tenant (build time):**
 - `TenantConfig`: tenant id, seller id per Firebase project, and the bundled default brand. It is generated from a single Gradle source into BuildKonfig.
