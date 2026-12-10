@@ -42,7 +42,7 @@ class ProductHeroRenderTest {
     fun reportsEachPartAsAnActionWithTheArticleId() {
         val actions = show(spec)
         composeRule.onNodeWithTag(tag(PART_ADD)).performClick()
-        composeRule.onNodeWithTag(tag(PART_INCREASE)).performClick()
+        composeRule.onNodeWithTag("$QUANTITY_STEPPER/a1/$PART_INCREASE").performClick()
         composeRule.onNodeWithTag(tag(PART_FAVOURITE)).performClick()
         composeRule.onNodeWithTag(tag(PART_DETAILS)).performClick()
 

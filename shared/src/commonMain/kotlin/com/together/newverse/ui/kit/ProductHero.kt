@@ -154,7 +154,6 @@ fun ProductHero(
     val originalQuantity = spec.amountInBasket ?: 0.0
     val isInBasket = spec.inBasket
     val isFavourite = spec.favourite
-    val onQuantityChange: (Double) -> Unit = { onAction(KitAction.ValueChange(id, PART_AMOUNT, it)) }
     val onQuantityFocusChange: (Boolean) -> Unit = { onAction(KitAction.Focus(id, PART_AMOUNT, it)) }
     val onAddToCart: () -> Unit = { onAction(KitAction.Invoke(id, PART_ADD)) }
     val onRemoveFromBasket: () -> Unit = { onAction(KitAction.Invoke(id, PART_REMOVE)) }
@@ -179,39 +178,6 @@ fun ProductHero(
 
     // Check if quantity has changed from original
     val hasChanges = isInBasket && quantity != originalQuantity
-
-    // Local state for text field. A [TextFieldValue] rather than a bare String
-    // because the caret matters here: the amount container can be tapped to get into
-    // the field (see below) and that selects what is already there, so the first
-    // digit typed replaces the old amount instead of landing beside it.
-    //
-    // The key includes `quantity`, so the field is rebuilt whenever the amount
-    // changes from outside -- the +/- buttons, another product, the basket. Typing
-    // goes through the same path, so the caret is put at the end on every rebuild:
-    // without that it would fall back to offset 0 and the second digit typed would
-    // appear in front of the first.
-    var quantityField by remember(quantity, spec.id) {
-        val text = formatQuantity(quantity, isWeightBased)
-        mutableStateOf(TextFieldValue(text, TextRange(text.length)))
-    }
-
-    // Lets the whole amount container hand focus to the field. See the tap handler.
-    val quantityFocusRequester = remember { FocusRequester() }
-
-    // What a tap on the amount container does, held in a handle that survives
-    // recomposition. The `pointerInput` block below is created once and would
-    // otherwise capture the `quantityField` state of that one composition -- and that
-    // state is rebuilt on every amount change, so from the first `+` onwards the tap
-    // would be writing a selection into a state nothing reads any more.
-    val focusAndSelectAmount by rememberUpdatedState({
-        quantityFocusRequester.requestFocus()
-        // A tap on the container means "I want to enter an amount", so the old one is
-        // selected and typing replaces it. A tap on the digits themselves never
-        // reaches here and still just places the caret.
-        quantityField = quantityField.copy(
-            selection = TextRange(0, quantityField.text.length)
-        )
-    })
 
     // Keyboard manager for dismissing keyboard on Done (platform-specific)
     val keyboardManager = rememberKeyboardManager()
@@ -262,13 +228,6 @@ fun ProductHero(
             )
         }
     }
-    val quantityFieldLabel = if (isWeightBased) {
-        formatString(stringResource(Res.string.cd_quantity_input_unit), spec.unit)
-    } else {
-        stringResource(Res.string.cd_quantity_input)
-    }
-    val increaseLabel = stringResource(Res.string.cd_increase_quantity)
-    val decreaseLabel = stringResource(Res.string.cd_decrease_quantity)
     val favouriteLabel = stringResource(Res.string.cd_favourite_toggle)
     val favouriteState = stringResource(
         if (isFavourite) Res.string.a11y_state_favourite_on else Res.string.a11y_state_favourite_off
@@ -470,191 +429,22 @@ fun ProductHero(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Quantity Selector
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surface,
+                        // In the card's reading order after the summary: amount, +, −.
+                        QuantityStepper(
+                            spec = QuantityStepperSpec(
+                                id = id,
+                                amount = quantity,
+                                unit = spec.unit,
+                                weightBased = isWeightBased,
+                                size = StepperSize.Compact,
+                            ),
+                            onAction = onAction,
+                            state = state,
                             modifier = Modifier
                                 .weight(1f)
                                 .height(44.dp) // Fixed height to prevent vertical shifts
-                                // The field itself is 48-56 dp wide inside a container
-                                // that is the width of half the card, and for a
-                                // weight-based article there are no +/- buttons, so
-                                // nearly all of that was dead space that had to be
-                                // missed to hit the digits. The whole container now
-                                // puts the caret in the field.
-                                //
-                                // `pointerInput` and not `clickable`, because
-                                // `clickable` would add a semantics node: an unlabelled
-                                // extra stop for a screen reader wrapped around the
-                                // field that already has a label, and a ripple across
-                                // the whole container, which is not what a text field
-                                // does. Both of these consume the gesture, which is what
-                                // the scaffold's `clearFocusOnTap` needs to see -- it
-                                // leaves focus alone for anything a child claimed.
-                                //
-                                // `detectTapGestures` waits for an unconsumed down, so
-                                // the +/- buttons and the field keep their own taps.
-                                .pointerInput(Unit) {
-                                    detectTapGestures { focusAndSelectAmount() }
-                                }
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .fillMaxHeight()
-                                    .padding(4.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                // Show +/- buttons only for piece-based products, but reserve space
-                                Box(
-                                    modifier = Modifier.size(
-                                        if (!isWeightBased) 36.dp else 16.dp
-                                    ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (!isWeightBased) {
-                                        IconButton(
-                                            onClick = {
-                                                val newQuantity = (quantity - 1.0).coerceAtLeast(0.0)
-                                                onQuantityChange(newQuantity)
-                                            },
-                                            modifier = Modifier
-                                                .size(36.dp)
-                                                .kitTag(COMPONENT, id, PART_DECREASE)
-                                                .semantics {
-                                                    traversalIndex = 3f
-                                                    contentDescription = decreaseLabel
-                                                }
-                                        ) {
-                                            Text("-", style = MaterialTheme.typography.titleLarge)
-                                        }
-                                    }
-                                }
-
-                                // Editable TextField for quantity with unit display
-                                Row(
-                                    modifier = Modifier
-                                        .weight(1f),
-                                    horizontalArrangement = Arrangement.Center,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    val textFieldWidth = if (isCompact) 48.dp else 56.dp
-                                    // The field is wrapped so that a long press
-                                    // raises no Copy/Paste/Select-all popup: it covers
-                                    // the amount and the buttons next to it, and an
-                                    // amount is a number nobody pastes.
-                                    NoTextSelectionMenu {
-                                        Box(
-                                            modifier = Modifier.width(textFieldWidth),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            BasicTextField(
-                                                value = quantityField,
-                                                onValueChange = { newValue ->
-                                                    // Allow only valid input (numbers, comma, dot)
-                                                    var filtered = newValue.text.filter { it.isDigit() || it == ',' || it == '.' }
-
-                                                    // If current text is "0" and user types a non-zero digit, replace the 0
-                                                    // Handles both "50" (cursor at start) and "05" (cursor at end)
-                                                    if (quantityField.text == "0" && filtered.length == 2) {
-                                                        val nonZeroDigit = filtered.firstOrNull { it.isDigit() && it != '0' }
-                                                        if (nonZeroDigit != null && filtered.count { it == '0' } == 1) {
-                                                            filtered = nonZeroDigit.toString()
-                                                        }
-                                                    }
-
-                                                    // Remove leading zeros except for decimal numbers like "0.5" or "0,5"
-                                                    if (filtered.length > 1 && filtered.startsWith("0") && filtered.getOrNull(1)?.isDigit() == true) {
-                                                        filtered = filtered.dropWhile { it == '0' }.ifEmpty { "0" }
-                                                    }
-
-                                                    if (filtered.count { it == ',' || it == '.' } <= 1) {
-                                                        // Keep the caret where the person's own edit put
-                                                        // it when nothing was filtered out; when
-                                                        // something was, the offsets no longer line up
-                                                        // with the text, so it goes to the end.
-                                                        quantityField = if (filtered == newValue.text) {
-                                                            newValue
-                                                        } else {
-                                                            TextFieldValue(filtered, TextRange(filtered.length))
-                                                        }
-                                                        onQuantityChange(filtered.replace(",", ".").toDoubleOrNull() ?: 0.0)
-                                                    }
-                                                },
-                                                textStyle = LocalTextStyle.current.copy(
-                                                    color = MaterialTheme.colorScheme.onSurface,
-                                                    fontSize = MaterialTheme.typography.titleMedium.fontSize,
-                                                    fontWeight = FontWeight.Bold,
-                                                    textAlign = TextAlign.Center
-                                                ),
-                                                keyboardOptions = KeyboardOptions(
-                                                    keyboardType = if (isWeightBased) KeyboardType.Decimal else KeyboardType.Number,
-                                                    imeAction = ImeAction.Done
-                                                ),
-                                                keyboardActions = KeyboardActions(
-                                                    onDone = {
-                                                        keyboardManager.hide()
-                                                    }
-                                                ),
-                                                singleLine = true,
-                                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(horizontal = 4.dp)
-                                                    .focusRequester(quantityFocusRequester)
-                                                    .kitTag(COMPONENT, id, PART_AMOUNT)
-                                                    .onFocusChanged { onQuantityFocusChange(it.isFocused) }
-                                                    .semantics {
-                                                        contentDescription = quantityFieldLabel
-                                                        traversalIndex = 1f
-                                                    }
-                                            )
-                                        }
-                                    }
-
-                                    // Unit label - only show for weight-based products
-                                    if (isWeightBased) {
-                                        Spacer(modifier = Modifier.width(4.dp))
-
-                                        Text(
-                                            text = spec.unit,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            fontWeight = FontWeight.Medium,
-                                            maxLines = 1,
-                                            modifier = Modifier.clearAndSetSemantics { }
-                                        )
-                                    }
-                                }
-
-                                // Show +/- buttons only for piece-based products, but reserve space
-                                Box(
-                                    modifier = Modifier.size(
-                                        if (!isWeightBased) 36.dp else 16.dp
-                                    ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (!isWeightBased) {
-                                        IconButton(
-                                            onClick = {
-                                                onQuantityChange(quantity + 1.0)
-                                            },
-                                            modifier = Modifier
-                                                .size(36.dp)
-                                                .kitTag(COMPONENT, id, PART_INCREASE)
-                                                .semantics {
-                                                    traversalIndex = 2f
-                                                    contentDescription = increaseLabel
-                                                }
-                                        ) {
-                                            Icon(Icons.Default.Add, contentDescription = null)
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                                .semantics { traversalIndex = 1f },
+                        )
 
                         // Add to Cart or Apply Changes Button
                         if (isInBasket) {

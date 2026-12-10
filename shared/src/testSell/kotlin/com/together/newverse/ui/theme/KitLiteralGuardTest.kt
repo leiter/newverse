@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 /**
  * Kit components take their sizes and shapes from the theme (`AppTheme.dimens`), so
  * a seller's theme can change them (doc/plans/humus-branch.md, rule 1). This fails
- * on a `N.dp` or `RoundedCornerShape(` in `ui/kit`.
+ * on a `N.dp`, or a shape with a number in it (`RoundedCornerShape(12`), in `ui/kit`.
  */
 class KitLiteralGuardTest {
 
@@ -17,7 +17,7 @@ class KitLiteralGuardTest {
         "ProductHero.kt" to "first-wave QuantityStepper",
     )
 
-    private val literal = Regex("""\b\d+(\.\d+)?\.dp\b|RoundedCornerShape\(""")
+    private val literal = Regex("""\b\d+(\.\d+)?\.dp\b|CornerShape\(\s*\d""")
 
     @Test
     fun noSizeOrShapeLiteralInTheKit() {

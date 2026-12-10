@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.QuantityStepper
+import com.together.newverse.ui.kit.QuantityStepperSpec
+import com.together.newverse.ui.kit.formatQuantity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -137,9 +141,6 @@ fun ProductDetailScreen(
     var quantity by remember(article.id, originalQuantity) {
         mutableStateOf(if (isInBasket) originalQuantity else 1.0)
     }
-    var quantityText by remember(quantity, article.id) {
-        mutableStateOf(formatQuantityForDisplay(quantity, isWeightBased))
-    }
 
     // On Expanded windows (tablet landscape) show image and details side by side
     val isExpanded = LocalWindowWidthClass.current == WindowWidthClass.Expanded
@@ -172,9 +173,7 @@ fun ProductDetailScreen(
                     isInBasket = isInBasket,
                     originalQuantity = originalQuantity,
                     quantity = quantity,
-                    quantityText = quantityText,
                     onQuantityChange = { quantity = it },
-                    onQuantityTextChange = { quantityText = it },
                     onAddToCart = onAddToCart,
                     onRemoveFromCart = onRemoveFromCart,
                     amountBesideAction = amountBesideAction,
@@ -200,9 +199,7 @@ fun ProductDetailScreen(
                 isInBasket = isInBasket,
                 originalQuantity = originalQuantity,
                 quantity = quantity,
-                quantityText = quantityText,
                 onQuantityChange = { quantity = it },
-                onQuantityTextChange = { quantityText = it },
                 onAddToCart = onAddToCart,
                 onRemoveFromCart = onRemoveFromCart,
                 amountBesideAction = amountBesideAction,
@@ -267,9 +264,7 @@ private fun ProductDetailsColumn(
     isInBasket: Boolean,
     originalQuantity: Double,
     quantity: Double,
-    quantityText: String,
     onQuantityChange: (Double) -> Unit,
-    onQuantityTextChange: (String) -> Unit,
     onAddToCart: (Article, Double) -> Unit,
     onRemoveFromCart: (String) -> Unit,
     /**
@@ -300,19 +295,12 @@ private fun ProductDetailsColumn(
             append(
                 formatString(
                     stringResource(Res.string.a11y_hero_amount),
-                    "${formatQuantityForDisplay(quantity, isWeightBased)} ${article.unit}"
+                    "${formatQuantity(quantity, isWeightBased)} ${article.unit}"
                 )
             )
         }
     }
     val categoryLabel = stringResource(Res.string.products_detail_category)
-    val quantityFieldLabel = if (isWeightBased) {
-        formatString(stringResource(Res.string.cd_quantity_input_unit), article.unit)
-    } else {
-        stringResource(Res.string.cd_quantity_input)
-    }
-    val decreaseLabel = stringResource(Res.string.cd_decrease_quantity)
-    val increaseLabel = stringResource(Res.string.cd_increase_quantity)
     val chooseAmountReason = stringResource(Res.string.a11y_reason_choose_amount)
     val noChangesReason = stringResource(Res.string.a11y_reason_no_changes)
 
@@ -468,16 +456,9 @@ private fun ProductDetailsColumn(
                     .height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                QuantitySelector(
-                    quantity = quantity,
-                    quantityText = quantityText,
-                    unit = article.unit,
-                    isWeightBased = isWeightBased,
-                    fieldLabel = quantityFieldLabel,
-                    decreaseLabel = decreaseLabel,
-                    increaseLabel = increaseLabel,
-                    onQuantityChange = onQuantityChange,
-                    onQuantityTextChange = onQuantityTextChange,
+                QuantityStepper(
+                    spec = QuantityStepperSpec(article.id, quantity, article.unit, isWeightBased),
+                    onAction = { if (it is KitAction.ValueChange) onQuantityChange(it.value) },
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
@@ -513,16 +494,9 @@ private fun ProductDetailsColumn(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            QuantitySelector(
-                quantity = quantity,
-                quantityText = quantityText,
-                unit = article.unit,
-                isWeightBased = isWeightBased,
-                fieldLabel = quantityFieldLabel,
-                decreaseLabel = decreaseLabel,
-                increaseLabel = increaseLabel,
-                onQuantityChange = onQuantityChange,
-                onQuantityTextChange = onQuantityTextChange,
+            QuantityStepper(
+                spec = QuantityStepperSpec(article.id, quantity, article.unit, isWeightBased),
+                onAction = { if (it is KitAction.ValueChange) onQuantityChange(it.value) },
                 modifier = Modifier.widthIn(max = QuantitySelectorMaxWidth),
             )
 
@@ -607,184 +581,6 @@ private fun QuantityHeading() {
 }
 
 /**
- * The amount: `-`, an editable number with its unit, `+`.
- *
- * Behaves as the hero card's does, and for the same reasons:
- *
- * - **The whole container is the target.** The field is a few dozen dp wide inside a
- *   container several hundred wide, and for a weight-based article there are no
- *   `-`/`+` buttons to fill the rest, so most of it was dead space that had to be
- *   missed to hit the digits. A tap anywhere puts the caret in the field.
- * - **A tap on the container selects what is there**, so the first digit typed
- *   replaces the old amount rather than landing beside it. A tap on the digits
- *   themselves still only places the caret.
- * - **No Copy/Paste popup**: an amount is a number nobody pastes, and the popup
- *   covers the field it springs from and the button beside it.
- *
- * `pointerInput` rather than `clickable`, because `clickable` would add an
- * unlabelled semantics stop around a field that already has a label, and a ripple
- * across the whole container. Both consume the gesture, which is what the scaffold's
- * `clearFocusOnTap` needs to see to leave the new focus alone.
- */
-@Composable
-private fun QuantitySelector(
-    quantity: Double,
-    quantityText: String,
-    unit: String,
-    isWeightBased: Boolean,
-    fieldLabel: String,
-    decreaseLabel: String,
-    increaseLabel: String,
-    onQuantityChange: (Double) -> Unit,
-    onQuantityTextChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val keyboardManager = rememberKeyboardManager()
-    val focusRequester = remember { FocusRequester() }
-
-    // The caller owns the text; this holds the caret with it. Rebuilt whenever the
-    // text changes from outside -- `-`, `+`, another article -- with the caret at the
-    // end, because typing goes through the same path and at offset 0 the second digit
-    // typed would appear in front of the first.
-    var field by remember(quantityText) {
-        mutableStateOf(TextFieldValue(quantityText, TextRange(quantityText.length)))
-    }
-
-    // Held in a handle that survives recomposition: the `pointerInput` block below is
-    // created once, and would otherwise keep writing into the `field` state of the
-    // composition it was made in -- which is replaced on every amount change.
-    val focusAndSelectAll by rememberUpdatedState({
-        focusRequester.requestFocus()
-        field = field.copy(selection = TextRange(0, field.text.length))
-    })
-
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = modifier
-            .fillMaxWidth()
-            .pointerInput(Unit) {
-                detectTapGestures { focusAndSelectAll() }
-            }
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                // Explicit, so that when the caller stretches the selector to match
-                // the button beside it the contents are centred in the new height
-                // rather than left sitting at the top of it.
-                .fillMaxHeight()
-                .padding(8.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Minus button for piece-based products
-            if (!isWeightBased) {
-                IconButton(
-                    onClick = {
-                        val newQuantity = (quantity - 1.0).coerceAtLeast(0.0)
-                        onQuantityChange(newQuantity)
-                        onQuantityTextChange(formatQuantityForDisplay(newQuantity, false))
-                    },
-                    modifier = Modifier
-                        .size(48.dp)
-                        .semantics { contentDescription = decreaseLabel }
-                ) {
-                    Text(
-                        "-",
-                        style = MaterialTheme.typography.headlineMedium,
-                        modifier = Modifier.clearAndSetSemantics { }
-                    )
-                }
-            } else {
-                Spacer(modifier = Modifier.width(48.dp))
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                NoTextSelectionMenu {
-                    BasicTextField(
-                        value = field,
-                        onValueChange = { newValue ->
-                            var filtered = newValue.text.filter { it.isDigit() || it == ',' || it == '.' }
-                            if (field.text == "0" && filtered.length == 2) {
-                                val nonZeroDigit = filtered.firstOrNull { it.isDigit() && it != '0' }
-                                if (nonZeroDigit != null && filtered.count { it == '0' } == 1) {
-                                    filtered = nonZeroDigit.toString()
-                                }
-                            }
-                            if (filtered.length > 1 && filtered.startsWith("0") && filtered.getOrNull(1)?.isDigit() == true) {
-                                filtered = filtered.dropWhile { it == '0' }.ifEmpty { "0" }
-                            }
-                            if (filtered.count { it == ',' || it == '.' } <= 1) {
-                                // Keep the caret the person's own edit put there when
-                                // nothing was filtered out; when something was, the
-                                // offsets no longer line up with the text.
-                                field = if (filtered == newValue.text) {
-                                    newValue
-                                } else {
-                                    TextFieldValue(filtered, TextRange(filtered.length))
-                                }
-                                onQuantityTextChange(filtered)
-                                onQuantityChange(filtered.replace(",", ".").toDoubleOrNull() ?: 0.0)
-                            }
-                        },
-                        textStyle = LocalTextStyle.current.copy(
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = MaterialTheme.typography.headlineSmall.fontSize,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center
-                        ),
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = if (isWeightBased) KeyboardType.Decimal else KeyboardType.Number,
-                            imeAction = ImeAction.Done
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onDone = { keyboardManager.hide() }
-                        ),
-                        singleLine = true,
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier
-                            .width(80.dp)
-                            .focusRequester(focusRequester)
-                            .semantics { contentDescription = fieldLabel }
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Text(
-                    text = unit,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.clearAndSetSemantics { }
-                )
-            }
-
-            // Plus button for piece-based products
-            if (!isWeightBased) {
-                IconButton(
-                    onClick = {
-                        val newQuantity = quantity + 1.0
-                        onQuantityChange(newQuantity)
-                        onQuantityTextChange(formatQuantityForDisplay(newQuantity, false))
-                    },
-                    modifier = Modifier
-                        .size(48.dp)
-                        .semantics { contentDescription = increaseLabel }
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(24.dp))
-                }
-            } else {
-                Spacer(modifier = Modifier.width(48.dp))
-            }
-        }
-    }
-}
-
-/**
  * "In den Warenkorb", or "Warenkorb aktualisieren" once the article is in it.
  *
  * One composable for both, so the two layouts -- stacked and side by side -- each
@@ -864,24 +660,6 @@ private fun RemoveFromBasketButton(
             maxLines = BUTTON_LABEL_MAX_LINES,
             overflow = TextOverflow.Ellipsis
         )
-    }
-}
-
-/**
- * Format quantity for display in text field
- */
-private fun formatQuantityForDisplay(quantity: Double, isWeightBased: Boolean): String {
-    return if (isWeightBased) {
-        // For weight-based, show with decimals using comma
-        val formatted = quantity.toString()
-        if (formatted.endsWith(".0")) {
-            formatted.dropLast(2)
-        } else {
-            formatted.replace(".", ",")
-        }
-    } else {
-        // For piece-based, show as whole number
-        quantity.toInt().toString()
     }
 }
 
