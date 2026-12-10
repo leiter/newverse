@@ -12,10 +12,8 @@ import kotlin.test.assertTrue
 class KitLiteralGuardTest {
 
     /** Files not yet converted, each with the reason. */
-    private val notYet = mapOf(
-        // Moved in as it was; its amount controls become QuantityStepper, then it is tokenised.
-        "ProductHero.kt" to "first-wave QuantityStepper",
-    )
+    // Files allowed literals for now, with the reason. Empty: every kit file is on tokens.
+    private val notYet = mapOf<String, String>()
 
     private val literal = Regex("""\b\d+(\.\d+)?\.dp\b|CornerShape\(\s*\d""")
 

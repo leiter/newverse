@@ -1,5 +1,7 @@
 package com.together.newverse.ui.kit
 
+import com.together.newverse.ui.theme.AppTheme
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -245,16 +247,17 @@ fun ProductHero(
     val noChangesReason = stringResource(Res.string.a11y_reason_no_changes)
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth().kitTag(COMPONENT, id)) {
+        val d = AppTheme.dimens
         // Responsive sizing based on screen width
-        val isCompact = maxWidth < 400.dp
-        val imageSize = if (isCompact) 80.dp else 100.dp
-        val contentPadding = if (isCompact) 16.dp else 20.dp
+        val isCompact = maxWidth < HERO_COMPACT_BELOW
+        val imageSize = if (isCompact) HERO_IMAGE_COMPACT else HERO_IMAGE
+        val contentPadding = if (isCompact) d.spacing.l else d.spacing.xl
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(d.radius.xl),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = d.elevation.high)
         ) {
             // Keep the card's inner focus order self-contained: summary, quantity
             // field, +, -, add/change, cancel, favourite, info.
@@ -263,7 +266,7 @@ fun ProductHero(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(100.dp)
+                        .height(HERO_IMAGE)
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
@@ -292,7 +295,7 @@ fun ProductHero(
                             // a Row would push the buttons out of the card.
                             FlowRow(
                                 itemVerticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.spacedBy(d.spacing.s)
                             ) {
                                 // Heard in the card summary, so silent here.
                                 spec.badge?.let { badge ->
@@ -302,7 +305,7 @@ fun ProductHero(
                                 IconButton(
                                     onClick = onToggleFavourite,
                                     modifier = Modifier
-                                        .size(32.dp)
+                                        .size(d.spacing.x3l)
                                         .kitTag(COMPONENT, id, PART_FAVOURITE)
                                         .semantics {
                                             traversalIndex = 6f
@@ -313,14 +316,14 @@ fun ProductHero(
                                         imageVector = if (isFavourite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                                         contentDescription = favouriteLabel,
                                         tint = if (isFavourite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(20.dp)
+                                        modifier = Modifier.size(d.spacing.xl)
                                     )
                                 }
 
                                 IconButton(
                                     onClick = onNavigateToDetail,
                                     modifier = Modifier
-                                        .size(32.dp)
+                                        .size(d.spacing.x3l)
                                         .kitTag(COMPONENT, id, PART_DETAILS)
                                         .semantics { traversalIndex = 7f }
                                 ) {
@@ -328,12 +331,12 @@ fun ProductHero(
                                         imageVector = Icons.Default.Info,
                                         contentDescription = openDetailsLabel,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(20.dp)
+                                        modifier = Modifier.size(d.spacing.xl)
                                     )
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(d.spacing.s))
 
                             // Name + price collapse into one focus stop that reads
                             // the whole card summary.
@@ -371,7 +374,7 @@ fun ProductHero(
                                 Row(
                                     modifier = Modifier.heightIn(min = priceRowHeight),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(d.spacing.s)
                                 ) {
                                     Text(
                                         text = "${spec.unitPrice.formatPrice()}€ / ${spec.unit}",
@@ -408,7 +411,7 @@ fun ProductHero(
                             }
                         }
 
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(d.spacing.m))
 
                         // Right: Product image (decorative — the summary carries the meaning).
                         // Tapping it opens the detail screen, as a second way in
@@ -427,11 +430,11 @@ fun ProductHero(
                                 .pointerInput(Unit) {
                                     detectTapGestures { openDetail() }
                                 },
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(d.radius.l),
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(d.spacing.m))
 
                     // Quantity and Add to Cart: side by side, or the stepper above the
                     // buttons once the text is large (side by side, the unit is cut off).
@@ -451,7 +454,7 @@ fun ProductHero(
                                 // A floor, not a height: at large text the digits need more.
                                 // Intrinsic, because the stepper's row fills the height it is given.
                                 .height(IntrinsicSize.Min)
-                                .heightIn(min = 44.dp)
+                                .heightIn(min = d.spacing.x4l + d.spacing.xs)
                                 .semantics { traversalIndex = 1f },
                         )
                     }
@@ -468,9 +471,9 @@ fun ProductHero(
                                     disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                                     disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
                                 ),
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(d.radius.m),
                                 modifier = Modifier
-                                    .heightIn(min = 44.dp)
+                                    .heightIn(min = d.spacing.x4l + d.spacing.xs)
                                     .kitTag(COMPONENT, id, PART_ADD)
                                     .semantics {
                                         traversalIndex = 4f
@@ -481,9 +484,9 @@ fun ProductHero(
                                 Icon(
                                     if (hasChanges) Icons.Default.Check else Icons.Default.ShoppingCart,
                                     contentDescription = null,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(d.spacing.xl)
                                 )
-                                Spacer(modifier = Modifier.width(8.dp))
+                                Spacer(modifier = Modifier.width(d.spacing.s))
                                 Text(
                                     applyLabel,
                                     style = MaterialTheme.typography.labelLarge,
@@ -501,9 +504,9 @@ fun ProductHero(
                                     containerColor = MaterialTheme.colorScheme.tertiary,
                                     disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
                                 ),
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(d.radius.m),
                                 modifier = Modifier
-                                    .heightIn(min = 44.dp)
+                                    .heightIn(min = d.spacing.x4l + d.spacing.xs)
                                     .kitTag(COMPONENT, id, PART_ADD)
                                     .semantics {
                                         traversalIndex = 4f
@@ -514,9 +517,9 @@ fun ProductHero(
                                 Icon(
                                     Icons.Default.ShoppingCart,
                                     contentDescription = null,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(d.spacing.xl)
                                 )
-                                Spacer(modifier = Modifier.width(8.dp))
+                                Spacer(modifier = Modifier.width(d.spacing.s))
                                 Text(
                                     addLabel,
                                     style = MaterialTheme.typography.labelLarge,
@@ -533,7 +536,7 @@ fun ProductHero(
                                     onRemoveFromBasket()
                                 },
                                 modifier = Modifier
-                                    .size(44.dp)
+                                    .size(d.spacing.x4l + d.spacing.xs)
                                     .kitTag(COMPONENT, id, PART_REMOVE)
                                     .semantics { traversalIndex = 5f }
                             ) {
@@ -546,10 +549,10 @@ fun ProductHero(
                         }
                                         }
                     if (isLargeText()) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(d.spacing.s)) {
                             stepper(Modifier.fillMaxWidth())
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(d.spacing.s),
                                 verticalAlignment = Alignment.CenterVertically,
                                 content = controls
                             )
@@ -557,7 +560,7 @@ fun ProductHero(
                     } else {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(d.spacing.s),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             stepper(Modifier.weight(1f))
@@ -569,3 +572,8 @@ fun ProductHero(
         }
     }
 }
+
+// The hero's own layout, not theme tokens: below this width it shrinks its image.
+private val HERO_COMPACT_BELOW = Dp(400f)
+private val HERO_IMAGE = Dp(100f)
+private val HERO_IMAGE_COMPACT = Dp(80f)
