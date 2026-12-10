@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.KitTone
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import newverse.shared.generated.resources.price_condition_scope_required
 import com.together.newverse.ui.kit.KitAction
 import com.together.newverse.ui.kit.InputKind
@@ -16,12 +20,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -337,13 +339,10 @@ private fun ConditionRow(
                 }
             }
 
-            IconButton(onClick = onRemove) {
-                Icon(
-                    Icons.Default.Delete,
-                    contentDescription = stringResource(Res.string.price_condition_remove),
-                    tint = MaterialTheme.colorScheme.error
-                )
-            }
+            IconAction(
+                IconActionSpec("price-condition-remove", IconRef("delete"), stringResource(Res.string.price_condition_remove), tone = KitTone.Negative),
+                { onRemove() },
+            )
         }
 
         Row(

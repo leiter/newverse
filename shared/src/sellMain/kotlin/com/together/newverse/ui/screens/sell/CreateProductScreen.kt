@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import com.together.newverse.ui.kit.ButtonVariant
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.KitDialogSpec
@@ -33,10 +36,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -45,7 +46,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -593,12 +593,14 @@ private fun ImageSection(
                         .padding(8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    IconButton(onClick = onPickImage) {
-                        Icon(Icons.Default.Edit, stringResource(Res.string.create_product_change_photo))
-                    }
-                    IconButton(onClick = onTakePhoto) {
-                        Icon(Icons.Default.AddCircle, stringResource(Res.string.create_product_new_photo))
-                    }
+                    IconAction(
+                        IconActionSpec("create-product-change-photo", IconRef("edit"), stringResource(Res.string.create_product_change_photo)),
+                        { onPickImage() },
+                    )
+                    IconAction(
+                        IconActionSpec("create-product-new-photo", IconRef("add-circle"), stringResource(Res.string.create_product_new_photo)),
+                        { onTakePhoto() },
+                    )
                 }
             } else {
                 Column(
@@ -612,12 +614,14 @@ private fun ImageSection(
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        IconButton(onClick = onPickImage) {
-                            Icon(Icons.Default.Edit, stringResource(Res.string.create_product_pick_photo))
-                        }
-                        IconButton(onClick = onTakePhoto) {
-                            Icon(Icons.Default.AddCircle, stringResource(Res.string.create_product_take_photo))
-                        }
+                        IconAction(
+                            IconActionSpec("create-product-pick-photo", IconRef("edit"), stringResource(Res.string.create_product_pick_photo)),
+                            { onPickImage() },
+                        )
+                        IconAction(
+                            IconActionSpec("create-product-take-photo", IconRef("add-circle"), stringResource(Res.string.create_product_take_photo)),
+                            { onTakePhoto() },
+                        )
                     }
                 }
             }

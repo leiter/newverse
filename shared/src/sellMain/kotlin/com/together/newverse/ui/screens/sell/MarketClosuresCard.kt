@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.KitTone
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import com.together.newverse.ui.kit.InputFieldSpec
@@ -14,13 +17,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -136,13 +137,10 @@ fun MarketClosuresCard(
                         )
                     }
                 }
-                IconButton(onClick = { draft = draft - closure }) {
-                    Icon(
-                        Icons.Default.Delete,
-                        contentDescription = stringResource(Res.string.closures_remove),
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                }
+                IconAction(
+                    IconActionSpec("closures-remove", IconRef("delete"), stringResource(Res.string.closures_remove), tone = KitTone.Negative),
+                    { draft = draft - closure },
+                )
             }
         }
 

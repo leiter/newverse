@@ -1,13 +1,14 @@
 package com.together.newverse.ui.components
 
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.KitTone
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -58,17 +59,11 @@ fun MessageInput(
                 enabled = enabled
             )
 
-            IconButton(
-                onClick = onSend,
-                enabled = enabled && text.isNotBlank()
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.Send,
-                    contentDescription = stringResource(Res.string.messaging_send),
-                    tint = if (text.isNotBlank()) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            IconAction(
+                IconActionSpec("message-send", IconRef("send"), stringResource(Res.string.messaging_send), tone = KitTone.Primary),
+                { onSend() },
+                state = if (enabled && text.isNotBlank()) KitState.Ready else KitState.Disabled,
+            )
         }
     }
 }

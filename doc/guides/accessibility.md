@@ -67,7 +67,7 @@ and states.
 | Component | What a screen reader gets |
 |---|---|
 | `ActionButton` | A button named by its label; while disabled, the `disabledReason` after it; while Loading, "loading" after it and no presses. The label wraps to three lines before it is cut. |
-| `KitCard` | Plain: nothing of its own. With `clickLabel`: one button stop, read as its `description` when it has one. With `selected`: a radio button, selected or not (and outlined). Folding: the header is a heading "Title (n)" and a button with expanded/collapsed state; its header action is a labelled button of its own. Loading: one "Loading" stop. Disabled: no tap, content faded. |
+| `KitCard` | Plain: nothing of its own. With `clickLabel`: one button stop, read as its `description` when it has one; then its content is silent, so every button inside must also be in `KitCardSpec.actions`, offered as the card's accessibility actions. With `selected`: a radio button, selected or not (and outlined). Folding: the header is a heading "Title (n)" and a button with expanded/collapsed state; its header action is a labelled button of its own. Loading: one "Loading" stop. Disabled: no tap, content faded. |
 | `InputField` | The label names the field; an error is set as the field's error and its text is a polite live region; a password has a labelled show/hide button; `maxLength` shows a counter; the icon is decorative. |
 | `IconAction` | Its label is required; a badge says what it counts (`IconBadge.spoken`), a toggle is read as on or off (or its `spokenState`); 48 dp touch whatever the icon; Loading is heard. |
 | `KitDialog` | The title is a heading, so it is said first; the answers are `ActionButton`s. Loading ignores Back and outside taps and turns the other answers off. |

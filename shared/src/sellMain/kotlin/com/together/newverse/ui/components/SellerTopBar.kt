@@ -1,13 +1,11 @@
 package com.together.newverse.ui.components
 
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -122,24 +120,18 @@ fun SellerTopBar(
         navigationIcon = {
             if (isInSelectionMode) {
                 // Show close button to cancel selection mode
-                IconButton(
-                    onClick = {
+                IconAction(
+                    IconActionSpec("cancel-selection", IconRef("close"), stringResource(Res.string.cd_cancel_selection)),
+                    {
                         if (isSelectionMode) onToggleSelectionMode()
                         if (isAvailabilityMode) onToggleAvailabilityMode()
-                    }
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = stringResource(Res.string.cd_cancel_selection)
-                    )
-                }
+                    },
+                )
             } else if (shouldShowBackButton(currentRoute)) {
-                IconButton(onClick = onNavigateBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(Res.string.back)
-                    )
-                }
+                IconAction(
+                    IconActionSpec("back", IconRef("back"), stringResource(Res.string.back)),
+                    { onNavigateBack() },
+                )
             }
         },
         actions = {
@@ -155,15 +147,13 @@ fun SellerTopBar(
                 // order the seller wants them in: a query is corrected far more often
                 // than the search is abandoned.
                 val hasQuery = searchQuery.isNotEmpty()
-                IconButton(onClick = { if (hasQuery) onSearchQueryChange("") else onToggleSearch() }) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = stringResource(
-                            if (hasQuery) Res.string.products_search_clear
-                            else Res.string.cd_close_search
-                        )
-                    )
-                }
+                IconAction(
+                    IconActionSpec("products-search-clear", IconRef("close"), stringResource(
+                                            if (hasQuery) Res.string.products_search_clear
+                                            else Res.string.cd_close_search
+                                        )),
+                    { if (hasQuery) onSearchQueryChange("") else onToggleSearch() },
+                )
                 return@TopAppBar
             }
             // Hide normal actions when in selection mode for cleaner UI
@@ -176,30 +166,24 @@ fun SellerTopBar(
                 // broken, and the bar's width is better spent on the actions that
                 // belong to the screen the seller is on.
                 if (searchAvailable) {
-                    IconButton(onClick = onToggleSearch) {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = stringResource(Res.string.cd_open_search)
-                        )
-                    }
+                    IconAction(
+                        IconActionSpec("open-search", IconRef("search"), stringResource(Res.string.cd_open_search)),
+                        { onToggleSearch() },
+                    )
                 }
 
                 // Show refresh and overflow menu on Overview screen
                 if (currentRoute == NavRoutes.Sell.Overview.route) {
-                    IconButton(onClick = onRefresh) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = stringResource(Res.string.button_update)
-                        )
-                    }
+                    IconAction(
+                        IconActionSpec("refresh", IconRef("refresh"), stringResource(Res.string.button_update)),
+                        { onRefresh() },
+                    )
 
                     Box {
-                        IconButton(onClick = { showOverflowMenu = true }) {
-                            Icon(
-                                imageVector = Icons.Default.MoreVert,
-                                contentDescription = stringResource(Res.string.cd_more_options)
-                            )
-                        }
+                        IconAction(
+                            IconActionSpec("more-options", IconRef("more"), stringResource(Res.string.cd_more_options)),
+                            { showOverflowMenu = true },
+                        )
 
                         DropdownMenu(
                             expanded = showOverflowMenu,

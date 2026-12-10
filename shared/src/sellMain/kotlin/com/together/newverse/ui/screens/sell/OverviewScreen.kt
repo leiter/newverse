@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import com.together.newverse.ui.kit.ButtonVariant
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.KitDialogSpec
@@ -18,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -525,12 +527,10 @@ private fun SuccessContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onCreateArticle) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = stringResource(Res.string.cd_create_product)
-                    )
-                }
+                IconAction(
+                    IconActionSpec("create-product", IconRef("add"), stringResource(Res.string.cd_create_product)),
+                    { onCreateArticle() },
+                )
                 Text(
                     text = stringResource(Res.string.overview_your_products),
                     style = MaterialTheme.typography.titleMedium,

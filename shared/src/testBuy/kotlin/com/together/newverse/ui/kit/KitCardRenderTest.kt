@@ -1,5 +1,6 @@
 package com.together.newverse.ui.kit
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.material3.Text
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -108,5 +109,23 @@ class KitCardRenderTest {
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
         composeRule.onNodeWithTag("$KIT_CARD/b")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, false))
+    }
+
+    @Test
+    fun aOneStopCardOffersItsInnerButtonsAsActions() {
+        val actions = mutableListOf<KitAction>()
+        composeRule.setContent {
+            KitCard(
+                KitCardSpec("o", clickLabel = "open", description = "Order 12", actions = listOf(CardAction("reuse", "Order again"))),
+                { actions += it },
+            ) { ActionButton(ActionButtonSpec("reuse-btn", "Order again"), {}) }
+        }
+        val card = composeRule.onNodeWithTag("$KIT_CARD/o").fetchSemanticsNode()
+        val offered = card.config[SemanticsActions.CustomActions]
+        assertEquals(listOf("Order again"), offered.map { it.label })
+        // The silent content's own button is not a second stop.
+        composeRule.onNodeWithTag("$ACTION_BUTTON/reuse-btn").assertDoesNotExist()
+        composeRule.runOnIdle { offered.single().action() }
+        assertEquals<List<KitAction>>(listOf(KitAction.Invoke("o", "reuse")), actions)
     }
 }

@@ -47,6 +47,8 @@ Found later in the same pass, while moving seller fields onto the kit:
 | The focus ring lit up a card around a focused field inside it | ring follows the control's own interaction source (`d8355d54`) |
 | Stock: every article's chips said just "Intake / Count / Loss" | each says its article: "Intake, Erdbeeren" |
 | "Add new product" opened a screen titled "Edit product" | navigation used the route pattern; `createRoute()` (`d9b43c1f`) |
+| **Regression from `1478c0c7`:** a tappable `KitCard` with a summary silences its content, so the buttons inside two such cards were gone for a screen reader: the buyer's order history ("Bearbeiten" / "Nochmal bestellen", and on a demo order "Bestätigen" / "Verwerfen") and the seller order card's expand button. Touch still worked | `KitCardSpec.actions`: the card offers them as its own accessibility actions ("Aktionen verfügbar"); a scan of every one-stop card found no other with a control inside |
+| The market editor's "fill in all fields" sat below a long scrolling form: Save seemed to do nothing | the error scrolls into view and is announced (`a708c826`) |
 
 Checked and fine:
 - every control on both paths has a name

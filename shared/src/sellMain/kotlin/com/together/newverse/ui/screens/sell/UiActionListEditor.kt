@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.KitTone
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import com.together.newverse.ui.components.MenuField
 import com.together.newverse.ui.kit.KitAction
 import com.together.newverse.ui.kit.InputKind
@@ -17,13 +21,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -325,13 +327,10 @@ private fun UiActionRow(
                 }
             )
 
-            IconButton(onClick = onRemove) {
-                Icon(
-                    Icons.Default.Delete,
-                    contentDescription = stringResource(Res.string.seller_actions_remove),
-                    tint = MaterialTheme.colorScheme.error
-                )
-            }
+            IconAction(
+                IconActionSpec("seller-actions-remove", IconRef("delete"), stringResource(Res.string.seller_actions_remove), tone = KitTone.Negative),
+                { onRemove() },
+            )
         }
 
         // Who sees it. Beside the slot rather than below the address, because the two
@@ -484,21 +483,16 @@ private fun ChoiceOptionsEditor(
                     },
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(
-                    onClick = {
+                IconAction(
+                    IconActionSpec("seller-actions-option-remove", IconRef("delete"), stringResource(Res.string.seller_actions_option_remove), tone = KitTone.Negative),
+                    {
                         onChange(
                             action.copy(
                                 options = action.options.filterIndexed { i, _ -> i != index }
                             )
                         )
-                    }
-                ) {
-                    Icon(
-                        Icons.Default.Delete,
-                        contentDescription = stringResource(Res.string.seller_actions_option_remove),
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                }
+                    },
+                )
             }
         }
 

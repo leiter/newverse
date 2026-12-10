@@ -1,11 +1,10 @@
 package com.together.newverse.ui.components
 
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -75,12 +74,10 @@ fun SellerSearchField(
             placeholder = { Text(stringResource(Res.string.products_search_placeholder)) },
             trailingIcon = {
                 if (showClearButton && query.isNotEmpty()) {
-                    IconButton(onClick = { onQueryChange("") }) {
-                        Icon(
-                            imageVector = Icons.Default.Clear,
-                            contentDescription = stringResource(Res.string.products_search_clear)
-                        )
-                    }
+                    IconAction(
+                        IconActionSpec("products-search-clear", IconRef("clear"), stringResource(Res.string.products_search_clear)),
+                        { onQueryChange("") },
+                    )
                 }
             },
             singleLine = true,

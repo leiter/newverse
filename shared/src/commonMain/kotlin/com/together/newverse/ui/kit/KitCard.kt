@@ -1,5 +1,7 @@
 package com.together.newverse.ui.kit
 
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -73,6 +75,15 @@ data class CardFold(
     val count: Int? = null,
 )
 
+/**
+ * Something else a one-stop card can do, offered to a screen reader as an action of
+ * the card ("Aktionen verfügbar"), because the card's content is silent and a
+ * button inside it could not be reached. Reported as `Invoke(cardId, id)`. The
+ * button drawn inside stays as it is, for touch.
+ */
+@Serializable
+data class CardAction(val id: String, val label: String)
+
 /** A button in a folding card's header, outside the fold's click target. */
 @Serializable
 data class CardHeaderAction(val label: String, val icon: IconRef)
@@ -94,6 +105,7 @@ data class KitCardSpec(
      * selected or not, and outlined while selected.
      */
     val selected: Boolean? = null,
+    val actions: List<CardAction> = emptyList(),
 )
 
 const val KIT_CARD = "KitCard"
@@ -145,6 +157,13 @@ fun KitCard(
             } else Modifier
         )
         .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
+        .then(
+            if (spec.actions.isEmpty()) Modifier else Modifier.semantics {
+                customActions = spec.actions.map { a ->
+                    CustomAccessibilityAction(a.label) { onAction(KitAction.Invoke(spec.id, a.id)); true }
+                }
+            }
+        )
 
     Card(
         modifier = m,

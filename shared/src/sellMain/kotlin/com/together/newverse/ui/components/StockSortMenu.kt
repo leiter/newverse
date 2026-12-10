@@ -1,13 +1,14 @@
 package com.together.newverse.ui.components
 
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -61,12 +62,11 @@ fun StockSortMenu(
         formatString(stringResource(Res.string.a11y_stock_sort), labels.getValue(selected))
 
     Box(modifier = modifier) {
-        IconButton(
-            onClick = { expanded = true },
-            modifier = Modifier.semantics { contentDescription = buttonDescription }
-        ) {
-            Icon(imageVector = Icons.AutoMirrored.Filled.Sort, contentDescription = null)
-        }
+        // Says the current order too: "Sortiert nach: Name".
+        IconAction(
+            IconActionSpec("stock-sort", IconRef("sort"), buttonDescription),
+            { expanded = true },
+        )
 
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             StockSort.entries.forEach { sort ->

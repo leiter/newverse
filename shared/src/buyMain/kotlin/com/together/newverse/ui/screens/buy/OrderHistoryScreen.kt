@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.CardAction
 import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.ButtonVariant
@@ -258,6 +259,16 @@ private fun OrderHistoryCard(
         append(", "); append(createdText)
     }
     val openLabel = stringResource(Res.string.a11y_open_order_details)
+    val offersReuse = !awaitsConfirmation && (!isUpcoming || canEdit)
+    val reuseLabel = stringResource(
+        if (isUpcoming) Res.string.order_history_action_edit else Res.string.order_history_action_reorder
+    )
+    val confirmLabel = stringResource(Res.string.order_demo_confirm_button)
+    val discardLabel = stringResource(Res.string.order_demo_discard_button)
+    // Local to the card rather than hoisted: it confirms an action the buyer started
+    // here and is gone the moment they answer, unlike the merge dialog, which the
+    // ViewModel raises.
+    var confirmingDiscard by remember { mutableStateOf(false) }
 
     // Upcoming orders stand on the plain surface, past ones recede.
     KitCard(
@@ -266,8 +277,22 @@ private fun OrderHistoryCard(
             tone = if (isUpcoming) CardTone.Surface else CardTone.Muted,
             clickLabel = openLabel,
             description = cardDescription,
+            // The buttons below sit in the card's silent content; a screen reader
+            // reaches them as the card's actions.
+            actions = when {
+                awaitsConfirmation -> listOf(CardAction("confirm", confirmLabel), CardAction("discard", discardLabel))
+                offersReuse -> listOf(CardAction("reuse", reuseLabel))
+                else -> emptyList()
+            },
         ),
-        onAction = { if (it.part == PART_OPEN) onClick() },
+        onAction = {
+            when (it.part) {
+                PART_OPEN -> onClick()
+                "reuse" -> onReuse()
+                "confirm" -> onConfirm()
+                "discard" -> confirmingDiscard = true
+            }
+        },
     ) {
         // Header: Order ID and status
         Row(
@@ -364,16 +389,10 @@ private fun OrderHistoryCard(
         // Nothing is offered for an upcoming order past its deadline: the change
         // would be refused at checkout, and the badge already says it is settled.
         // A demo order awaiting confirmation has its own pair of endings below.
-        if (!awaitsConfirmation && (!isUpcoming || canEdit)) {
+        if (offersReuse) {
             Spacer(modifier = Modifier.height(12.dp))
             ActionButton(
-                ActionButtonSpec(
-                    id = "reuse-${order.id}",
-                    label = stringResource(
-                        if (isUpcoming) Res.string.order_history_action_edit
-                        else Res.string.order_history_action_reorder
-                    ),
-                ),
+                ActionButtonSpec(id = "reuse-${order.id}", label = reuseLabel),
                 onAction = { onReuse() },
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -391,7 +410,7 @@ private fun OrderHistoryCard(
             )
             Spacer(modifier = Modifier.height(8.dp))
             ActionButton(
-                ActionButtonSpec("confirm-${order.id}", stringResource(Res.string.order_demo_confirm_button)),
+                ActionButtonSpec("confirm-${order.id}", confirmLabel),
                 onAction = { onConfirm() },
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -399,29 +418,21 @@ private fun OrderHistoryCard(
             // leftover demo order was Storno on the basket screen, which is the
             // wrong verb and — past the edit deadline — refused outright.
             Spacer(modifier = Modifier.height(8.dp))
-            // Local to the card rather than hoisted: it confirms an action the buyer
-            // started here and is gone the moment they answer, unlike the merge
-            // dialog, which the ViewModel raises.
-            var confirmingDiscard by remember { mutableStateOf(false) }
             ActionButton(
-                ActionButtonSpec(
-                    "discard-${order.id}",
-                    stringResource(Res.string.order_demo_discard_button),
-                    ButtonVariant.NegativeSecondary,
-                ),
+                ActionButtonSpec("discard-${order.id}", discardLabel, ButtonVariant.NegativeSecondary),
                 onAction = { confirmingDiscard = true },
                 modifier = Modifier.fillMaxWidth(),
             )
-            if (confirmingDiscard) {
-                DiscardDemoOrderDialog(
-                    onConfirm = {
-                        confirmingDiscard = false
-                        onDiscard()
-                    },
-                    onDismiss = { confirmingDiscard = false }
-                )
-            }
         }
+    }
+    if (confirmingDiscard) {
+        DiscardDemoOrderDialog(
+            onConfirm = {
+                confirmingDiscard = false
+                onDiscard()
+            },
+            onDismiss = { confirmingDiscard = false }
+        )
     }
 }
 

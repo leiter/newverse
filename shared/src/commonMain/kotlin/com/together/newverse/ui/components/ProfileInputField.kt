@@ -1,9 +1,11 @@
 package com.together.newverse.ui.components
 
+import com.together.newverse.ui.kit.KitTone
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -85,16 +87,9 @@ fun ProfileInputField(
         }
 
         // Clear button
-        IconButton(
-            onClick = onClear,
-            modifier = Modifier.size(48.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = stringResource(Res.string.cd_clear_input),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(32.dp)
-            )
-        }
+        IconAction(
+            IconActionSpec("clear-input", IconRef("close"), stringResource(Res.string.cd_clear_input), tone = KitTone.Primary),
+            { onClear() },
+        )
     }
 }

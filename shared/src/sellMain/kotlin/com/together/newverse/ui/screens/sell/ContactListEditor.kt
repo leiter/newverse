@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.KitTone
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import com.together.newverse.ui.a11y.fieldLabel
 import com.together.newverse.ui.a11y.fieldName
 import com.together.newverse.ui.kit.KitAction
@@ -15,12 +19,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -147,13 +149,10 @@ private fun ContactRow(
                 }
             }
 
-            IconButton(onClick = onRemove) {
-                Icon(
-                    Icons.Default.Delete,
-                    contentDescription = stringResource(Res.string.contact_remove),
-                    tint = MaterialTheme.colorScheme.error
-                )
-            }
+            IconAction(
+                IconActionSpec("contact-remove", IconRef("delete"), stringResource(Res.string.contact_remove), tone = KitTone.Negative),
+                { onRemove() },
+            )
         }
 
         if (contact.channel.opensInApp) {

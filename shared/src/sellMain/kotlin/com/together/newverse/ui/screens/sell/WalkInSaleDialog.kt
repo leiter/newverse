@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import com.together.newverse.ui.kit.KitAction
 import com.together.newverse.ui.kit.InputKind
 import com.together.newverse.ui.kit.InputFieldSpec
@@ -14,14 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -104,9 +102,10 @@ private fun WalkInSaleContent(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f).semantics { heading() }
             )
-            IconButton(onClick = onDismiss) {
-                Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.walkin_close))
-            }
+            IconAction(
+                IconActionSpec("walkin-close", IconRef("close"), stringResource(Res.string.walkin_close)),
+                { onDismiss() },
+            )
         }
 
         // Selected articles with quantity and charged price
@@ -143,12 +142,10 @@ private fun WalkInSaleContent(
                         modifier = Modifier.weight(1f),
                     )
                 }
-                IconButton(onClick = { onRemove(index) }) {
-                    Icon(
-                        Icons.Default.Delete,
-                        contentDescription = stringResource(Res.string.walkin_remove, line.article.article.productName)
-                    )
-                }
+                IconAction(
+                    IconActionSpec("walkin-remove", IconRef("delete"), stringResource(Res.string.walkin_remove, line.article.article.productName)),
+                    { onRemove(index) },
+                )
             }
         }
 

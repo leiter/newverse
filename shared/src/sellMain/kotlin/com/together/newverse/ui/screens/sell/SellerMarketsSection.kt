@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.KitTone
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.runtime.LaunchedEffect
@@ -30,9 +34,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -90,20 +91,14 @@ internal fun MarketListItem(
                 )
             }
             Row {
-                IconButton(onClick = onEdit) {
-                    Icon(
-                        imageVector = Icons.Default.Edit,
-                        contentDescription = "${stringResource(Res.string.market_edit)}: ${market.name}",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "${stringResource(Res.string.market_delete)}: ${market.name}",
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                }
+                IconAction(
+                    IconActionSpec("market-edit", IconRef("edit"), "${stringResource(Res.string.market_edit)}: ${market.name}", tone = KitTone.Primary),
+                    { onEdit() },
+                )
+                IconAction(
+                    IconActionSpec("market-delete", IconRef("delete"), "${stringResource(Res.string.market_delete)}: ${market.name}", tone = KitTone.Negative),
+                    { onDelete() },
+                )
             }
         }
     }

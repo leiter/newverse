@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.CardAction
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import newverse.shared.generated.resources.order_pickup_on
 import newverse.shared.generated.resources.order_product_count
@@ -10,12 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import com.together.newverse.domain.model.Order
 import com.together.newverse.domain.model.OrderStatus
@@ -187,8 +185,15 @@ internal fun SellerOrderCard(
             },
             clickLabel = openLabel,
             description = cardDescription,
+            // The fold button below sits in the card's silent content.
+            actions = listOf(CardAction("expand", toggleLabel)),
         ),
-        onAction = { if (it.part == PART_OPEN) onClick() },
+        onAction = {
+            when (it.part) {
+                PART_OPEN -> onClick()
+                "expand" -> onToggleExpand()
+            }
+        },
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -203,17 +208,17 @@ internal fun SellerOrderCard(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(start = d.spacing.s)
             )
-            // Its own node: the card merges its descendants, which would otherwise
-            // swallow this control and leave a screen-reader user no way to unfold it.
-            IconButton(
-                onClick = onToggleExpand,
-                modifier = Modifier.semantics(mergeDescendants = true) {
-                    contentDescription = toggleLabel
-                    stateDescription = stateLabel
-                }
-            ) {
-                Icon(imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
-            }
+            // For touch. A screen reader reaches it as the card's "expand" action:
+            // the card is one stop and its content is silent.
+            IconAction(
+                IconActionSpec(
+                    "order-expand-${order.id}",
+                    IconRef(if (expanded) "expand-less" else "expand-more"),
+                    toggleLabel,
+                    spokenState = stateLabel,
+                ),
+                { onToggleExpand() },
+            )
         }
 
         // A delivery has to be told apart at a glance: the seller is sorting a day's
