@@ -1,5 +1,6 @@
 package com.together.newverse.ui.mainscreen
 
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -62,7 +63,8 @@ fun ProductSearchField(
             modifier = modifier
                 .onFocusChanged { onFocusChanged(it.isFocused) }
                 .semantics { contentDescription = label },
-            placeholder = { Text(stringResource(Res.string.products_search_placeholder)) },
+            // One line, as the field is: at large text a wrapped placeholder is cut in half.
+            placeholder = { Text(stringResource(Res.string.products_search_placeholder), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Search,

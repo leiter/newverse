@@ -205,7 +205,7 @@ Component tokens are derived from semantic in code and added with each kit compo
   - `accessibility.md` has a kit section (each component's built-in semantics, and the test that enforces them). `ContactChannelUi.kt` needed nothing: it is used (18 imports) and draws nothing; it names channels.
   - Font scale, checked at 200 % on the seller emulator and at iOS's largest size on the buyer simulator. Fixed: every text style hyphenates (`Hyphens.Auto`, `LineBreak.Paragraph`), so "Feigen-bananen" instead of "Feigenbana / nen" (Android only: Compose on iOS ignores it, a platform limit); bottom-bar and rail labels stay on one line and grow to 130 % at most (`NavBarLabel`; iOS's own tab bar does not scale at all; the full name is still spoken); the seller's three stat cards and the buyer hero's stepper and button stack once the text is large (`isLargeText()`, ≥ 150 %); the hero's stepper and buttons have a minimum height instead of a fixed 44 dp.
   - The hero's badge, favourite and info row wraps (`FlowRow`); at iOS's largest size the info button had been pushed out of the card.
-  - Still open from that pass: the checkout dialog's "Lieferung" segment breaks mid-word on the iPhone SE (iOS, no hyphenation); the home search field's placeholder is clipped at iOS's largest size.
+  - The checkout dialog's pickup/delivery chips wrap ("Lieferung" broke mid-word on the iPhone SE even at default size), and the home search placeholder keeps to one line (it was cut in half at iOS's largest size).
 - Next in Phase 4: focus indicator and traversal, the screen-reader passes on both devices.
 
 **Tenant (build time):**

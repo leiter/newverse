@@ -1,5 +1,8 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.together.newverse.ui.screens.buy.components
 
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -91,7 +94,9 @@ internal fun FulfilmentChoice(
                 text = stringResource(Res.string.fulfilment_choose),
                 style = MaterialTheme.typography.bodyMedium
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Wraps: on a narrow phone at large text the second chip was squeezed
+            // until its word broke ("Lieferun / g").
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Fulfilment.entries.forEach { option ->
                     FilterChip(
                         selected = option == fulfilment,
