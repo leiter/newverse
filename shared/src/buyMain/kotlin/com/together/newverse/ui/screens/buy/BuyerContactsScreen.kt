@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.KitTone
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,14 +17,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -170,23 +171,16 @@ private fun ContactRow(
 
             Row {
                 // Redundant with the row's own tap target; hidden from the a11y tree.
-                IconButton(
-                    onClick = onMessage,
-                    modifier = Modifier.clearAndSetSemantics { }
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.Message,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-                IconButton(onClick = onRemove) {
-                    Icon(
-                        Icons.Default.Delete,
-                        contentDescription = removeLabel,
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                }
+                // Silent: the row itself says "message …" (see above).
+                IconAction(
+                    IconActionSpec("contact-message", IconRef("message"), "", tone = KitTone.Primary),
+                    { onMessage() },
+                    modifier = Modifier.clearAndSetSemantics { },
+                )
+                IconAction(
+                    IconActionSpec("contact-remove", IconRef("delete"), removeLabel, tone = KitTone.Negative),
+                    { onRemove() },
+                )
             }
         }
         HorizontalDivider(

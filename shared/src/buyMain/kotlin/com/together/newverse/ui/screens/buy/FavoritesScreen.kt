@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.KitTone
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import com.together.newverse.ui.kit.CardPadding
 import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.KitCardSpec
@@ -18,12 +22,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Badge
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -36,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -249,18 +247,18 @@ private fun FavoriteProductCard(
             }
 
             // Toggle Button — stable label, on/off conveyed via state
-            IconButton(
-                onClick = onToggleFavorite,
-                modifier = Modifier
-                    .size(48.dp)
-                    .semantics { stateDescription = favouriteState }
-            ) {
-                Icon(
-                    imageVector = if (isFavorite) Icons.Default.Remove else Icons.Default.Add,
-                    contentDescription = stringResource(Res.string.cd_favourite_toggle),
-                    tint = if (isFavorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-                )
-            }
+            IconAction(
+                IconActionSpec(
+                    "favourite",
+                    IconRef("add"),
+                    stringResource(Res.string.cd_favourite_toggle),
+                    selected = isFavorite,
+                    selectedIcon = IconRef("remove"),
+                    spokenState = favouriteState,
+                    tone = if (isFavorite) KitTone.Negative else KitTone.Primary,
+                ),
+                { onToggleFavorite() },
+            )
         }
     }
 }

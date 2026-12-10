@@ -1,5 +1,8 @@
 package com.together.newverse.ui.kit.catalogue
 
+import com.together.newverse.ui.kit.IconBadge
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -111,6 +114,7 @@ fun KitCatalogueScreen(onBack: () -> Unit) {
                         Inputs()
                         Dialogs()
                         Pills()
+                        IconActions()
                         Headers()
                         States()
                         Steppers()
@@ -278,6 +282,19 @@ private fun Pills() = Section("StatusPill") {
                 StatusPill(StatusPillSpec("${size.name}-${tone.name}", tone.name, tone, size))
             }
         }
+    }
+}
+
+@Composable
+private fun IconActions() = Section("IconAction") {
+    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.spacing.s)) {
+        IconAction(IconActionSpec("plain", IconRef("edit"), "Edit"), {})
+        IconAction(IconActionSpec("dot", IconRef("notifications"), "Notifications", badge = IconBadge("new")), {})
+        IconAction(IconActionSpec("count", IconRef("message"), "Messages", badge = IconBadge("12 new", 12)), {})
+        IconAction(IconActionSpec("fav-off", IconRef("favorite-border"), "Favourite", selected = false, selectedIcon = IconRef("favorite")), {})
+        IconAction(IconActionSpec("fav-on", IconRef("favorite-border"), "Favourite", selected = true, selectedIcon = IconRef("favorite"), tone = KitTone.Negative), {})
+        IconAction(IconActionSpec("off", IconRef("delete"), "Delete"), {}, state = KitState.Disabled)
+        IconAction(IconActionSpec("busy", IconRef("send"), "Send"), {}, state = KitState.Loading)
     }
 }
 

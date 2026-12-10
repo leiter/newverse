@@ -1,5 +1,24 @@
 package com.together.newverse.ui.kit
 
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Contacts
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Message
@@ -47,6 +66,25 @@ object KitIcons {
             "calendar" to Icons.Default.DateRange,
             "notifications" to Icons.Default.Notifications,
             "warning" to Icons.Default.Warning,
+            "close" to Icons.Default.Close,
+            "clear" to Icons.Default.Clear,
+            "edit" to Icons.Default.Edit,
+            "back" to Icons.AutoMirrored.Filled.ArrowBack,
+            "more" to Icons.Default.MoreVert,
+            "info" to Icons.Default.Info,
+            "add-circle" to Icons.Default.AddCircle,
+            "send" to Icons.AutoMirrored.Filled.Send,
+            "remove" to Icons.Default.Remove,
+            "refresh" to Icons.Default.Refresh,
+            "expand-more" to Icons.Default.ExpandMore,
+            "expand-less" to Icons.Default.ExpandLess,
+            "contacts" to Icons.Default.Contacts,
+            "sort" to Icons.AutoMirrored.Filled.Sort,
+            "next" to Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            "previous" to Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            "list" to Icons.AutoMirrored.Filled.List,
+            "favorite" to Icons.Default.Favorite,
+            "favorite-border" to Icons.Default.FavoriteBorder,
         )
     }
 

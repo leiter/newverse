@@ -1,5 +1,9 @@
 package com.together.newverse.ui.components
 
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,12 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -238,32 +238,19 @@ fun QuickMessageInput(
                 )
             }
         } else {
-            IconButton(
-                onClick = submit,
-                enabled = draft.isNotBlank(),
-                modifier = Modifier.size(40.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.Send,
-                    contentDescription = stringResource(Res.string.quick_message_send),
-                    // Dimmed rather than hidden while there is nothing to send: a send
-                    // button that appears as you type moves the close button under
-                    // the finger reaching for it.
-                    tint = barColors.content.copy(alpha = if (draft.isBlank()) 0.4f else 1f)
-                )
-            }
-        }
-
-        IconButton(
-            onClick = onDismiss,
-            modifier = Modifier.size(40.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = stringResource(Res.string.quick_message_dismiss),
-                tint = barColors.content
+            // Dimmed rather than hidden while there is nothing to send: a send button that
+            // appears as you type moves the close button under the finger reaching for it.
+            IconAction(
+                IconActionSpec("quick-message-send", IconRef("send"), stringResource(Res.string.quick_message_send)),
+                { submit() },
+                state = if (draft.isNotBlank()) KitState.Ready else KitState.Disabled,
             )
         }
+
+        IconAction(
+            IconActionSpec("quick-message-dismiss", IconRef("close"), stringResource(Res.string.quick_message_dismiss)),
+            { onDismiss() },
+        )
     }
 }
 

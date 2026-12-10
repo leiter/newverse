@@ -1,5 +1,8 @@
 package com.together.newverse.ui.navigation
 
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import com.together.newverse.ui.a11y.speakAs
 import com.together.newverse.ui.brand.brandWordmark
 import com.together.newverse.ui.brand.brandedString
@@ -20,10 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Message
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Contacts
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Badge
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -709,47 +708,29 @@ private fun AppScaffoldContent(
                         currentRoute == NavRoutes.Buy.Favorites.route
 
                     if (isDetailScreen) {
-                        IconButton(
-                            onClick = {
+                        IconAction(
+                            IconActionSpec("back", IconRef("back"), stringResource(Res.string.back)),
+                            {
                                 viewModel.dispatch(com.together.newverse.ui.state.BuyNavigationAction.NavigateBack)
                                 navController.navigateUp()
-                            }
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.back)
-                            )
-                        }
+                            },
+                        )
                     }
                 },
                 actions = {
                     // Show history icon on Basket screen
                     if (isBasketScreen) {
-                        IconButton(onClick = {
-                            navController.navigate(NavRoutes.Buy.OrderHistory.route) {
-                                launchSingleTop = true
-                            }
-                        }) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Default.List,
-                                contentDescription = stringResource(Res.string.action_orders),
-                                tint = topBarColors.content
-                            )
-                        }
+                        IconAction(
+                            IconActionSpec("orders", IconRef("list"), stringResource(Res.string.action_orders)),
+                            { navController.navigate(NavRoutes.Buy.OrderHistory.route) { launchSingleTop = true } },
+                        )
                     }
                     // Show contacts icon on Messages screen
                     if (currentRoute == NavRoutes.Buy.Messages.route) {
-                        IconButton(onClick = {
-                            navController.navigate(NavRoutes.Buy.BuyerContacts.route) {
-                                launchSingleTop = true
-                            }
-                        }) {
-                            Icon(
-                                imageVector = Icons.Default.Contacts,
-                                contentDescription = stringResource(Res.string.contacts_title),
-                                tint = MaterialTheme.colorScheme.onPrimary
-                            )
-                        }
+                        IconAction(
+                            IconActionSpec("contacts", IconRef("contacts"), stringResource(Res.string.contacts_title)),
+                            { navController.navigate(NavRoutes.Buy.BuyerContacts.route) { launchSingleTop = true } },
+                        )
                     }
                     // Rows this buyer has collapsed, as the icons they left behind.
                     //
@@ -892,13 +873,10 @@ private fun AppScaffoldContent(
                             else -> {
                                 var showActionMenu by remember { mutableStateOf(false) }
                                 Box {
-                                    IconButton(onClick = { showActionMenu = true }) {
-                                        Icon(
-                                            imageVector = Icons.Default.MoreVert,
-                                            contentDescription = stringResource(Res.string.a11y_seller_actions),
-                                            tint = topBarColors.content
-                                        )
-                                    }
+                                    IconAction(
+                                        IconActionSpec("seller-actions", IconRef("more"), stringResource(Res.string.a11y_seller_actions)),
+                                        { showActionMenu = true },
+                                    )
                                     DropdownMenu(
                                         expanded = showActionMenu,
                                         onDismissRequest = { showActionMenu = false }

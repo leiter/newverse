@@ -1,5 +1,7 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import com.together.newverse.ui.kit.KitDialogSpec
 import com.together.newverse.ui.kit.KitDialog
 import com.together.newverse.ui.kit.ActionButton
@@ -40,7 +42,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -152,16 +153,10 @@ internal fun GemusedateCard(
                 )
 
                 if (!isEditing) {
-                    IconButton(
-                        onClick = onEditClick,
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.Edit,
-                            contentDescription = stringResource(Res.string.button_edit),
-                            tint = MaterialTheme.colorScheme.tertiary
-                        )
-                    }
+                    IconAction(
+                        IconActionSpec("ordering-edit", IconRef("edit"), stringResource(Res.string.button_edit), tone = KitTone.Tertiary),
+                        { onEditClick() },
+                    )
                 }
             }
 

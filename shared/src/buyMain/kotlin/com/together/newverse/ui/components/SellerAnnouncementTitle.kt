@@ -1,14 +1,12 @@
 package com.together.newverse.ui.components
 
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -83,15 +81,9 @@ fun SellerAnnouncementTitle(
                 .basicMarquee(iterations = Int.MAX_VALUE)
         )
 
-        IconButton(
-            onClick = onDismiss,
-            modifier = Modifier.size(40.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = stringResource(Res.string.a11y_announcement_dismiss),
-                tint = topBarColors.content
-            )
-        }
+        IconAction(
+            IconActionSpec("announcement-dismiss", IconRef("close"), stringResource(Res.string.a11y_announcement_dismiss)),
+            { onDismiss() },
+        )
     }
 }

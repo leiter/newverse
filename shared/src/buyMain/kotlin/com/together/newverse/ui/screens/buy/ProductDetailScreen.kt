@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.KitTone
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import com.together.newverse.ui.a11y.speakAs
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -39,11 +42,6 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,7 +53,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.together.newverse.domain.model.Article
@@ -201,23 +198,25 @@ private fun ProductImageSection(
         )
 
         // Favourite button overlay (top-right of image) — stable label, on/off via state
-        IconButton(
-            onClick = { onToggleFavourite(article.id) },
+        IconAction(
+            IconActionSpec(
+                "favourite",
+                IconRef("favorite-border"),
+                stringResource(Res.string.cd_favourite_toggle),
+                selected = isFavourite,
+                selectedIcon = IconRef("favorite"),
+                spokenState = favouriteState,
+                tone = if (isFavourite) KitTone.Negative else null,
+            ),
+            { onToggleFavourite(article.id) },
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(AppTheme.dimens.spacing.s)
                 .background(
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
                     shape = RoundedCornerShape(50)
-                )
-                .semantics { stateDescription = favouriteState }
-        ) {
-            Icon(
-                imageVector = if (isFavourite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                contentDescription = stringResource(Res.string.cd_favourite_toggle),
-                tint = if (isFavourite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-            )
-        }
+                ),
+        )
     }
 }
 

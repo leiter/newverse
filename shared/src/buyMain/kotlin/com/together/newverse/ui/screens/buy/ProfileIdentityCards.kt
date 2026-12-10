@@ -1,5 +1,7 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.ButtonVariant
@@ -41,7 +43,6 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.LocationOn
@@ -54,7 +55,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -342,16 +342,10 @@ internal fun PersonalInfoCard(
                                 .clearAndSetSemantics { },
                             tint = MaterialTheme.colorScheme.primary
                         )
-                        IconButton(
-                            onClick = onEditClick,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Icon(
-                                Icons.Default.Edit,
-                                contentDescription = stringResource(Res.string.button_edit),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
+                        IconAction(
+                            IconActionSpec("profile-edit", IconRef("edit"), stringResource(Res.string.button_edit), tone = KitTone.Primary),
+                            { onEditClick() },
+                        )
                     }
                 }
             }

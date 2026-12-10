@@ -1,5 +1,9 @@
 package com.together.newverse.ui.components
 
+import com.together.newverse.ui.kit.KitTone
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.IconActionSpec
+import com.together.newverse.ui.kit.IconAction
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -15,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -217,13 +220,10 @@ fun ChoicePickerPanel(
                             .padding(end = 8.dp)
                             .semantics { heading() }
                     )
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(40.dp)) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = stringResource(Res.string.choice_close),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    IconAction(
+                        IconActionSpec("choice-close", IconRef("close"), stringResource(Res.string.choice_close), tone = KitTone.Neutral),
+                        { onDismiss() },
+                    )
                 }
 
                 // Said in words, not left to the chips' shape. Whether a second tap
