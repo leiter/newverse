@@ -1,5 +1,7 @@
 package com.together.newverse.ui.screens.sell
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -212,13 +214,14 @@ private fun ImportProductItem(
         append(", "); append(priceLabel)
     }
 
+    // One stop, a checkbox read as the product: the toggle carries role and state,
+    // and the content is silent so VoiceOver does not read it after the description.
     Card(
-        onClick = onToggle,
         modifier = Modifier
             .fillMaxWidth()
-            .semantics(mergeDescendants = true) {
+            .toggleable(value = isSelected, role = Role.Checkbox, onValueChange = { onToggle() })
+            .clearAndSetSemantics {
                 contentDescription = rowDescription
-                selected = isSelected
                 stateDescription = selectedStateText
             },
         colors = CardDefaults.cardColors(
@@ -235,12 +238,8 @@ private fun ImportProductItem(
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Redundant with the row's selected state — hide from the a11y tree.
-            Checkbox(
-                checked = isSelected,
-                onCheckedChange = { onToggle() },
-                modifier = Modifier.clearAndSetSemantics { }
-            )
+            // Drawn only: the card is the checkbox.
+            Checkbox(checked = isSelected, onCheckedChange = null)
 
             Spacer(modifier = Modifier.width(8.dp))
 

@@ -61,14 +61,15 @@ Checked and fine:
 1. **The same merge-plus-description pattern on the seller side.** Done for 13
    text-only sites (order detail rows, the phone row, product and total cards,
    order-card rows, settlement rows, overview stats, import counts, market rows,
-   conversation rows, loading overlay); re-checked on the emulator. Left as they are,
-   because clearing would remove a control:
-   - the access-request card (it holds the approve/deny buttons)
-   - the buyer list column (a tappable scope line)
-   - the import row (`Card(onClick)` adds its click after the caller's modifier)
-   - the order card's expand `IconButton`
-
-   Those need their text silenced one by one instead.
+   conversation rows, loading overlay); re-checked on the emulator. The four that held
+   a control are done too, each by taking the control out of the silenced stop:
+   - the access-request card: the request is one stop, approve and block follow it and
+     say whom ("Freischalten, Mandy")
+   - the buyer list row: name and status are one stop that opens the buyer, the scope
+     line is a button of its own, the action says whom ("Block, Marco")
+   - the import row: the card is the checkbox (role and state on the card, content
+     silent)
+   - the order card's expand button: a card action (see above)
 2. **Plain `OutlinedTextField`s.** VoiceOver's name for a Material field depends on
    focus: a filled field never focused drops its label, a focused one keeps it.
    `fieldName` and `fieldLabel` give one name either way, and `InputField` uses both.

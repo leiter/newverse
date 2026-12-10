@@ -1,5 +1,7 @@
 package com.together.newverse.ui.screens.sell
 
+import androidx.compose.ui.semantics.Role
+import com.together.newverse.ui.a11y.speakAs
 import com.together.newverse.ui.kit.CardPadding
 import com.together.newverse.ui.kit.KitDialog
 import com.together.newverse.ui.kit.KitDialogSpec
@@ -331,72 +333,78 @@ internal fun AccessRequestsCard(
                     )
                 }
                 KitCard(KitCardSpec("request-${request.buyerId}", raised = false, padding = CardPadding.Compact), onAction = {}) {
-                    Column(
-                        modifier = Modifier
-                            // Merge name + "requested X ago"; the raw UUID stays visible
-                            // but is read out separately only on demand.
-                            .semantics(mergeDescendants = true) {
-                                contentDescription = listOfNotNull(
+                    Column {
+                        // The request, as one stop; the raw UUID stays visible but is not
+                        // read. The buttons below are stops of their own.
+                        Column(
+                            modifier = Modifier.speakAs(
+                                listOfNotNull(
                                     requesterName,
                                     request.note.ifEmpty { null },
                                     marketLine,
                                     requestedAgo
                                 ).joinToString(", ")
+                            )
+                        ) {
+                            Text(
+                                text = requesterName,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            // The buyer's own words, and the heart of this card: a
+                            // display name and a UUID are not a person the seller can
+                            // recognise, and recognising them is the whole decision.
+                            if (request.note.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = stringResource(Res.string.access_requests_note_label),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = request.note,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
                             }
-                    ) {
-                        Text(
-                            text = requesterName,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        // The buyer's own words, and the heart of this card: a
-                        // display name and a UUID are not a person the seller can
-                        // recognise, and recognising them is the whole decision.
-                        if (request.note.isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = stringResource(Res.string.access_requests_note_label),
+                                text = marketLine,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = request.note,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                        }
-                        Text(
-                            text = marketLine,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = request.buyerId,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.clearAndSetSemantics { }
-                        )
-                        if (request.requestedAt > 0) {
-                            Text(
-                                text = formatRelativeTime(request.requestedAt),
+                                text = request.buyerId,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.clearAndSetSemantics { }
                             )
+                            if (request.requestedAt > 0) {
+                                Text(
+                                    text = formatRelativeTime(request.requestedAt),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            // Each says whom: "Freischalten, Mandy", not one of many
+                            // "Freischalten" down the list.
+                            val approveLabel = stringResource(Res.string.access_requests_approve)
+                            val blockLabel = stringResource(Res.string.access_requests_block)
                             ActionButton(
-                                ActionButtonSpec("approve-${request.buyerId}", stringResource(Res.string.access_requests_approve)),
+                                ActionButtonSpec("approve-${request.buyerId}", approveLabel, spokenLabel = "$approveLabel, $requesterName"),
                                 { onApprove(request.buyerId) },
                                 modifier = Modifier.weight(1f)
                             )
                             ActionButton(
                                 ActionButtonSpec(
                                     "block-${request.buyerId}",
-                                    stringResource(Res.string.access_requests_block),
-                                    ButtonVariant.NegativeSecondary
+                                    blockLabel,
+                                    ButtonVariant.NegativeSecondary,
+                                    spokenLabel = "$blockLabel, $requesterName",
                                 ),
                                 { buyerToBlock = request.buyerId },
                                 modifier = Modifier.weight(1f)
@@ -499,28 +507,29 @@ internal fun BuyerListItem(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .clickable(onClick = onClick)
-                    .semantics(mergeDescendants = true) {
-                        contentDescription = "$buyerName, $statusLabel"
-                    }
-            ) {
-                Text(
-                    text = buyerName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1
-                )
-                Text(
-                    text = if (entry.displayName.isNotBlank()) {
-                        "$statusLabel \u00b7 ${entry.id.take(8)}\u2026"
-                    } else {
-                        statusLabel
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = statusColor
-                )
+            Column(modifier = Modifier.weight(1f)) {
+                // Name and status are one stop that opens the buyer; the scope line
+                // below is a button of its own, so it is outside this stop.
+                Column(
+                    modifier = Modifier
+                        .clickable(onClick = onClick)
+                        .speakAs("$buyerName, $statusLabel")
+                ) {
+                    Text(
+                        text = buyerName,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = if (entry.displayName.isNotBlank()) {
+                            "$statusLabel \u00b7 ${entry.id.take(8)}\u2026"
+                        } else {
+                            statusLabel
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = statusColor
+                    )
+                }
                 // Only an approved buyer has anywhere to be scoped to, and only
                 // when the seller actually runs more than one stall.
                 if (entry.status == AccessStatus.APPROVED && markets.size > 1) {
@@ -533,11 +542,17 @@ internal fun BuyerListItem(
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.clickable { showScope = !showScope }
+                        modifier = Modifier.clickable(
+                            onClickLabel = stringResource(Res.string.eligibility_title),
+                            role = Role.Button,
+                        ) { showScope = !showScope }
                     )
                 }
             }
-            ActionButton(ActionButtonSpec("action-${entry.id}", actionLabel, actionVariant), { onAction() })
+            ActionButton(
+                ActionButtonSpec("action-${entry.id}", actionLabel, actionVariant, spokenLabel = "$actionLabel, $buyerName"),
+                { onAction() },
+            )
         }
 
         if (showScope) {
