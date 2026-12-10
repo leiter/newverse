@@ -1,5 +1,7 @@
 package com.together.newverse.ui.kit
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import com.together.newverse.ui.components.isLargeText
 import androidx.compose.foundation.layout.RowScope
@@ -137,6 +139,7 @@ const val PART_DECREASE = "decrease"
 const val PART_FAVOURITE = "favourite"
 const val PART_DETAILS = "details"
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProductHero(
     spec: ProductHeroSpec,
@@ -285,8 +288,10 @@ fun ProductHero(
                     ) {
                         // Left: Badge + Favorite, Name, Price
                         Column(modifier = Modifier.weight(1f)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
+                            // Wraps: at large text the badge alone can fill the line, and
+                            // a Row would push the buttons out of the card.
+                            FlowRow(
+                                itemVerticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 // Heard in the card summary, so silent here.
