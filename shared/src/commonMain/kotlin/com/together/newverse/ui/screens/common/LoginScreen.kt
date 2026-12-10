@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.together.newverse.util.keyboardPadding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -53,7 +52,6 @@ import com.together.newverse.ui.components.AppLogoMark
 import com.together.newverse.ui.modifier.clearFocusOnTap
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.a11y_signing_in
-import newverse.shared.generated.resources.button_cancel
 import newverse.shared.generated.resources.button_continue_guest
 import newverse.shared.generated.resources.button_sign_in
 import newverse.shared.generated.resources.divider_or
@@ -75,9 +73,6 @@ import newverse.shared.generated.resources.login_sign_up_link
 import newverse.shared.generated.resources.login_subtitle
 import newverse.shared.generated.resources.login_success
 import newverse.shared.generated.resources.login_title
-import newverse.shared.generated.resources.password_reset_description
-import newverse.shared.generated.resources.password_reset_send
-import newverse.shared.generated.resources.password_reset_title
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -98,8 +93,6 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     var emailError by remember { mutableStateOf<String?>(null) }
     var passwordError by remember { mutableStateOf<String?>(null) }
-    var resetEmail by remember { mutableStateOf("") }
-    var resetEmailError by remember { mutableStateOf<String?>(null) }
 
     val errorEmailRequired = stringResource(Res.string.error_email_required)
     val errorEmailInvalid = stringResource(Res.string.error_email_invalid)
@@ -218,8 +211,6 @@ fun LoginScreen(
         // Forgot Password Link
         TextButton(
             onClick = {
-                resetEmail = email // Pre-fill with entered email
-                resetEmailError = null
                 onShowPasswordResetDialog()
             },
             modifier = Modifier
@@ -415,74 +406,11 @@ fun LoginScreen(
 
     // Password Reset Dialog
     if (authState.showPasswordResetDialog) {
-        AlertDialog(
-            onDismissRequest = { onHidePasswordResetDialog() },
-            title = {
-                Text(
-                    text = stringResource(Res.string.password_reset_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.semantics { heading() }
-                )
-            },
-            text = {
-                // Scrollable because the keyboard shrinks the dialog window: the
-                // field under this line of explanation is otherwise clipped out
-                // of reach. Same guard the other input dialogs here carry.
-                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                    Text(
-                        text = stringResource(Res.string.password_reset_description),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(bottom = 16.dp)
-                    )
-                    InputField(
-                        InputFieldSpec(
-                            id = "reset-email",
-                            label = stringResource(Res.string.label_email),
-                            value = resetEmail,
-                            kind = InputKind.Email,
-                            placeholder = stringResource(Res.string.login_email_placeholder),
-                            error = resetEmailError,
-                            ime = InputIme.Done,
-                        ),
-                        onAction = { if (it is KitAction.TextChange) { resetEmail = it.text; resetEmailError = null } },
-                        state = if (authState.isLoading) KitState.Disabled else KitState.Ready,
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        // Validate email
-                        resetEmailError = when {
-                            resetEmail.isBlank() -> errorEmailRequired
-                            !resetEmail.contains("@") -> errorEmailInvalid
-                            else -> null
-                        }
-                        if (resetEmailError == null) {
-                            onRequestPasswordReset(resetEmail)
-                        }
-                    },
-                    enabled = !authState.isLoading
-                ) {
-                    if (authState.isLoading) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        Text(stringResource(Res.string.password_reset_send))
-                    }
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { onHidePasswordResetDialog() },
-                    enabled = !authState.isLoading
-                ) {
-                    Text(stringResource(Res.string.button_cancel))
-                }
-            }
+        PasswordResetDialog(
+            initialEmail = email,
+            isLoading = authState.isLoading,
+            onSend = onRequestPasswordReset,
+            onDismiss = onHidePasswordResetDialog,
         )
     }
 }

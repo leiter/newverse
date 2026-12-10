@@ -954,8 +954,6 @@
     <string name="a11y_sending">sending</string>
     <!-- Spoken progress while an account dialog action is running -->
     <string name="a11y_deleting_account">Deleting account</string>
-    <string name="a11y_linking_account">Linking account</string>
-    <string name="a11y_changing_password">Changing password</string>
     <!-- Spoken progress on the sign-in / sign-up buttons -->
     <string name="a11y_signing_in">Signing in</string>
     <string name="a11y_creating_account">Creating account</string>

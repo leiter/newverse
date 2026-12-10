@@ -1008,8 +1008,6 @@
     <string name="a11y_sending">wird gesendet</string>
     <!-- Spoken progress while an account dialog action is running -->
     <string name="a11y_deleting_account">Konto wird gelöscht</string>
-    <string name="a11y_linking_account">Konto wird verknüpft</string>
-    <string name="a11y_changing_password">Passwort wird geändert</string>
     <!-- Spoken progress on the sign-in / sign-up buttons -->
     <string name="a11y_signing_in">Anmeldung läuft</string>
     <string name="a11y_creating_account">Konto wird erstellt</string>
