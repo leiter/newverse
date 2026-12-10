@@ -1,5 +1,7 @@
 package com.together.newverse.ui.screens.buy.components
 
+import com.together.newverse.ui.a11y.fieldLabel
+import com.together.newverse.ui.a11y.fieldName
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -167,9 +169,10 @@ fun EmailLinkingDialog(
                         onEmailChange(it)
                         emailError = null
                     },
-                    label = { Text(stringResource(Res.string.label_email)) },
+                    label = { Text(stringResource(Res.string.label_email), modifier = Modifier.fieldLabel()) },
                     modifier = Modifier
                         .fillMaxWidth()
+                        .fieldName(stringResource(Res.string.label_email))
                         .onFocusChanged { focusState ->
                             if (focusState.isFocused) anyFieldHasFocus = true
                         },
@@ -193,9 +196,10 @@ fun EmailLinkingDialog(
                             confirmPasswordError = null
                         }
                     },
-                    label = { Text(stringResource(Res.string.label_password)) },
+                    label = { Text(stringResource(Res.string.label_password), modifier = Modifier.fieldLabel()) },
                     modifier = Modifier
                         .fillMaxWidth()
+                        .fieldName(stringResource(Res.string.label_password))
                         .onFocusChanged { focusState ->
                             if (focusState.isFocused) anyFieldHasFocus = true
                         },
@@ -232,9 +236,10 @@ fun EmailLinkingDialog(
                         onConfirmPasswordChange(it)
                         confirmPasswordError = null
                     },
-                    label = { Text(stringResource(Res.string.register_confirm_password)) },
+                    label = { Text(stringResource(Res.string.register_confirm_password), modifier = Modifier.fieldLabel()) },
                     modifier = Modifier
                         .fillMaxWidth()
+                        .fieldName(stringResource(Res.string.register_confirm_password))
                         .onFocusChanged { focusState ->
                             if (focusState.isFocused) anyFieldHasFocus = true
                         },

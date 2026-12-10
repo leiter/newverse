@@ -2,7 +2,10 @@
 
 package com.together.newverse.ui.screens.buy.components
 
-import com.together.newverse.ui.a11y.fieldName
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.InputKind
+import com.together.newverse.ui.kit.InputFieldSpec
+import com.together.newverse.ui.kit.InputField
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -275,43 +277,54 @@ private fun DeliveryAddressFields(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
-                value = address.street,
-                onValueChange = { onChange(address.copy(street = it)) },
-                label = { Text(stringResource(Res.string.fulfilment_street)) },
-                singleLine = true,
-                modifier = Modifier.weight(2f).fieldName(stringResource(Res.string.fulfilment_street), address.street)
+            InputField(
+                InputFieldSpec(
+                    id = "address-street",
+                    label = stringResource(Res.string.fulfilment_street),
+                    value = address.street,
+                ),
+                onAction = { if (it is KitAction.TextChange) onChange(address.copy(street = it.text)) },
+                modifier = Modifier.weight(2f),
             )
-            OutlinedTextField(
-                value = address.houseNumber,
-                onValueChange = { onChange(address.copy(houseNumber = it)) },
-                label = { Text(stringResource(Res.string.fulfilment_house_number)) },
-                singleLine = true,
-                modifier = Modifier.weight(1f).fieldName(stringResource(Res.string.fulfilment_house_number), address.houseNumber)
+            InputField(
+                InputFieldSpec(
+                    id = "address-houseNumber",
+                    label = stringResource(Res.string.fulfilment_house_number),
+                    value = address.houseNumber,
+                ),
+                onAction = { if (it is KitAction.TextChange) onChange(address.copy(houseNumber = it.text)) },
+                modifier = Modifier.weight(1f),
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
-                value = address.zipCode,
-                onValueChange = { onChange(address.copy(zipCode = it)) },
-                label = { Text(stringResource(Res.string.fulfilment_zip)) },
-                singleLine = true,
-                modifier = Modifier.weight(1f).fieldName(stringResource(Res.string.fulfilment_zip), address.zipCode)
+            InputField(
+                InputFieldSpec(
+                    id = "address-zipCode",
+                    label = stringResource(Res.string.fulfilment_zip),
+                    value = address.zipCode,
+                    kind = InputKind.Number,
+                ),
+                onAction = { if (it is KitAction.TextChange) onChange(address.copy(zipCode = it.text)) },
+                modifier = Modifier.weight(1f),
             )
-            OutlinedTextField(
-                value = address.city,
-                onValueChange = { onChange(address.copy(city = it)) },
-                label = { Text(stringResource(Res.string.fulfilment_city)) },
-                singleLine = true,
-                modifier = Modifier.weight(2f).fieldName(stringResource(Res.string.fulfilment_city), address.city)
+            InputField(
+                InputFieldSpec(
+                    id = "address-city",
+                    label = stringResource(Res.string.fulfilment_city),
+                    value = address.city,
+                ),
+                onAction = { if (it is KitAction.TextChange) onChange(address.copy(city = it.text)) },
+                modifier = Modifier.weight(2f),
             )
         }
-        OutlinedTextField(
-            value = address.note,
-            onValueChange = { onChange(address.copy(note = it)) },
-            label = { Text(stringResource(Res.string.fulfilment_note_hint)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().fieldName(stringResource(Res.string.fulfilment_note_hint), address.note)
+        InputField(
+            InputFieldSpec(
+                id = "address-note",
+                label = stringResource(Res.string.fulfilment_note_hint),
+                value = address.note,
+            ),
+            onAction = { if (it is KitAction.TextChange) onChange(address.copy(note = it.text)) },
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

@@ -57,8 +57,18 @@ Checked and fine:
    - the order card's expand `IconButton`
 
    Those need their text silenced one by one instead.
-2. **Plain `OutlinedTextField`s:** 58 remain, and each loses its label on iOS once
-   filled. Moving them to `InputField` fixes it, since `InputField` carries `fieldName`.
+2. **Plain `OutlinedTextField`s.** VoiceOver's name for a Material field depends on
+   focus: a filled field never focused drops its label, a focused one keeps it.
+   `fieldName` and `fieldLabel` give one name either way, and `InputField` uses both.
+   - The buyer's checkout (address, name, phone), the access request and add-contact
+     fields are on `InputField` now.
+   - `EmailLinkingDialog` keeps its own fields (password reveal, match icon) and uses
+     the two helpers directly.
+   - 47 plain fields remain, nearly all on the seller side.
+
+   Typing on iOS also showed that a field fed from a ViewModel scrambled fast input
+   ("01234" became "12340"). `InputField` now keeps its own text and caret, and a test
+   reproduces the old fault.
 3. **"Sie" and "du" are mixed** in the German copy. Login, registration and the
    basket hints say "Sie"; the rest of the app says "du". That is a copy decision,
    not an accessibility one.

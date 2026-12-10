@@ -1,5 +1,8 @@
 package com.together.newverse.ui.kit
 
+import com.together.newverse.ui.a11y.fieldLabel
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
 import com.together.newverse.ui.a11y.fieldName
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
@@ -60,6 +63,8 @@ data class InputFieldSpec(
     val icon: IconRef? = null,
     /** Set, typing stops at this many characters and a counter shows how many are used. */
     val maxLength: Int? = null,
+    /** False: [maxLength] still holds, but no counter shows (a name never comes near it). */
+    val counted: Boolean = true,
     val ime: InputIme = InputIme.Default,
 )
 
@@ -89,17 +94,33 @@ fun InputField(
     val imeAction = spec.ime.toImeAction()
     val error = spec.error
     val max = spec.maxLength
+
+    // The field holds its own text and caret, and takes the host's value only when that
+    // value moves. A host answers a keystroke a frame or more later (a ViewModel's state
+    // does); trusting the stale value in between threw typed text away and put the caret
+    // back at the start, so fast typing came out scrambled.
+    var field by remember(spec.id) { mutableStateOf(TextFieldValue(spec.value, TextRange(spec.value.length))) }
+    var hostValue by remember(spec.id) { mutableStateOf(spec.value) }
+    if (spec.value != hostValue) {
+        hostValue = spec.value
+        if (spec.value != field.text) field = TextFieldValue(spec.value, TextRange(spec.value.length))
+    }
+    val shown = field.text
     val below: String? = error ?: when {
-        max != null && spec.supporting != null -> "${spec.supporting} · ${spec.value.length} / $max"
-        max != null -> "${spec.value.length} / $max"
+        max != null && spec.counted && spec.supporting != null -> "${spec.supporting} · ${shown.length} / $max"
+        max != null && spec.counted -> "${shown.length} / $max"
         else -> spec.supporting
     }
 
     OutlinedTextField(
-        value = spec.value,
+        value = field,
         onValueChange = { typed ->
-            val next = if (max != null && typed.length > max) typed.take(max) else typed
-            if (next != spec.value) onAction(KitAction.TextChange(spec.id, PART_TEXT, next))
+            val next = if (max != null && typed.text.length > max) {
+                typed.copy(text = typed.text.take(max), selection = TextRange(max))
+            } else typed
+            val changed = next.text != field.text
+            field = next
+            if (changed) onAction(KitAction.TextChange(spec.id, PART_TEXT, next.text))
         },
         modifier = modifier
             .fillMaxWidth()
@@ -112,10 +133,10 @@ fun InputField(
                 }
             }
             .then(if (error != null) Modifier.semantics { error(error) } else Modifier)
-            // VoiceOver drops a filled field's floating label; this keeps it (iOS only).
-            .fieldName(spec.label, spec.value),
+            // One name for VoiceOver whether the field is empty, filled or focused (iOS only).
+            .fieldName(spec.label),
         enabled = enabled,
-        label = { Text(spec.label) },
+        label = { Text(spec.label, modifier = Modifier.fieldLabel()) },
         placeholder = spec.placeholder?.let { { Text(it) } },
         suffix = spec.suffix?.let { { Text(it) } },
         leadingIcon = KitIcons.resolve(spec.icon)?.let { icon ->

@@ -1,17 +1,17 @@
 package com.together.newverse.ui.screens.buy.components
 
-import com.together.newverse.ui.a11y.fieldName
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.InputKind
+import com.together.newverse.ui.kit.InputFieldSpec
+import com.together.newverse.ui.kit.InputField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.together.newverse.domain.model.Fulfilment
 import com.together.newverse.ui.screens.buy.ProfileValidation
@@ -81,26 +81,33 @@ internal fun PickupContactFields(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        OutlinedTextField(
-            value = pickupName,
-            onValueChange = { if (it.length <= NAME_MAX_LENGTH) onNameChange(it) },
-            label = { Text(nameLabel) },
-            placeholder = { Text(stringResource(Res.string.pickup_contact_name_hint)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().fieldName(nameLabel, pickupName)
+        InputField(
+            InputFieldSpec(
+                id = "pickup-name",
+                label = nameLabel,
+                value = pickupName,
+                kind = InputKind.Name,
+                placeholder = stringResource(Res.string.pickup_contact_name_hint),
+                // The rules' bound, without a counter: nobody's name comes near it.
+                maxLength = NAME_MAX_LENGTH,
+                counted = false,
+            ),
+            onAction = { if (it is KitAction.TextChange) onNameChange(it.text) },
+            modifier = Modifier.fillMaxWidth(),
         )
 
-        OutlinedTextField(
-            value = pickupPhone,
-            onValueChange = { if (it.length <= PHONE_MAX_LENGTH) onPhoneChange(it) },
-            label = { Text(phoneLabel) },
-            singleLine = true,
-            isError = !phoneUsable,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-            supportingText = if (!phoneUsable) {
-                { Text(stringResource(Res.string.pickup_contact_phone_invalid)) }
-            } else null,
-            modifier = Modifier.fillMaxWidth().fieldName(phoneLabel, pickupPhone)
+        InputField(
+            InputFieldSpec(
+                id = "pickup-phone",
+                label = phoneLabel,
+                value = pickupPhone,
+                kind = InputKind.Phone,
+                error = if (!phoneUsable) stringResource(Res.string.pickup_contact_phone_invalid) else null,
+                maxLength = PHONE_MAX_LENGTH,
+                counted = false,
+            ),
+            onAction = { if (it is KitAction.TextChange) onPhoneChange(it.text) },
+            modifier = Modifier.fillMaxWidth(),
         )
 
         // One offer at a time, exactly as the address and the time have: take what the

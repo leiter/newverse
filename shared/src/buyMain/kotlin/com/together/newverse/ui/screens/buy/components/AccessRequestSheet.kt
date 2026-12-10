@@ -1,5 +1,10 @@
 package com.together.newverse.ui.screens.buy.components
 
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.InputKind
+import com.together.newverse.ui.kit.InputFieldSpec
+import com.together.newverse.ui.kit.InputField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -76,33 +80,34 @@ internal fun AccessRequestSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                OutlinedTextField(
-                    value = draft.name,
-                    onValueChange = onNameChange,
-                    label = { Text(stringResource(Res.string.access_request_name_label)) },
-                    singleLine = true,
-                    isError = draft.nameError,
-                    enabled = !isSubmitting,
-                    supportingText = if (draft.nameError) {
-                        { Text(stringResource(Res.string.access_request_name_required)) }
-                    } else null,
-                    modifier = Modifier.fillMaxWidth()
+                InputField(
+                    InputFieldSpec(
+                        id = "access-name",
+                        label = stringResource(Res.string.access_request_name_label),
+                        value = draft.name,
+                        kind = InputKind.Name,
+                        error = if (draft.nameError) stringResource(Res.string.access_request_name_required) else null,
+                    ),
+                    onAction = { if (it is KitAction.TextChange) onNameChange(it.text) },
+                    modifier = Modifier.fillMaxWidth(),
+                    state = if (isSubmitting) KitState.Disabled else KitState.Ready,
                 )
 
-                OutlinedTextField(
-                    value = draft.note,
-                    onValueChange = {
+                InputField(
+                    InputFieldSpec(
+                        id = "access-note",
+                        label = stringResource(Res.string.access_request_note_label),
+                        value = draft.note,
+                        kind = InputKind.Multiline,
+                        placeholder = stringResource(Res.string.access_request_note_hint),
                         // The rules cap this at 280 characters and reject the whole
                         // write past it, so the field refuses the 281st keystroke
-                        // rather than letting the request fail on send.
-                        if (it.length <= NOTE_MAX_LENGTH) onNoteChange(it)
-                    },
-                    label = { Text(stringResource(Res.string.access_request_note_label)) },
-                    placeholder = { Text(stringResource(Res.string.access_request_note_hint)) },
-                    minLines = 2,
-                    maxLines = 4,
-                    enabled = !isSubmitting,
-                    modifier = Modifier.fillMaxWidth()
+                        // (and shows how many are used) rather than failing on send.
+                        maxLength = NOTE_MAX_LENGTH,
+                    ),
+                    onAction = { if (it is KitAction.TextChange) onNoteChange(it.text) },
+                    modifier = Modifier.fillMaxWidth(),
+                    state = if (isSubmitting) KitState.Disabled else KitState.Ready,
                 )
             }
         },

@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.InputKind
+import com.together.newverse.ui.kit.InputFieldSpec
+import com.together.newverse.ui.kit.InputField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,7 +22,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -133,20 +136,16 @@ fun AddBuyerContactScreen(
                         modifier = Modifier.semantics { heading() }
                     )
 
-                    OutlinedTextField(
-                        value = contactIdInput,
-                        onValueChange = { contactIdInput = it },
-                        label = { Text(stringResource(Res.string.label_id)) },
+                    InputField(
+                        InputFieldSpec("contact-id", stringResource(Res.string.label_id), contactIdInput),
+                        onAction = { if (it is KitAction.TextChange) contactIdInput = it.text },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
                     )
 
-                    OutlinedTextField(
-                        value = contactNameInput,
-                        onValueChange = { contactNameInput = it },
-                        label = { Text(stringResource(Res.string.label_name)) },
+                    InputField(
+                        InputFieldSpec("contact-name", stringResource(Res.string.label_name), contactNameInput, kind = InputKind.Name),
+                        onAction = { if (it is KitAction.TextChange) contactNameInput = it.text },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
                     )
 
                     Button(

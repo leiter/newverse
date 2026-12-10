@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import org.junit.Rule
 import org.junit.Test
@@ -78,5 +79,36 @@ class InputFieldRenderTest {
     fun disabledTakesNoInput() {
         composeRule.setContent { InputField(InputFieldSpec("name", "Name", "x"), {}, state = KitState.Disabled) }
         composeRule.onNodeWithTag(tag).assertIsNotEnabled()
+    }
+
+    @Test
+    fun typingFasterThanTheHostAnswersLosesNothing() {
+        // The host takes each change a moment late, as a ViewModel's state does. A
+        // field that trusted the stale value in between threw the typed text away and
+        // put the caret back at the start ("01234" arrived as "12340" on iOS).
+        val pending = mutableListOf<String>()
+        var hostValue by mutableStateOf("")
+        composeRule.setContent {
+            InputField(InputFieldSpec("zip", "Postcode", hostValue), { if (it is KitAction.TextChange) pending += it.text })
+        }
+        val field = composeRule.onNodeWithTag("$INPUT_FIELD/zip")
+        field.performTextInput("0")
+        composeRule.waitForIdle() // recomposes with the host still at ""
+        field.performTextInput("1")
+        composeRule.waitForIdle()
+        composeRule.runOnIdle { pending.forEach { hostValue = it } }
+        composeRule.waitForIdle()
+        assertEquals("01", hostValue)
+        field.assertTextContains("01")
+    }
+
+    @Test
+    fun aValueTheHostSetsItselfReplacesTheText() {
+        var hostValue by mutableStateOf("old")
+        composeRule.setContent {
+            InputField(InputFieldSpec("street", "Street", hostValue), { if (it is KitAction.TextChange) hostValue = it.text })
+        }
+        composeRule.runOnIdle { hostValue = "Lindenweg" } // e.g. filled from the profile
+        composeRule.onNodeWithTag("$INPUT_FIELD/street").assertTextContains("Lindenweg")
     }
 }
