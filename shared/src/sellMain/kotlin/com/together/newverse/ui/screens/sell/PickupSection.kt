@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.InputKind
+import com.together.newverse.ui.kit.InputFieldSpec
+import com.together.newverse.ui.kit.InputField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -16,7 +19,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.together.newverse.domain.model.Money
 import com.together.newverse.ui.components.NoTextSelectionMenu
@@ -170,20 +171,21 @@ private fun PickupEditorDialog(
                 Text(stringResource(Res.string.pickup_editor_hint), style = MaterialTheme.typography.bodySmall)
                 lines.forEachIndexed { index, line ->
                     Column {
-                        Text(line.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             // No Copy/Paste popup on a number field.
                             NoTextSelectionMenu {
-                                OutlinedTextField(
-                                    value = line.input,
-                                    onValueChange = { onQuantityChange(index, it) },
-                                    singleLine = true,
-                                    suffix = { Text(line.unit) },
-                                    supportingText = {
-                                        Text(stringResource(Res.string.pickup_ordered, formatAmount(line.orderedQuantity), line.unit))
-                                    },
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                    modifier = Modifier.weight(1f)
+                                InputField(
+                                    InputFieldSpec(
+                                        id = "pickup-quantity-$index",
+                                        // The product names its field: "Feigenbananen, 2", not a bare number.
+                                        label = line.name,
+                                        value = line.input,
+                                        kind = InputKind.Decimal,
+                                        suffix = line.unit,
+                                        supporting = stringResource(Res.string.pickup_ordered, formatAmount(line.orderedQuantity), line.unit),
+                                    ),
+                                    onAction = { if (it is KitAction.TextChange) onQuantityChange(index, it.text) },
+                                    modifier = Modifier.weight(1f),
                                 )
                             }
                             Spacer(Modifier.width(8.dp))

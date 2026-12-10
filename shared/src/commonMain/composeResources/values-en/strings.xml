@@ -1228,6 +1228,7 @@
     <string name="price_condition_amount_euro">Amount (€)</string>
     <string name="price_condition_amount_percent">Percent (%)</string>
     <string name="price_condition_scope">Applies to</string>
+    <string name="price_condition_scope_required">Required</string>
     <string name="price_condition_note">Note for customers (optional)</string>
     <string name="price_effect_factor">Percentage</string>
     <string name="price_effect_surcharge">Surcharge</string>

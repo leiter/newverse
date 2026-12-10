@@ -1,5 +1,10 @@
 package com.together.newverse.ui.screens.sell
 
+import newverse.shared.generated.resources.price_condition_scope_required
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.InputKind
+import com.together.newverse.ui.kit.InputFieldSpec
+import com.together.newverse.ui.kit.InputField
 import com.together.newverse.ui.components.MenuField
 import com.together.newverse.ui.kit.PriceRow
 import com.together.newverse.ui.state.toPriceRowSpec
@@ -18,7 +23,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -365,31 +369,33 @@ private fun ConditionRow(
                 }
             }
 
-            OutlinedTextField(
-                value = amountText,
-                onValueChange = { typed ->
-                    amountText = typed
-                    val parsed = ProductPricing.parseDecimal(typed) ?: 0.0
-                    onChange(
-                        condition.copy(
-                            effect = when (condition.effect) {
-                                is PriceEffect.Factor -> PriceEffect.Factor(ProductPricing.percentToFactor(parsed))
-                                is PriceEffect.Surcharge -> PriceEffect.Surcharge(parsed)
-                                is PriceEffect.Discount -> PriceEffect.Discount(parsed)
-                            }
+            InputField(
+                InputFieldSpec(
+                    id = "condition-amount",
+                    label = stringResource(
+                        if (isFactor) Res.string.price_condition_amount_percent
+                        else Res.string.price_condition_amount_euro
+                    ),
+                    value = amountText,
+                    kind = InputKind.Decimal,
+                ),
+                onAction = { action ->
+                    if (action is KitAction.TextChange) {
+                        val typed = action.text
+                        amountText = typed
+                        val parsed = ProductPricing.parseDecimal(typed) ?: 0.0
+                        onChange(
+                            condition.copy(
+                                effect = when (condition.effect) {
+                                    is PriceEffect.Factor -> PriceEffect.Factor(ProductPricing.percentToFactor(parsed))
+                                    is PriceEffect.Surcharge -> PriceEffect.Surcharge(parsed)
+                                    is PriceEffect.Discount -> PriceEffect.Discount(parsed)
+                                }
+                            )
                         )
-                    )
-                },
-                label = {
-                    Text(
-                        stringResource(
-                            if (isFactor) Res.string.price_condition_amount_percent
-                            else Res.string.price_condition_amount_euro
-                        )
-                    )
+                    }
                 },
                 modifier = Modifier.weight(1f),
-                singleLine = true
             )
         }
 
@@ -430,25 +436,25 @@ private fun ConditionRow(
             PriceScope.AllArticles -> Unit
         }
 
-        OutlinedTextField(
-            value = condition.note,
-            onValueChange = { onChange(condition.copy(note = it)) },
-            label = { Text(stringResource(Res.string.price_condition_note)) },
+        InputField(
+            InputFieldSpec("condition-note", stringResource(Res.string.price_condition_note), condition.note),
+            onAction = { if (it is KitAction.TextChange) onChange(condition.copy(note = it.text)) },
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true
         )
     }
 }
 
 @Composable
 private fun ScopeValueField(value: String, onValueChange: (String) -> Unit) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(stringResource(Res.string.price_condition_scope)) },
+    InputField(
+        InputFieldSpec(
+            id = "condition-scope",
+            label = stringResource(Res.string.price_condition_scope),
+            value = value,
+            error = if (value.isBlank()) stringResource(Res.string.price_condition_scope_required) else null,
+        ),
+        onAction = { if (it is KitAction.TextChange) onValueChange(it.text) },
         modifier = Modifier.fillMaxWidth(),
-        singleLine = true,
-        isError = value.isBlank()
     )
 }
 

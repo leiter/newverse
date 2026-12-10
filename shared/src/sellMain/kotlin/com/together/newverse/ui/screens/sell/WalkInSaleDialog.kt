@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.InputKind
+import com.together.newverse.ui.kit.InputFieldSpec
+import com.together.newverse.ui.kit.InputField
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -21,7 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,7 +37,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -94,7 +95,6 @@ private fun WalkInSaleContent(
     onBook: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val decimal = KeyboardOptions(keyboardType = KeyboardType.Decimal)
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -117,26 +117,30 @@ private fun WalkInSaleContent(
                 // and the popup covers the row below. The article search keeps none
                 // either; note fields elsewhere do keep theirs.
                 NoTextSelectionMenu {
-                    OutlinedTextField(
-                        value = line.quantityInput,
-                        onValueChange = { onQuantityChange(index, it) },
-                        label = { Text(stringResource(Res.string.walkin_quantity)) },
-                        suffix = { Text(line.article.article.unit) },
-                        singleLine = true,
-                        keyboardOptions = decimal,
-                        modifier = Modifier.weight(1f)
+                    InputField(
+                        InputFieldSpec(
+                            id = "walkin-quantity-$index",
+                            label = stringResource(Res.string.walkin_quantity),
+                            value = line.quantityInput,
+                            kind = InputKind.Decimal,
+                            suffix = line.article.article.unit,
+                        ),
+                        onAction = { if (it is KitAction.TextChange) onQuantityChange(index, it.text) },
+                        modifier = Modifier.weight(1f),
                     )
                 }
                 // No Copy/Paste popup on a number field.
                 NoTextSelectionMenu {
-                    OutlinedTextField(
-                        value = line.priceInput,
-                        onValueChange = { onPriceChange(index, it) },
-                        label = { Text(stringResource(Res.string.walkin_price)) },
-                        suffix = { Text("€") },
-                        singleLine = true,
-                        keyboardOptions = decimal,
-                        modifier = Modifier.weight(1f)
+                    InputField(
+                        InputFieldSpec(
+                            id = "walkin-price-$index",
+                            label = stringResource(Res.string.walkin_price),
+                            value = line.priceInput,
+                            kind = InputKind.Decimal,
+                            suffix = "€",
+                        ),
+                        onAction = { if (it is KitAction.TextChange) onPriceChange(index, it.text) },
+                        modifier = Modifier.weight(1f),
                     )
                 }
                 IconButton(onClick = { onRemove(index) }) {
@@ -182,12 +186,10 @@ private fun WalkInSaleContent(
         // Catalog search
         // A search term is typed, not pasted.
         NoTextSelectionMenu {
-            OutlinedTextField(
-                value = state.query,
-                onValueChange = onQueryChange,
-                label = { Text(stringResource(Res.string.walkin_search)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+            InputField(
+                InputFieldSpec("walkin-search", stringResource(Res.string.walkin_search), state.query),
+                onAction = { if (it is KitAction.TextChange) onQueryChange(it.text) },
+                modifier = Modifier.fillMaxWidth(),
             )
         }
         if (state.lines.isEmpty()) {

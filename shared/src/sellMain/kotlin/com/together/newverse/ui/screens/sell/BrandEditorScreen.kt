@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.InputFieldSpec
+import com.together.newverse.ui.kit.InputField
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,7 +22,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -162,13 +164,14 @@ private fun BrandPreview(draft: BrandDraft) {
 
 @Composable
 private fun BrandField(value: String, label: StringResource, problem: StringResource?, onChange: (String) -> Unit) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        label = { Text(stringResource(label)) },
-        isError = problem != null,
-        supportingText = problem?.let { { Text(stringResource(it)) } },
-        singleLine = true,
+    InputField(
+        InputFieldSpec(
+            id = "brand-${label.key}",
+            label = stringResource(label),
+            value = value,
+            error = problem?.let { stringResource(it) },
+        ),
+        onAction = { if (it is KitAction.TextChange) onChange(it.text) },
         modifier = Modifier.fillMaxWidth(),
     )
 }

@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import com.together.newverse.ui.kit.InputFieldSpec
+import com.together.newverse.ui.kit.InputField
 import com.together.newverse.ui.components.MenuField
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +22,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -143,29 +146,22 @@ fun MarketClosuresCard(
             }
         }
 
-        OutlinedTextField(
-            value = dateInput,
-            onValueChange = { dateInput = it; error = null },
-            label = { Text(stringResource(Res.string.closures_date_hint)) },
+        InputField(
+            InputFieldSpec("closure-date", stringResource(Res.string.closures_date_hint), dateInput),
+            onAction = { if (it is KitAction.TextChange) { dateInput = it.text; error = null } },
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            isError = error != null
         )
 
-        OutlinedTextField(
-            value = untilInput,
-            onValueChange = { untilInput = it; error = null },
-            label = { Text(stringResource(Res.string.closures_until_hint)) },
+        InputField(
+            InputFieldSpec("closure-until", stringResource(Res.string.closures_until_hint), untilInput),
+            onAction = { if (it is KitAction.TextChange) { untilInput = it.text; error = null } },
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true
         )
 
-        OutlinedTextField(
-            value = reasonInput,
-            onValueChange = { reasonInput = it },
-            label = { Text(stringResource(Res.string.closures_reason_hint)) },
+        InputField(
+            InputFieldSpec("closure-reason", stringResource(Res.string.closures_reason_hint), reasonInput),
+            onAction = { if (it is KitAction.TextChange) reasonInput = it.text },
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true
         )
 
         if (markets.isNotEmpty()) {
@@ -193,11 +189,14 @@ fun MarketClosuresCard(
             }
         }
 
+        // About the whole entry, not one field, so it sits below them all; announced
+        // as it appears, since it answers the tap on "add".
         error?.let {
             Text(
                 text = it,
                 color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
             )
         }
 

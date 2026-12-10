@@ -1,5 +1,12 @@
 package com.together.newverse.ui.screens.sell
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import newverse.shared.generated.resources.cd_message
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.InputKind
+import com.together.newverse.ui.kit.InputFieldSpec
+import com.together.newverse.ui.kit.InputField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,9 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.text.KeyboardOptions
 import com.together.newverse.ui.components.StockFilterChipRow
 import com.together.newverse.ui.components.StockSortMenu
 import com.together.newverse.ui.components.NoTextSelectionMenu
@@ -332,12 +337,10 @@ private fun ShortfallMessageDialog(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                OutlinedTextField(
-                    value = draft.text,
-                    onValueChange = onTextChange,
+                InputField(
+                    InputFieldSpec("stock-message", stringResource(Res.string.cd_message), draft.text, kind = InputKind.Multiline),
+                    onAction = { if (it is KitAction.TextChange) onTextChange(it.text) },
                     modifier = Modifier.fillMaxWidth(),
-                    minLines = 6,
-                    maxLines = 12
                 )
             }
         },
@@ -418,7 +421,7 @@ private fun RefillCard(need: RefillNeed, onBook: (String, StockMovementKind) -> 
                 )
             }
 
-            BookingActions(articleId = need.articleId, onBook = onBook)
+            BookingActions(articleId = need.articleId, articleName = need.productName, onBook = onBook)
         }
     }
 }
@@ -444,29 +447,30 @@ private fun StandingRow(need: RefillNeed, onBook: (String, StockMovementKind) ->
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        BookingActions(articleId = need.articleId, onBook = onBook)
+        BookingActions(articleId = need.articleId, articleName = need.productName, onBook = onBook)
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BookingActions(articleId: String, onBook: (String, StockMovementKind) -> Unit) {
+private fun BookingActions(articleId: String, articleName: String, onBook: (String, StockMovementKind) -> Unit) {
+    // Every article has the same three chips, so each says whose it is: "Intake,
+    // Erdbeeren", not "Intake" three rows down a list. The chip carries that; its
+    // visible label is silent, or VoiceOver would read it again.
+    @Composable
+    fun Chip(kind: StockMovementKind, label: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+        val spoken = "$label, $articleName"
+        AssistChip(
+            onClick = { onBook(articleId, kind) },
+            label = { Text(label, modifier = Modifier.clearAndSetSemantics { }) },
+            leadingIcon = { Icon(icon, contentDescription = null) },
+            modifier = Modifier.semantics { contentDescription = spoken },
+        )
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        AssistChip(
-            onClick = { onBook(articleId, StockMovementKind.INTAKE) },
-            label = { Text(stringResource(Res.string.stock_intake)) },
-            leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) }
-        )
-        AssistChip(
-            onClick = { onBook(articleId, StockMovementKind.STOCKTAKE) },
-            label = { Text(stringResource(Res.string.stock_stocktake)) },
-            leadingIcon = { Icon(Icons.Default.Scale, contentDescription = null) }
-        )
-        AssistChip(
-            onClick = { onBook(articleId, StockMovementKind.LOSS) },
-            label = { Text(stringResource(Res.string.stock_loss)) },
-            leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) }
-        )
+        Chip(StockMovementKind.INTAKE, stringResource(Res.string.stock_intake), Icons.Default.Add)
+        Chip(StockMovementKind.STOCKTAKE, stringResource(Res.string.stock_stocktake), Icons.Default.Scale)
+        Chip(StockMovementKind.LOSS, stringResource(Res.string.stock_loss), Icons.Default.Delete)
     }
 }
 
@@ -495,14 +499,16 @@ private fun BookingDialog(
                 // No Copy/Paste popup on the amount. The note field below keeps its own:
                 // that one is prose, and prose gets pasted.
                 NoTextSelectionMenu {
-                    OutlinedTextField(
-                        value = editor.quantityInput,
-                        onValueChange = onQuantityChange,
-                        label = { Text(stringResource(Res.string.stock_quantity)) },
-                        suffix = { if (editor.unit.isNotEmpty()) Text(editor.unit) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    InputField(
+                        InputFieldSpec(
+                            id = "stock-quantity",
+                            label = stringResource(Res.string.stock_quantity),
+                            value = editor.quantityInput,
+                            kind = InputKind.Decimal,
+                            suffix = editor.unit.ifEmpty { null },
+                        ),
+                        onAction = { if (it is KitAction.TextChange) onQuantityChange(it.text) },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
                     )
                 }
 
@@ -521,12 +527,10 @@ private fun BookingDialog(
                     }
                 }
 
-                OutlinedTextField(
-                    value = editor.note,
-                    onValueChange = onNoteChange,
-                    label = { Text(stringResource(Res.string.stock_note)) },
+                InputField(
+                    InputFieldSpec("stock-note", stringResource(Res.string.stock_note), editor.note),
+                    onAction = { if (it is KitAction.TextChange) onNoteChange(it.text) },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
                 )
 
                 state.message?.let { message ->

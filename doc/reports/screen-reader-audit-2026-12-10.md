@@ -38,6 +38,16 @@ need a person (see "Still to do by hand").
 | "Pickup Date: **Abholung** 05.11.2023 **um** 17:00 **Uhr**" in the English seller app | built in Kotlin, not from resources | `order_pickup_on`, `order_date_at` (`82ca5b91`) |
 | "1 products" | no plural | `order_product_count` plural (`82ca5b91`) |
 
+Found later in the same pass, while moving seller fields onto the kit:
+
+| What was wrong | Fix |
+|---|---|
+| Five menus (own buttons ×4, price condition, closure market, market weekday, contact channel) were *disabled* fields made clickable: TalkBack said "disabled" about a working menu, and they looked greyed out | `MenuField`: the field is silent, and a tap layer is one stop with role "dropdown list" saying "label, value" (`789417ee`, `ca9ea505`) |
+| The market's delivery switch and the buyer's order-reminder switch had no name | the row is the toggle (`ca9ea505`) |
+| The focus ring lit up a card around a focused field inside it | ring follows the control's own interaction source (`d8355d54`) |
+| Stock: every article's chips said just "Intake / Count / Loss" | each says its article: "Intake, Erdbeeren" |
+| "Add new product" opened a screen titled "Edit product" | navigation used the route pattern; `createRoute()` (`d9b43c1f`) |
+
 Checked and fine:
 - every control on both paths has a name
 - chips, favourite and selection carry their state
@@ -64,7 +74,11 @@ Checked and fine:
      fields are on `InputField` now.
    - `EmailLinkingDialog` keeps its own fields (password reveal, match icon) and uses
      the two helpers directly.
-   - 47 plain fields remain, nearly all on the seller side.
+   - The seller's fields have moved too. That fixed two fields with no label at all
+     (the stock message box; the pickup quantities, now labelled by their product).
+     What stays plain does so on purpose and is named with the helpers: the kit's
+     own field, MenuField, three dropdown anchors, the two coordinate fields (one
+     shared error line), the email-linking dialog, the search field, the chat input.
 
    Typing on iOS also showed that a field fed from a ViewModel scrambled fast input
    ("01234" became "12340"). `InputField` now keeps its own text and caret, and a test

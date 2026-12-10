@@ -1,5 +1,11 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.a11y.fieldLabel
+import com.together.newverse.ui.a11y.fieldName
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.InputKind
+import com.together.newverse.ui.kit.InputFieldSpec
+import com.together.newverse.ui.kit.InputField
 import com.together.newverse.ui.components.MenuField
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -165,21 +171,17 @@ private fun ContactRow(
                 onValueChange = { onChange(contact.copy(value = it)) }
             )
         } else {
-            OutlinedTextField(
-                value = contact.value,
-                onValueChange = { onChange(contact.copy(value = it)) },
-                label = { Text(stringResource(Res.string.contact_value)) },
+            InputField(
+                InputFieldSpec("contact-value", stringResource(Res.string.contact_value), contact.value),
+                onAction = { if (it is KitAction.TextChange) onChange(contact.copy(value = it.text)) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
             )
         }
 
-        OutlinedTextField(
-            value = contact.label,
-            onValueChange = { onChange(contact.copy(label = it)) },
-            label = { Text(stringResource(Res.string.contact_label_hint)) },
+        InputField(
+            InputFieldSpec("contact-label", stringResource(Res.string.contact_label_hint), contact.label),
+            onAction = { if (it is KitAction.TextChange) onChange(contact.copy(label = it.text)) },
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true
         )
     }
 }
@@ -217,19 +219,19 @@ private fun LocationFields(
         OutlinedTextField(
             value = latitude,
             onValueChange = { onValueChange("$it,$longitude") },
-            label = { Text(stringResource(Res.string.contact_latitude)) },
+            label = { Text(stringResource(Res.string.contact_latitude), modifier = Modifier.fieldLabel()) },
             isError = invalid,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fieldName(stringResource(Res.string.contact_latitude)),
             singleLine = true
         )
         OutlinedTextField(
             value = longitude,
             onValueChange = { onValueChange("$latitude,$it") },
-            label = { Text(stringResource(Res.string.contact_longitude)) },
+            label = { Text(stringResource(Res.string.contact_longitude), modifier = Modifier.fieldLabel()) },
             isError = invalid,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fieldName(stringResource(Res.string.contact_longitude)),
             singleLine = true
         )
     }
