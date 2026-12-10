@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.buy.components
 
+import com.together.newverse.ui.kit.CardTone
+import com.together.newverse.ui.kit.KitCard
+import com.together.newverse.ui.kit.KitCardSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,7 +17,6 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -70,54 +72,45 @@ fun LoginStatusCard(
     onChangePassword: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
+    KitCard(KitCardSpec("login-status", tone = CardTone.Muted, raised = false), onAction = {}, modifier = modifier) {
+        // Header with lock icon
+        Row(
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Header with lock icon
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Lock,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(Res.string.account_status_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.semantics { heading() }
-                )
-            }
+            Icon(
+                imageVector = Icons.Default.Lock,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(Res.string.account_status_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { heading() }
+            )
+        }
 
-            Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-            if (isAnonymous) {
-                // Guest user status
-                // For a guest, signing out *is* a full wipe - the anonymous
-                // account and everything on it goes - so the button says so.
-                GuestStatus(
-                    isLinkingAccount = isLinkingAccount,
-                    onDeleteGuestAccount = onLogout
-                )
-            } else {
-                // Authenticated user status
-                AuthenticatedStatus(
-                    userEmail = userEmail,
-                    authProviders = authProviders.ifEmpty { listOf(authProvider) },
-                    onLogout = onLogout,
-                    onDeleteAccount = onDeleteAccount,
-                    onChangePassword = onChangePassword
-                )
-            }
+        if (isAnonymous) {
+            // Guest user status
+            // For a guest, signing out *is* a full wipe - the anonymous
+            // account and everything on it goes - so the button says so.
+            GuestStatus(
+                isLinkingAccount = isLinkingAccount,
+                onDeleteGuestAccount = onLogout
+            )
+        } else {
+            // Authenticated user status
+            AuthenticatedStatus(
+                userEmail = userEmail,
+                authProviders = authProviders.ifEmpty { listOf(authProvider) },
+                onLogout = onLogout,
+                onDeleteAccount = onDeleteAccount,
+                onChangePassword = onChangePassword
+            )
         }
     }
 }

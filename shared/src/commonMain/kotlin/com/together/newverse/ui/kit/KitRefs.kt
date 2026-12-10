@@ -1,6 +1,7 @@
 package com.together.newverse.ui.kit
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
@@ -22,6 +23,7 @@ data class IconRef(val key: String)
 object KitIcons {
     private val icons: Map<String, ImageVector> by lazy {
         mapOf(
+            "add" to Icons.Default.Add,
             "person" to Icons.Default.Person,
             "calendar" to Icons.Default.DateRange,
             "notifications" to Icons.Default.Notifications,

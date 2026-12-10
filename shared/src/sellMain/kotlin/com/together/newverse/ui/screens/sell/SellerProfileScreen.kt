@@ -42,7 +42,13 @@ import com.together.newverse.domain.model.SellerArticle
 import com.together.newverse.domain.model.SellerProfile
 import com.together.newverse.ui.adaptive.constrainedContentWidth
 import com.together.newverse.ui.components.ChangePasswordDialog
-import com.together.newverse.ui.components.ExpandableCard
+import com.together.newverse.ui.kit.CardFold
+import com.together.newverse.ui.kit.CardHeaderAction
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.KitCard
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.PART_HEADER_ACTION
 import com.together.newverse.ui.components.QrCodeImage
 import com.together.newverse.ui.state.ChangePasswordState
 import com.together.newverse.ui.state.core.AsyncState
@@ -243,11 +249,12 @@ fun SellerProfileScreen(
 
                     // Sits beside the contacts, since both are things the seller
                     // publishes into the buy app rather than facts about the business.
-                    ExpandableCard(
-                        title = stringResource(Res.string.seller_actions_title),
-                        count = uiActions.size,
-                        expanded = uiActionsExpanded,
-                        onExpandedChange = { uiActionsExpanded = it }
+                    KitCard(
+                        KitCardSpec(
+                            id = "actions",
+                            fold = CardFold(stringResource(Res.string.seller_actions_title), uiActionsExpanded, uiActions.size),
+                        ),
+                        onAction = { if (it is KitAction.Toggle) uiActionsExpanded = it.on },
                     ) {
                         UiActionListEditor(
                             actions = uiActions,
@@ -313,20 +320,18 @@ fun SellerProfileScreen(
                     // consequence of touching the card anywhere.
                     val addMarketLabel = stringResource(Res.string.seller_profile_add_market)
                     val markets = profile?.markets ?: emptyList()
-                    ExpandableCard(
-                        title = stringResource(Res.string.seller_profile_markets),
-                        count = markets.size,
-                        expanded = marketsExpanded,
-                        onExpandedChange = { marketsExpanded = it },
-                        headerAction = {
-                            IconButton(onClick = { onShowMarketDialog(null) }) {
-                                Icon(
-                                    imageVector = Icons.Default.Add,
-                                    contentDescription = addMarketLabel,
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
+                    KitCard(
+                        KitCardSpec(
+                            id = "markets",
+                            fold = CardFold(stringResource(Res.string.seller_profile_markets), marketsExpanded, markets.size),
+                            headerAction = CardHeaderAction(addMarketLabel, IconRef("add")),
+                        ),
+                        onAction = {
+                            when {
+                                it is KitAction.Toggle -> marketsExpanded = it.on
+                                it.part == PART_HEADER_ACTION -> onShowMarketDialog(null)
                             }
-                        }
+                        },
                     ) {
                         if (markets.isEmpty()) {
                             Text(
@@ -1114,11 +1119,12 @@ private fun SellerContactsCard(
     // a Saver.
     var draft by remember(contacts) { mutableStateOf(contacts) }
 
-    ExpandableCard(
-        title = stringResource(Res.string.contact_section_seller),
-        count = contacts.size,
-        expanded = expanded,
-        onExpandedChange = onExpandedChange
+    KitCard(
+        KitCardSpec(
+            id = "contacts",
+            fold = CardFold(stringResource(Res.string.contact_section_seller), expanded, contacts.size),
+        ),
+        onAction = { if (it is KitAction.Toggle) onExpandedChange(it.on) },
     ) {
         ContactListEditor(
             // The card's header is the heading now.
@@ -1305,11 +1311,13 @@ private fun AccessRequestsCard(
 ) {
     var buyerToBlock by remember { mutableStateOf<String?>(null) }
 
-    ExpandableCard(
-        // The title string carries the count itself, so no `count` here.
-        title = stringResource(Res.string.access_requests_title, requests.size),
-        expanded = expanded,
-        onExpandedChange = onExpandedChange
+    // The title string carries the count itself, so no `count` here.
+    KitCard(
+        KitCardSpec(
+            id = "requests",
+            fold = CardFold(stringResource(Res.string.access_requests_title, requests.size), expanded),
+        ),
+        onAction = { if (it is KitAction.Toggle) onExpandedChange(it.on) },
     ) {
         if (requests.isEmpty()) {
             Text(
@@ -1454,11 +1462,12 @@ private fun BuyerListCard(
     markets: List<Market> = emptyList(),
     onSetAllowedMarkets: (String, List<String>) -> Unit = { _, _ -> },
 ) {
-    ExpandableCard(
-        title = title,
-        count = buyers.size,
-        expanded = expanded,
-        onExpandedChange = onExpandedChange
+    KitCard(
+        KitCardSpec(
+            id = "buyers-$title",
+            fold = CardFold(title, expanded, buyers.size),
+        ),
+        onAction = { if (it is KitAction.Toggle) onExpandedChange(it.on) },
     ) {
         if (buyers.isEmpty()) {
             Text(

@@ -38,7 +38,13 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
-import com.together.newverse.ui.components.ExpandableCard
+import com.together.newverse.ui.kit.CardFold
+import com.together.newverse.ui.kit.CardHeaderAction
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.KitCard
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.PART_HEADER_ACTION
 import com.together.newverse.util.formatString
 import newverse.shared.generated.resources.closures_orders_blocked
 import newverse.shared.generated.resources.closures_range_backwards
@@ -90,11 +96,12 @@ fun MarketClosuresCard(
     val rangeEmpty = stringResource(Res.string.closures_range_empty)
     val ordersBlocked = stringResource(Res.string.closures_orders_blocked)
 
-    ExpandableCard(
-        title = stringResource(Res.string.closures_title),
-        count = closures.size,
-        expanded = expanded,
-        onExpandedChange = onExpandedChange
+    KitCard(
+        KitCardSpec(
+            id = "closures",
+            fold = CardFold(stringResource(Res.string.closures_title), expanded, closures.size),
+        ),
+        onAction = { if (it is KitAction.Toggle) onExpandedChange(it.on) },
     ) {
         if (draft.isEmpty()) {
             Text(

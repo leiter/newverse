@@ -3,7 +3,11 @@ package com.together.newverse.ui.screens.buy
 import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.CardTone
+import com.together.newverse.ui.kit.KitCard
+import com.together.newverse.ui.kit.KitCardSpec
 import com.together.newverse.ui.kit.KitDialog
+import com.together.newverse.ui.kit.PART_OPEN
 import com.together.newverse.ui.kit.KitDialogSpec
 import com.together.newverse.ui.kit.StateKind
 import com.together.newverse.ui.kit.StateView
@@ -41,8 +45,6 @@ import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -257,178 +259,167 @@ private fun OrderHistoryCard(
     }
     val openLabel = stringResource(Res.string.a11y_open_order_details)
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClickLabel = openLabel, onClick = onClick)
-            .semantics { contentDescription = cardDescription },
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isUpcoming) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant
-            }
+    // Upcoming orders stand on the plain surface, past ones recede.
+    KitCard(
+        KitCardSpec(
+            id = order.id,
+            tone = if (isUpcoming) CardTone.Surface else CardTone.Muted,
+            clickLabel = openLabel,
+            description = cardDescription,
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        onAction = { if (it.part == PART_OPEN) onClick() },
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
+        // Header: Order ID and status
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Header: Order ID and status
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = orderIdText,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = createdText,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    if (order.origin.isDemo) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        StatusPill(StatusPillSpec("demo-${order.id}", demoText, PillTone.Highlight, PillSize.Small))
-                    }
-                }
-
-                StatusPill(StatusPillSpec(order.id, statusText, standing.tone))
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Pickup date
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    Icons.Default.DateRange,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
+            Column {
+                Text(
+                    text = orderIdText,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = pickupText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                daysText?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Order details
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = itemCountText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = totalLabel,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = priceText,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-
-            // Reusing the order is a button, not the row.
-            //
-            // The row opens the order; this takes it up again, which replaces the
-            // basket. Two different verbs, so two different targets — one tap used to
-            // mean both, and which one it meant depended on the pickup date.
-            //
-            // Nothing is offered for an upcoming order past its deadline: the change
-            // would be refused at checkout, and the badge already says it is settled.
-            // A demo order awaiting confirmation has its own pair of endings below.
-            if (!awaitsConfirmation && (!isUpcoming || canEdit)) {
-                Spacer(modifier = Modifier.height(12.dp))
-                ActionButton(
-                    ActionButtonSpec(
-                        id = "reuse-${order.id}",
-                        label = stringResource(
-                            if (isUpcoming) Res.string.order_history_action_edit
-                            else Res.string.order_history_action_reorder
-                        ),
-                    ),
-                    onAction = { onReuse() },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            // Only on a demo order the buyer is now approved to make real. It says what
-            // the Demo badge alone does not: that this one is waiting on them, and that
-            // taking it up means naming a new pickup day.
-            if (awaitsConfirmation) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = stringResource(Res.string.order_demo_confirm_hint),
+                    text = createdText,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                ActionButton(
-                    ActionButtonSpec("confirm-${order.id}", stringResource(Res.string.order_demo_confirm_button)),
-                    onAction = { onConfirm() },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                // The other honest ending. Without it the only reachable action on a
-                // leftover demo order was Storno on the basket screen, which is the
-                // wrong verb and — past the edit deadline — refused outright.
-                Spacer(modifier = Modifier.height(8.dp))
-                // Local to the card rather than hoisted: it confirms an action the buyer
-                // started here and is gone the moment they answer, unlike the merge
-                // dialog, which the ViewModel raises.
-                var confirmingDiscard by remember { mutableStateOf(false) }
-                ActionButton(
-                    ActionButtonSpec(
-                        "discard-${order.id}",
-                        stringResource(Res.string.order_demo_discard_button),
-                        ButtonVariant.NegativeSecondary,
-                    ),
-                    onAction = { confirmingDiscard = true },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (confirmingDiscard) {
-                    DiscardDemoOrderDialog(
-                        onConfirm = {
-                            confirmingDiscard = false
-                            onDiscard()
-                        },
-                        onDismiss = { confirmingDiscard = false }
-                    )
+                if (order.origin.isDemo) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    StatusPill(StatusPillSpec("demo-${order.id}", demoText, PillTone.Highlight, PillSize.Small))
                 }
+            }
+
+            StatusPill(StatusPillSpec(order.id, statusText, standing.tone))
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Pickup date
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                Icons.Default.DateRange,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp)
+            )
+            Text(
+                text = pickupText,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            daysText?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Order details
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(
+                    text = itemCountText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = totalLabel,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = priceText,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+
+        // Reusing the order is a button, not the row.
+        //
+        // The row opens the order; this takes it up again, which replaces the
+        // basket. Two different verbs, so two different targets — one tap used to
+        // mean both, and which one it meant depended on the pickup date.
+        //
+        // Nothing is offered for an upcoming order past its deadline: the change
+        // would be refused at checkout, and the badge already says it is settled.
+        // A demo order awaiting confirmation has its own pair of endings below.
+        if (!awaitsConfirmation && (!isUpcoming || canEdit)) {
+            Spacer(modifier = Modifier.height(12.dp))
+            ActionButton(
+                ActionButtonSpec(
+                    id = "reuse-${order.id}",
+                    label = stringResource(
+                        if (isUpcoming) Res.string.order_history_action_edit
+                        else Res.string.order_history_action_reorder
+                    ),
+                ),
+                onAction = { onReuse() },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        // Only on a demo order the buyer is now approved to make real. It says what
+        // the Demo badge alone does not: that this one is waiting on them, and that
+        // taking it up means naming a new pickup day.
+        if (awaitsConfirmation) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = stringResource(Res.string.order_demo_confirm_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            ActionButton(
+                ActionButtonSpec("confirm-${order.id}", stringResource(Res.string.order_demo_confirm_button)),
+                onAction = { onConfirm() },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            // The other honest ending. Without it the only reachable action on a
+            // leftover demo order was Storno on the basket screen, which is the
+            // wrong verb and — past the edit deadline — refused outright.
+            Spacer(modifier = Modifier.height(8.dp))
+            // Local to the card rather than hoisted: it confirms an action the buyer
+            // started here and is gone the moment they answer, unlike the merge
+            // dialog, which the ViewModel raises.
+            var confirmingDiscard by remember { mutableStateOf(false) }
+            ActionButton(
+                ActionButtonSpec(
+                    "discard-${order.id}",
+                    stringResource(Res.string.order_demo_discard_button),
+                    ButtonVariant.NegativeSecondary,
+                ),
+                onAction = { confirmingDiscard = true },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (confirmingDiscard) {
+                DiscardDemoOrderDialog(
+                    onConfirm = {
+                        confirmingDiscard = false
+                        onDiscard()
+                    },
+                    onDismiss = { confirmingDiscard = false }
+                )
             }
         }
     }

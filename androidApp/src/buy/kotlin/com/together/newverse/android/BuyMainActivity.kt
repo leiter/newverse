@@ -1,5 +1,10 @@
 package com.together.newverse.android
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.net.Uri
@@ -76,6 +81,7 @@ class BuyMainActivity : ComponentActivity() {
             Log.d("BuyMainActivity", "POST_NOTIFICATIONS granted=$granted")
         }
 
+    @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Before anything resolves a repository (debug builds only).
@@ -129,7 +135,11 @@ class BuyMainActivity : ComponentActivity() {
             NewverseTheme {
                 // Provide ImagePicker to entire app via CompositionLocal
                 CompositionLocalProvider(LocalImagePicker provides imagePicker) {
-                    AppScaffoldWithGoogleSignIn()
+                    // Kit test tags (`Component/id/part`) as resource ids, so Maestro and
+                    // UI Automator find them on Android by the same names as on iOS.
+                    Box(Modifier.semantics { testTagsAsResourceId = true }) {
+                        AppScaffoldWithGoogleSignIn()
+                    }
                 }
             }
         }
