@@ -1,5 +1,7 @@
 package com.together.newverse.ui.kit.catalogue
 
+import com.together.newverse.ui.kit.PART_CLEAR
+import com.together.newverse.ui.kit.InputIme
 import com.together.newverse.ui.kit.ChipChoice
 import com.together.newverse.ui.kit.ChipSpec
 import com.together.newverse.ui.kit.ChipRowSpec
@@ -249,6 +251,7 @@ private fun Inputs() = Section("InputField") {
     var text by remember { mutableStateOf("Tomaten") }
     var password by remember { mutableStateOf("secret") }
     var limited by remember { mutableStateOf("Kurz") }
+    var query by remember { mutableStateOf("Äpfel") }
     val keep: (KitAction, (String) -> Unit) -> Unit = { a, set -> if (a is KitAction.TextChange) set(a.text) }
     InputField(InputFieldSpec("text", "Name", text, supporting = "Supporting text", icon = IconRef("person")), { keep(it) { v -> text = v } })
     InputField(InputFieldSpec("error", "E-mail", "not-an-address", InputKind.Email, error = "Not an e-mail address", icon = IconRef("email")), {})
@@ -256,6 +259,10 @@ private fun Inputs() = Section("InputField") {
     InputField(InputFieldSpec("counter", "Note", limited, maxLength = 20), { keep(it) { v -> limited = v } })
     InputField(InputFieldSpec("suffix", "Price", "2,50", InputKind.Decimal, suffix = "€"), {})
     InputField(InputFieldSpec("disabled", "Disabled", "Cannot change"), {}, state = KitState.Disabled)
+    InputField(
+        InputFieldSpec("search", "Search products", query, InputKind.Search, placeholder = "Search products…", ime = InputIme.Search, clearLabel = "Clear search"),
+        { a -> keep(a) { v -> query = v }; if (a is KitAction.Invoke && a.part == PART_CLEAR) query = "" },
+    )
 }
 
 @Composable

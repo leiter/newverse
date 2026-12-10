@@ -1,28 +1,13 @@
 package com.together.newverse.ui.mainscreen
 
-import com.together.newverse.ui.kit.KitTone
-import com.together.newverse.ui.kit.IconRef
-import com.together.newverse.ui.kit.IconActionSpec
-import com.together.newverse.ui.kit.IconAction
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
+import com.together.newverse.ui.kit.PART_CLEAR
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.InputIme
+import com.together.newverse.ui.kit.InputKind
+import com.together.newverse.ui.kit.InputFieldSpec
+import com.together.newverse.ui.kit.InputField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.dp
 import com.together.newverse.ui.components.NoTextSelectionMenu
 import com.together.newverse.util.rememberKeyboardManager
 import newverse.shared.generated.resources.Res
@@ -32,13 +17,10 @@ import newverse.shared.generated.resources.products_search_placeholder
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Search input for the product list.
- *
- * Accessibility: the field carries an explicit [contentDescription] label from a
- * string resource rather than leaving a screen reader to infer one from the
- * placeholder — the placeholder disappears once text is entered, so it is not a
- * reliable label. The leading magnifier is decorative; the trailing clear button
- * is labelled and only present while there is a query.
+ * Search input for the product list: an `InputField` of the Search kind, which has
+ * no visible label (its name stays the field's label for a screen reader, since the
+ * placeholder goes once text is in), a decorative magnifier, a labelled clear button
+ * while there is a query, and a search key that gives focus up.
  *
  * [onFocusChanged] reports focus so the caller can give the search its own room:
  * the main screen collapses the hero card away while the field is focused and
@@ -52,61 +34,36 @@ fun ProductSearchField(
     modifier: Modifier = Modifier,
     onFocusChanged: (Boolean) -> Unit = {},
 ) {
-    val label = stringResource(Res.string.cd_product_search)
     val keyboardManager = rememberKeyboardManager()
-    val focusManager = LocalFocusManager.current
 
     // A search term is typed, not pasted, and the Copy/Paste popup lands right
     // on top of the suggestions below the field.
     NoTextSelectionMenu {
-        OutlinedTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            modifier = modifier
-                .onFocusChanged { onFocusChanged(it.isFocused) }
-                .semantics { contentDescription = label },
-            // One line, as the field is: at large text a wrapped placeholder is cut in half.
-            placeholder = { Text(stringResource(Res.string.products_search_placeholder), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            },
-            trailingIcon = {
-                if (query.isNotEmpty()) {
-                    IconAction(
-                        IconActionSpec("search-clear", IconRef("clear"), stringResource(Res.string.products_search_clear), tone = KitTone.Neutral),
-                        {
-                            // Gives focus up as well as emptying the field. The caller folds the hero
-                            // card away while this field is focused, and on a tablet a tap on the page
-                            // does not reliably take focus off it -- so without this the X is pressed,
-                            // the search is over, and the card the buyer wants back stays folded with
-                            // no way left to ask for it.
-                            onClear()
-                            keyboardManager.hide()
-                            focusManager.clearFocus()
-                        },
-                    )
-                }
-            },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            // The IME's search key gives focus up as well as hiding the keyboard. Hiding
-            // alone would leave the field focused, and the caller watching focus would
-            // keep the hero card folded away with the keyboard already gone.
-            keyboardActions = KeyboardActions(
-                onSearch = {
-                    keyboardManager.hide()
-                    focusManager.clearFocus()
-                }
+        InputField(
+            InputFieldSpec(
+                id = "product-search",
+                // The field's name, not the placeholder: the placeholder disappears
+                // once text is entered, so it is not a reliable label.
+                label = stringResource(Res.string.cd_product_search),
+                value = query,
+                kind = InputKind.Search,
+                placeholder = stringResource(Res.string.products_search_placeholder),
+                ime = InputIme.Search,
+                clearLabel = stringResource(Res.string.products_search_clear),
             ),
-            shape = RoundedCornerShape(12.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant
-            )
+            onAction = { action ->
+                when (action) {
+                    is KitAction.TextChange -> onQueryChange(action.text)
+                    is KitAction.Focus -> onFocusChanged(action.focused)
+                    is KitAction.Invoke -> {
+                        // The kit gives focus up for both; the keyboard is told too.
+                        if (action.part == PART_CLEAR) onClear()
+                        keyboardManager.hide()
+                    }
+                    else -> {}
+                }
+            },
+            modifier = modifier,
         )
     }
 }

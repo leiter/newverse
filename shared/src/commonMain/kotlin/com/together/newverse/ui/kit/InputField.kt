@@ -1,5 +1,7 @@
 package com.together.newverse.ui.kit
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalFocusManager
 import com.together.newverse.ui.a11y.fieldLabel
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
@@ -41,7 +43,7 @@ import org.jetbrains.compose.resources.stringResource
  * one line.
  */
 @Serializable
-enum class InputKind { Text, Name, Email, Password, Number, Decimal, Phone, Url, Multiline }
+enum class InputKind { Text, Name, Email, Password, Number, Decimal, Phone, Url, Multiline, Search }
 
 /** What the keyboard's action key does; it is reported as `Invoke(id, "ime")`. */
 @Serializable
@@ -66,12 +68,19 @@ data class InputFieldSpec(
     /** False: [maxLength] still holds, but no counter shows (a name never comes near it). */
     val counted: Boolean = true,
     val ime: InputIme = InputIme.Default,
+    /**
+     * Set, a clear button sits at the end while there is text, labelled with this,
+     * reporting `Invoke(id, "clear")`. It also gives focus up, so a host that folds
+     * things away while the field is focused gets them back.
+     */
+    val clearLabel: String? = null,
 )
 
 const val INPUT_FIELD = "InputField"
 const val PART_TEXT = "text"
 const val PART_IME = "ime"
 const val PART_REVEAL = "reveal"
+const val PART_CLEAR = "clear"
 
 /**
  * A labelled text field. Reports `TextChange(id, "text", value)` for every edit,
@@ -91,6 +100,11 @@ fun InputField(
     var revealed by rememberSaveable(spec.id) { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
     val password = spec.kind == InputKind.Password
+    // Search: no visible label (the placeholder says it, the label is still the
+    // field's name for a screen reader), a magnifier, and the search key gives focus
+    // up as well as closing the keyboard, so a host watching focus sees the search end.
+    val search = spec.kind == InputKind.Search
+    val focusManager = LocalFocusManager.current
     val imeAction = spec.ime.toImeAction()
     val error = spec.error
     val max = spec.maxLength
@@ -136,10 +150,11 @@ fun InputField(
             // One name for VoiceOver whether the field is empty, filled or focused (iOS only).
             .fieldName(spec.label),
         enabled = enabled,
-        label = { Text(spec.label, modifier = Modifier.fieldLabel()) },
-        placeholder = spec.placeholder?.let { { Text(it) } },
+        label = if (search) null else ({ Text(spec.label, modifier = Modifier.fieldLabel()) }),
+        // One line: at large text a wrapped placeholder is cut in half.
+        placeholder = spec.placeholder?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
         suffix = spec.suffix?.let { { Text(it) } },
-        leadingIcon = KitIcons.resolve(spec.icon)?.let { icon ->
+        leadingIcon = KitIcons.resolve(spec.icon ?: if (search) IconRef("search") else null)?.let { icon ->
             { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
         },
         // An error appears while the person types, so it is announced as it comes.
@@ -165,6 +180,7 @@ fun InputField(
             // Keep what the key does by default (Next moves on, Done closes the
             // keyboard), then tell the host.
             defaultKeyboardAction(imeAction)
+            if (search) focusManager.clearFocus()
             onAction(KitAction.Invoke(spec.id, PART_IME))
         }),
         trailingIcon = if (password) {
@@ -175,12 +191,26 @@ fun InputField(
                     modifier = Modifier.kitTag(INPUT_FIELD, spec.id, PART_REVEAL),
                 ) { Text(stringResource(if (revealed) Res.string.toggle_hide else Res.string.toggle_show)) }
             }
+        } else if (spec.clearLabel != null && shown.isNotEmpty()) {
+            {
+                IconAction(
+                    IconActionSpec("${spec.id}-clear", IconRef("clear"), spec.clearLabel, tone = KitTone.Neutral),
+                    {
+                        // Focus goes too: on a tablet a tap on the page does not reliably
+                        // take it off the field, and whatever the host folded away for the
+                        // search would stay folded with no way left to ask for it.
+                        focusManager.clearFocus()
+                        onAction(KitAction.Invoke(spec.id, PART_CLEAR))
+                    },
+                    state = if (enabled) KitState.Ready else KitState.Disabled,
+                )
+            }
         } else null,
     )
 }
 
 private fun InputKind.keyboard(): KeyboardType = when (this) {
-    InputKind.Text, InputKind.Name, InputKind.Multiline -> KeyboardType.Text
+    InputKind.Text, InputKind.Name, InputKind.Multiline, InputKind.Search -> KeyboardType.Text
     InputKind.Email -> KeyboardType.Email
     InputKind.Password -> KeyboardType.Password
     InputKind.Number -> KeyboardType.Number

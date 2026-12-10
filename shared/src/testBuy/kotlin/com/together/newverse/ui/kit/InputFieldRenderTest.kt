@@ -111,4 +111,22 @@ class InputFieldRenderTest {
         composeRule.runOnIdle { hostValue = "Lindenweg" } // e.g. filled from the profile
         composeRule.onNodeWithTag("$INPUT_FIELD/street").assertTextContains("Lindenweg")
     }
+
+    @Test
+    fun aSearchFieldOffersClearOnlyWithTextAndReportsIt() {
+        val actions = mutableListOf<KitAction>()
+        var query by mutableStateOf("")
+        composeRule.setContent {
+            InputField(
+                InputFieldSpec("q", "Search products", query, InputKind.Search, placeholder = "Search…", clearLabel = "Clear search"),
+                { actions += it; if (it is KitAction.TextChange) query = it.text },
+            )
+        }
+        // Named by its label even though no label is drawn.
+        composeRule.onNodeWithTag("$INPUT_FIELD/q").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText))
+        composeRule.onNodeWithTag("$ICON_ACTION/q-clear").assertDoesNotExist()
+        composeRule.onNodeWithTag("$INPUT_FIELD/q").performTextInput("Äpfel")
+        composeRule.onNodeWithTag("$ICON_ACTION/q-clear").performClick()
+        assertEquals(KitAction.Invoke("q", PART_CLEAR), actions.last())
+    }
 }
