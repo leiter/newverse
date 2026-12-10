@@ -121,7 +121,9 @@ fun ProductRow(
             }
             // Decorative: the name sits beside it and the row's description names the product.
             ProductImage(url = spec.imageUrl, modifier = Modifier.size(thumb), shape = RoundedCornerShape(d.radius.s))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(d.spacing.xxs)) {
+            // Silent: the row's description already says name, badge and price, and iOS
+            // would read these after it.
+            Column(Modifier.weight(1f).clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(d.spacing.xxs)) {
                 Text(
                     text = spec.name,
                     style = MaterialTheme.typography.titleMedium,
@@ -136,6 +138,7 @@ fun ProductRow(
                 text = "${spec.unitPrice.formatPrice()}€/${spec.unit}",
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.clearAndSetSemantics { },
             )
         }
         HorizontalDivider(modifier = Modifier.padding(horizontal = d.spacing.l), color = MaterialTheme.colorScheme.outlineVariant)

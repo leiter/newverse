@@ -1,5 +1,6 @@
 package com.together.newverse.ui.navigation
 
+import com.together.newverse.ui.a11y.speakAs
 import com.together.newverse.ui.brand.brandWordmark
 import com.together.newverse.ui.brand.brandedString
 import androidx.compose.animation.AnimatedContent
@@ -631,10 +632,7 @@ private fun AppScaffoldContent(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .semantics(mergeDescendants = true) {
-                                        heading()
-                                        contentDescription = basketTitleDescription
-                                    },
+                                    .speakAs(basketTitleDescription) { heading() },
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {

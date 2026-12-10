@@ -1,5 +1,7 @@
 package com.together.newverse.ui.components
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.Modifier
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -24,10 +26,17 @@ fun isLargeText(): Boolean = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
  * The full label is still what a screen reader says, as the item's name.
  */
 @Composable
-fun NavBarLabel(text: String) {
+fun NavBarLabel(text: String, silent: Boolean = false) {
     val density = LocalDensity.current
     val scale = density.fontScale.coerceAtMost(NAV_LABEL_MAX_SCALE)
     CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
-        Text(text, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        // Silent when the item already says "name, badge": iOS would add the name again.
+        Text(
+            text,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            modifier = if (silent) Modifier.clearAndSetSemantics { } else Modifier,
+        )
     }
 }

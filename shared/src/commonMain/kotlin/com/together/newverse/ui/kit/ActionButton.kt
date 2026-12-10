@@ -1,5 +1,6 @@
 package com.together.newverse.ui.kit
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -44,6 +45,11 @@ data class ActionButtonSpec(
      * hears why ("Add to basket, choose an amount first"). Shown nowhere.
      */
     val disabledReason: String? = null,
+    /**
+     * What a screen reader says instead of [label], when the label alone is too
+     * short out of context ("Remove" → "Remove apples"). Shown nowhere.
+     */
+    val spokenLabel: String? = null,
 )
 
 const val ACTION_BUTTON = "ActionButton"
@@ -63,17 +69,20 @@ fun ActionButton(
     val enabled = state == KitState.Ready
     val loading = state == KitState.Loading
     val loadingText = stringResource(Res.string.a11y_kit_loading)
+    val name = spec.spokenLabel ?: spec.label
     val description = when {
-        loading -> "${spec.label}, $loadingText"
-        !enabled && spec.disabledReason != null -> "${spec.label}, ${spec.disabledReason}"
-        else -> null
+        loading -> "$name, $loadingText"
+        !enabled && spec.disabledReason != null -> "$name, ${spec.disabledReason}"
+        else -> spec.spokenLabel
     }
     val m = modifier
         .focusRing(if (spec.variant == ButtonVariant.Text) ButtonDefaults.textShape else ButtonDefaults.shape)
         .kitTag(ACTION_BUTTON, spec.id)
         .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
     val onClick = { onAction(KitAction.Invoke(spec.id, PART_PRESS)) }
-    val content: @Composable RowScope.() -> Unit = { ButtonContent(spec, loading) }
+    // With a description, the label inside goes silent: iOS appends a merged child's
+    // text to the description ("In den Korb, …, In den Korb"); Android does not.
+    val content: @Composable RowScope.() -> Unit = { ButtonContent(spec, loading, silent = description != null) }
     val error = MaterialTheme.colorScheme.error
     when (spec.variant) {
         ButtonVariant.Primary -> Button(onClick, m, enabled, content = content)
@@ -93,7 +102,7 @@ fun ActionButton(
 }
 
 @Composable
-private fun ButtonContent(spec: ActionButtonSpec, loading: Boolean) {
+private fun ButtonContent(spec: ActionButtonSpec, loading: Boolean, silent: Boolean) {
     val d = AppTheme.dimens
     val iconSize = d.spacing.l + d.spacing.xxs
     when {
@@ -107,7 +116,12 @@ private fun ButtonContent(spec: ActionButtonSpec, loading: Boolean) {
     if (loading || KitIcons.resolve(spec.icon) != null) Spacer(Modifier.width(d.spacing.s))
     // Wraps for a long translation or a large font, but stops before it pushes the
     // rest of the screen away.
-    Text(spec.label, maxLines = BUTTON_LABEL_MAX_LINES, overflow = TextOverflow.Ellipsis)
+    Text(
+        spec.label,
+        maxLines = BUTTON_LABEL_MAX_LINES,
+        overflow = TextOverflow.Ellipsis,
+        modifier = if (silent) Modifier.clearAndSetSemantics { } else Modifier,
+    )
 }
 
 private const val BUTTON_LABEL_MAX_LINES = 3

@@ -340,7 +340,9 @@ fun ProductHero(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .semantics(mergeDescendants = true) {
+                                    // Clear, not merge: iOS reads a merged node's children
+                                    // after its description, so name and price twice.
+                                    .clearAndSetSemantics {
                                         contentDescription = cardSummary
                                         traversalIndex = 0f
                                     }
@@ -485,7 +487,9 @@ fun ProductHero(
                                 Text(
                                     applyLabel,
                                     style = MaterialTheme.typography.labelLarge,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    // The button's description already says it (and why it is off).
+                                    modifier = Modifier.clearAndSetSemantics { }
                                 )
                             }
                         } else {
@@ -515,7 +519,9 @@ fun ProductHero(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     addLabel,
-                                    style = MaterialTheme.typography.labelLarge
+                                    style = MaterialTheme.typography.labelLarge,
+                                    // The button's description already says it (and why it is off).
+                                    modifier = Modifier.clearAndSetSemantics { }
                                 )
                             }
                         }

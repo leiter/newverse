@@ -1,5 +1,7 @@
 package com.together.newverse.ui.screens.buy
 
+import newverse.shared.generated.resources.a11y_hero_total
+import com.together.newverse.ui.a11y.speakAs
 import androidx.compose.foundation.lazy.items
 import com.together.newverse.ui.state.BasketScreenState
 import com.together.newverse.ui.state.BuyBasketScreenAction
@@ -166,7 +168,7 @@ internal fun BasketItemCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .semantics(mergeDescendants = true) { contentDescription = itemDescription },
+                    .speakAs(itemDescription),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -207,15 +209,19 @@ internal fun BasketItemCard(
                     // stays last, where it was.
                     if (onOpenDetail != null && (!isUnorderable || isOverCommitted)) {
                         ActionButton(
-                            ActionButtonSpec("edit-amount-$productName", stringResource(Res.string.basket_edit_amount), ButtonVariant.Text),
+                            ActionButtonSpec(
+                                "edit-amount-$productName", stringResource(Res.string.basket_edit_amount), ButtonVariant.Text,
+                                spokenLabel = editAmountLabel,
+                            ),
                             { onOpenDetail() },
-                            modifier = Modifier.semantics { contentDescription = editAmountLabel }
                         )
                     }
                     ActionButton(
-                        ActionButtonSpec("remove-$productName", stringResource(Res.string.button_remove), ButtonVariant.Text),
+                        ActionButtonSpec(
+                            "remove-$productName", stringResource(Res.string.button_remove), ButtonVariant.Text,
+                            spokenLabel = removeLabel,
+                        ),
                         { onRemove() },
-                        modifier = Modifier.semantics { contentDescription = removeLabel }
                     )
                 }
             }
@@ -335,16 +341,13 @@ internal fun BasketEmptyCard(onNavigateToOrders: () -> Unit) {
 
 @Composable
 internal fun BasketTotalCard(total: Double) {
-    val totalDescription =
-        "${stringResource(Res.string.label_total)}: ${total.formatPrice()} €"
+    // "Gesamt 2,30 €", as the title bar says it; label_total ends in its own colon.
+    val totalDescription = formatString(stringResource(Res.string.a11y_hero_total), total.formatPrice())
     KitCard(KitCardSpec("basket-total", tone = CardTone.Primary, raised = false), onAction = {}) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .semantics(mergeDescendants = true) {
-                    contentDescription = totalDescription
-                    liveRegion = LiveRegionMode.Polite
-                },
+                .speakAs(totalDescription) { liveRegion = LiveRegionMode.Polite },
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {

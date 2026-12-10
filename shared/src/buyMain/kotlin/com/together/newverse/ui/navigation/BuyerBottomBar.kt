@@ -137,7 +137,7 @@ fun BuyerBottomNavigationBar(
                         modifier = if (isCartItem) cartShake else Modifier
                     )
                 },
-                label = { NavBarLabel(label) },
+                label = { NavBarLabel(label, silent = badgeText != null) },
                 selected = isSelected,
                 colors = itemColors,
                 onClick = {
@@ -218,7 +218,7 @@ fun BuyerNavigationRail(
                         modifier = if (isCartItem) cartShake else Modifier
                     )
                 },
-                label = { NavBarLabel(label) },
+                label = { NavBarLabel(label, silent = badgeText != null) },
                 selected = isSelected,
                 colors = itemColors,
                 onClick = {

@@ -164,8 +164,15 @@ fun KitCard(
         }
         val fold = spec.fold
         if (fold == null) {
-            // No arrangement: a plain card's content lays itself out.
-            Column(modifier = Modifier.fillMaxWidth().padding(inner), content = content)
+            // No arrangement: a plain card's content lays itself out. A tappable card
+            // with a description is one stop that says just that, so its content goes
+            // silent (iOS would otherwise read the description and then the content).
+            val silent = description != null && spec.clickLabel != null
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(inner)
+                    .then(if (silent) Modifier.clearAndSetSemantics { } else Modifier),
+                content = content,
+            )
         } else {
             Column(Modifier.fillMaxWidth().animateContentSize(animationSpec = spring())) {
                 FoldHeader(spec, fold, enabled, onAction)

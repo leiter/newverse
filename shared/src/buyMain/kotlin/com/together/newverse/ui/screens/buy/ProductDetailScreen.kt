@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.a11y.speakAs
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.together.newverse.ui.kit.ActionButton
@@ -284,7 +285,7 @@ private fun ProductDetailsColumn(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .semantics(mergeDescendants = true) { contentDescription = productSummary }
+                .speakAs(productSummary)
         ) {
             Text(
                 text = article.productName,

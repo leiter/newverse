@@ -1,5 +1,6 @@
 package com.together.newverse.ui.kit
 
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -68,5 +69,19 @@ class ActionButtonRenderTest {
         composeRule.onNodeWithText("Cancel").performClick()
         composeRule.onNodeWithText("Replace").performClick()
         assertEquals(listOf<KitAction>(KitAction.Invoke("d", "cancel"), KitAction.Invoke("d", "replace")), actions)
+    }
+
+    @Test
+    fun aSpokenLabelIsSaidOnceAndTheVisibleLabelGoesSilent() {
+        composeRule.setContent {
+            ActionButton(ActionButtonSpec("remove-apples", "Remove", ButtonVariant.Text, spokenLabel = "Remove apples"), {})
+        }
+        val node = composeRule.onNodeWithTag("$ACTION_BUTTON/remove-apples")
+        node.assertContentDescriptionEquals("Remove apples")
+        // VoiceOver would read the merged text after the description: "Remove apples, Remove".
+        assertEquals(
+            null,
+            node.fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text),
+        )
     }
 }
