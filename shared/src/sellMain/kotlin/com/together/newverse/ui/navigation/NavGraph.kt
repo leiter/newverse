@@ -81,7 +81,9 @@ fun NavGraphBuilder.navGraph(
                 navController.navigate(NavRoutes.Sell.Create.createRoute(articleId))
             },
             onCreateArticle = {
-                navController.navigate(NavRoutes.Sell.Create.route)
+                // createRoute(), not .route: the pattern's literal "{articleId}" would
+                // arrive as an id, and the screen would call itself "Edit product".
+                navController.navigate(NavRoutes.Sell.Create.createRoute())
             }
         )
     }
