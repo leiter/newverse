@@ -1,5 +1,11 @@
 package com.together.newverse.ui.screens.common
 
+import com.together.newverse.ui.kit.InputField
+import com.together.newverse.ui.kit.InputFieldSpec
+import com.together.newverse.ui.kit.InputIme
+import com.together.newverse.ui.kit.InputKind
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.KitState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import com.together.newverse.util.keyboardPadding
 import androidx.compose.material3.AlertDialog
@@ -24,7 +29,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,9 +45,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.together.newverse.data.config.Platform
 import com.together.newverse.ui.adaptive.constrainedContentWidth
@@ -77,8 +78,6 @@ import newverse.shared.generated.resources.login_title
 import newverse.shared.generated.resources.password_reset_description
 import newverse.shared.generated.resources.password_reset_send
 import newverse.shared.generated.resources.password_reset_title
-import newverse.shared.generated.resources.toggle_hide
-import newverse.shared.generated.resources.toggle_show
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -97,7 +96,6 @@ fun LoginScreen(
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var passwordVisible by remember { mutableStateOf(false) }
     var emailError by remember { mutableStateOf<String?>(null) }
     var passwordError by remember { mutableStateOf<String?>(null) }
     var resetEmail by remember { mutableStateOf("") }
@@ -186,48 +184,35 @@ fun LoginScreen(
         }
 
         // Email Field
-        OutlinedTextField(
-            value = email,
-            onValueChange = {
-                email = it
-                emailError = null
-            },
-            label = { Text(stringResource(Res.string.label_email)) },
-            placeholder = { Text(stringResource(Res.string.login_email_placeholder)) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            enabled = !authState.isLoading,
-            isError = emailError != null,
-            supportingText = emailError?.let { { Text(it) } },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+        InputField(
+            InputFieldSpec(
+                id = "email",
+                label = stringResource(Res.string.label_email),
+                value = email,
+                kind = InputKind.Email,
+                placeholder = stringResource(Res.string.login_email_placeholder),
+                error = emailError,
+                ime = InputIme.Next,
+            ),
+            onAction = { if (it is KitAction.TextChange) { email = it.text; emailError = null } },
+            state = if (authState.isLoading) KitState.Disabled else KitState.Ready,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // Password Field
-        OutlinedTextField(
-            value = password,
-            onValueChange = {
-                password = it
-                passwordError = null
-            },
-            label = { Text(stringResource(Res.string.label_password)) },
-            placeholder = { Text(stringResource(Res.string.login_password_placeholder)) },
-            modifier = Modifier.fillMaxWidth(),
-            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            singleLine = true,
-            enabled = !authState.isLoading,
-            isError = passwordError != null,
-            supportingText = passwordError?.let { { Text(it) } },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            trailingIcon = {
-                TextButton(
-                    onClick = { passwordVisible = !passwordVisible },
-                    enabled = !authState.isLoading
-                ) {
-                    Text(if (passwordVisible) stringResource(Res.string.toggle_hide) else stringResource(Res.string.toggle_show))
-                }
-            }
+        InputField(
+            InputFieldSpec(
+                id = "password",
+                label = stringResource(Res.string.label_password),
+                value = password,
+                kind = InputKind.Password,
+                placeholder = stringResource(Res.string.login_password_placeholder),
+                error = passwordError,
+                ime = InputIme.Done,
+            ),
+            onAction = { if (it is KitAction.TextChange) { password = it.text; passwordError = null } },
+            state = if (authState.isLoading) KitState.Disabled else KitState.Ready,
         )
 
         // Forgot Password Link
@@ -449,20 +434,18 @@ fun LoginScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(bottom = 16.dp)
                     )
-                    OutlinedTextField(
-                        value = resetEmail,
-                        onValueChange = {
-                            resetEmail = it
-                            resetEmailError = null
-                        },
-                        label = { Text(stringResource(Res.string.label_email)) },
-                        placeholder = { Text(stringResource(Res.string.login_email_placeholder)) },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        enabled = !authState.isLoading,
-                        isError = resetEmailError != null,
-                        supportingText = resetEmailError?.let { { Text(it) } },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+                    InputField(
+                        InputFieldSpec(
+                            id = "reset-email",
+                            label = stringResource(Res.string.label_email),
+                            value = resetEmail,
+                            kind = InputKind.Email,
+                            placeholder = stringResource(Res.string.login_email_placeholder),
+                            error = resetEmailError,
+                            ime = InputIme.Done,
+                        ),
+                        onAction = { if (it is KitAction.TextChange) { resetEmail = it.text; resetEmailError = null } },
+                        state = if (authState.isLoading) KitState.Disabled else KitState.Ready,
                     )
                 }
             },

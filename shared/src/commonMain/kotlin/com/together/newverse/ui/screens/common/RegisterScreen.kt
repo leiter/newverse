@@ -1,5 +1,11 @@
 package com.together.newverse.ui.screens.common
 
+import com.together.newverse.ui.kit.InputField
+import com.together.newverse.ui.kit.InputFieldSpec
+import com.together.newverse.ui.kit.InputIme
+import com.together.newverse.ui.kit.InputKind
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.KitState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -27,9 +32,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.together.newverse.ui.adaptive.constrainedContentWidth
 import com.together.newverse.ui.state.AuthScreenState
@@ -51,8 +53,6 @@ fun RegisterScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
-    var passwordVisible by remember { mutableStateOf(false) }
-    var confirmPasswordVisible by remember { mutableStateOf(false) }
     var acceptTerms by remember { mutableStateOf(false) }
 
     // Validation error states
@@ -175,109 +175,72 @@ fun RegisterScreen(
         )
 
         // Name Field
-        OutlinedTextField(
-            value = name,
-            onValueChange = {
-                name = it
-                nameError = null
-            },
-            label = { Text(stringResource(Res.string.label_full_name)) },
-            placeholder = { Text(stringResource(Res.string.register_name_placeholder)) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            enabled = !authState.isLoading,
-            isError = nameError != null,
-            supportingText = nameError?.let { { Text(it) } },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text)
+        InputField(
+            InputFieldSpec(
+                id = "name",
+                label = stringResource(Res.string.label_full_name),
+                value = name,
+                kind = InputKind.Name,
+                placeholder = stringResource(Res.string.register_name_placeholder),
+                error = nameError,
+                ime = InputIme.Next,
+            ),
+            onAction = { if (it is KitAction.TextChange) { name = it.text; nameError = null } },
+            state = if (authState.isLoading) KitState.Disabled else KitState.Ready,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // Email Field
-        OutlinedTextField(
-            value = email,
-            onValueChange = {
-                email = it
-                emailError = null
-            },
-            label = { Text(stringResource(Res.string.label_email)) },
-            placeholder = { Text(stringResource(Res.string.register_email_placeholder)) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            enabled = !authState.isLoading,
-            isError = emailError != null,
-            supportingText = emailError?.let { { Text(it) } },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+        InputField(
+            InputFieldSpec(
+                id = "email",
+                label = stringResource(Res.string.label_email),
+                value = email,
+                kind = InputKind.Email,
+                placeholder = stringResource(Res.string.register_email_placeholder),
+                error = emailError,
+                ime = InputIme.Next,
+            ),
+            onAction = { if (it is KitAction.TextChange) { email = it.text; emailError = null } },
+            state = if (authState.isLoading) KitState.Disabled else KitState.Ready,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // Password Field
-        OutlinedTextField(
-            value = password,
-            onValueChange = {
-                password = it
-                passwordError = null
-                // Also clear confirm password error if passwords now match
-                if (confirmPassword == it) {
-                    confirmPasswordError = null
-                }
-            },
-            label = { Text(stringResource(Res.string.label_password)) },
-            placeholder = { Text(stringResource(Res.string.register_password_placeholder)) },
-            modifier = Modifier.fillMaxWidth(),
-            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            singleLine = true,
-            enabled = !authState.isLoading,
-            isError = passwordError != null,
-            supportingText = passwordError?.let { { Text(it) } } ?: {
-                Text(stringResource(Res.string.register_password_hint), style = MaterialTheme.typography.bodySmall)
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            trailingIcon = {
-                TextButton(
-                    onClick = { passwordVisible = !passwordVisible },
-                    enabled = !authState.isLoading
-                ) {
-                    Text(if (passwordVisible) stringResource(Res.string.toggle_hide) else stringResource(Res.string.toggle_show))
-                }
-            }
+        InputField(
+            InputFieldSpec(
+                id = "password",
+                label = stringResource(Res.string.label_password),
+                value = password,
+                kind = InputKind.Password,
+                placeholder = stringResource(Res.string.register_password_placeholder),
+                error = passwordError,
+                supporting = stringResource(Res.string.register_password_hint),
+                ime = InputIme.Next,
+            ),
+            onAction = { if (it is KitAction.TextChange) { password = it.text; passwordError = null; if (confirmPassword == it.text) confirmPasswordError = null } },
+            state = if (authState.isLoading) KitState.Disabled else KitState.Ready,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // Confirm Password Field
-        OutlinedTextField(
-            value = confirmPassword,
-            onValueChange = {
-                confirmPassword = it
-                confirmPasswordError = null
-            },
-            label = { Text(stringResource(Res.string.register_confirm_password)) },
-            placeholder = { Text(stringResource(Res.string.register_confirm_password_placeholder)) },
-            modifier = Modifier.fillMaxWidth(),
-            visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            singleLine = true,
-            enabled = !authState.isLoading,
-            isError = confirmPasswordError != null,
-            supportingText = confirmPasswordError?.let { { Text(it) } },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            trailingIcon = {
-                if (confirmPassword.isNotEmpty() && confirmPassword == password) {
-                    Icon(
-                        imageVector = Icons.Default.CheckCircle,
-                        contentDescription = stringResource(Res.string.register_password_match_desc),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                } else {
-                    TextButton(
-                        onClick = { confirmPasswordVisible = !confirmPasswordVisible },
-                        enabled = !authState.isLoading
-                    ) {
-                        Text(if (confirmPasswordVisible) stringResource(Res.string.toggle_hide) else stringResource(Res.string.toggle_show))
-                    }
-                }
-            }
+        InputField(
+            InputFieldSpec(
+                id = "confirm-password",
+                label = stringResource(Res.string.register_confirm_password),
+                value = confirmPassword,
+                kind = InputKind.Password,
+                placeholder = stringResource(Res.string.register_confirm_password_placeholder),
+                error = confirmPasswordError,
+                // Said in words, not only by a tick, so it is heard as well as seen.
+                supporting = if (confirmPassword.isNotEmpty() && confirmPassword == password) stringResource(Res.string.register_password_match_desc) else null,
+                ime = InputIme.Done,
+            ),
+            onAction = { if (it is KitAction.TextChange) { confirmPassword = it.text; confirmPasswordError = null } },
+            state = if (authState.isLoading) KitState.Disabled else KitState.Ready,
         )
 
         Spacer(modifier = Modifier.height(16.dp))

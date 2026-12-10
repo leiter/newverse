@@ -1,5 +1,11 @@
 package com.together.newverse.ui.components
 
+import com.together.newverse.ui.kit.InputField
+import com.together.newverse.ui.kit.InputFieldSpec
+import com.together.newverse.ui.kit.InputIme
+import com.together.newverse.ui.kit.InputKind
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.KitState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -8,16 +14,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,16 +27,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.together.newverse.ui.state.ChangePasswordState
 import newverse.shared.generated.resources.Res
@@ -54,8 +51,6 @@ import newverse.shared.generated.resources.error_password_no_number
 import newverse.shared.generated.resources.error_passwords_mismatch
 import newverse.shared.generated.resources.register_password_hint
 import newverse.shared.generated.resources.register_password_match_desc
-import newverse.shared.generated.resources.toggle_hide
-import newverse.shared.generated.resources.toggle_show
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -83,9 +78,6 @@ fun ChangePasswordDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    var currentVisible by remember { mutableStateOf(false) }
-    var newVisible by remember { mutableStateOf(false) }
-    var confirmVisible by remember { mutableStateOf(false) }
 
     val errorPasswordLength = stringResource(Res.string.error_password_length)
     val errorPasswordNoNumber = stringResource(Res.string.error_password_no_number)
@@ -167,121 +159,69 @@ fun ChangePasswordDialog(
                 }
 
                 // Current password - the re-authentication credential
-                OutlinedTextField(
-                    value = state.currentPassword,
-                    onValueChange = onCurrentPasswordChange,
-                    label = { Text(stringResource(Res.string.change_password_current_label)) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .onFocusChanged { focusState ->
-                            if (focusState.isFocused) anyFieldHasFocus = true
-                        },
-                    visualTransformation = if (currentVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    singleLine = true,
-                    enabled = !state.isSubmitting,
-                    isError = currentPasswordError != null,
-                    supportingText = currentPasswordError?.let {
-                        {
-                            Text(
-                                text = it,
-                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                            )
+                InputField(
+                    InputFieldSpec(
+                        id = "current-password",
+                        label = stringResource(Res.string.change_password_current_label),
+                        value = state.currentPassword,
+                        kind = InputKind.Password,
+                        error = currentPasswordError,
+                        ime = InputIme.Next,
+                    ),
+                    onAction = {
+                        when (it) {
+                            is KitAction.TextChange -> onCurrentPasswordChange(it.text)
+                            is KitAction.Focus -> if (it.focused) anyFieldHasFocus = true
+                            else -> Unit
                         }
                     },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    trailingIcon = {
-                        TextButton(
-                            onClick = { currentVisible = !currentVisible },
-                            enabled = !state.isSubmitting
-                        ) {
-                            Text(
-                                if (currentVisible) stringResource(Res.string.toggle_hide)
-                                else stringResource(Res.string.toggle_show)
-                            )
-                        }
-                    }
+                    state = if (state.isSubmitting) KitState.Disabled else KitState.Ready,
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // New password
-                OutlinedTextField(
-                    value = state.newPassword,
-                    onValueChange = onNewPasswordChange,
-                    label = { Text(stringResource(Res.string.change_password_new_label)) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .onFocusChanged { focusState ->
-                            if (focusState.isFocused) anyFieldHasFocus = true
-                        },
-                    visualTransformation = if (newVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    singleLine = true,
-                    enabled = !state.isSubmitting,
-                    isError = newPasswordError != null || serverNewPasswordError != null,
-                    supportingText = (newPasswordError ?: serverNewPasswordError)?.let {
-                        {
-                            Text(
-                                text = it,
-                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                            )
+                InputField(
+                    InputFieldSpec(
+                        id = "new-password",
+                        label = stringResource(Res.string.change_password_new_label),
+                        value = state.newPassword,
+                        kind = InputKind.Password,
+                        error = newPasswordError ?: serverNewPasswordError,
+                        supporting = stringResource(Res.string.register_password_hint),
+                        ime = InputIme.Next,
+                    ),
+                    onAction = {
+                        when (it) {
+                            is KitAction.TextChange -> onNewPasswordChange(it.text)
+                            is KitAction.Focus -> if (it.focused) anyFieldHasFocus = true
+                            else -> Unit
                         }
-                    } ?: {
-                        Text(
-                            stringResource(Res.string.register_password_hint),
-                            style = MaterialTheme.typography.bodySmall
-                        )
                     },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    trailingIcon = {
-                        TextButton(
-                            onClick = { newVisible = !newVisible },
-                            enabled = !state.isSubmitting
-                        ) {
-                            Text(
-                                if (newVisible) stringResource(Res.string.toggle_hide)
-                                else stringResource(Res.string.toggle_show)
-                            )
-                        }
-                    }
+                    state = if (state.isSubmitting) KitState.Disabled else KitState.Ready,
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Confirm new password
-                OutlinedTextField(
-                    value = state.confirmPassword,
-                    onValueChange = onConfirmPasswordChange,
-                    label = { Text(stringResource(Res.string.change_password_confirm_label)) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .onFocusChanged { focusState ->
-                            if (focusState.isFocused) anyFieldHasFocus = true
-                        },
-                    visualTransformation = if (confirmVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    singleLine = true,
-                    enabled = !state.isSubmitting,
-                    isError = confirmPasswordError != null,
-                    supportingText = confirmPasswordError?.let { { Text(it) } },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    trailingIcon = {
-                        if (state.confirmPassword.isNotEmpty() && state.confirmPassword == state.newPassword) {
-                            Icon(
-                                imageVector = Icons.Default.CheckCircle,
-                                contentDescription = stringResource(Res.string.register_password_match_desc),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        } else {
-                            TextButton(
-                                onClick = { confirmVisible = !confirmVisible },
-                                enabled = !state.isSubmitting
-                            ) {
-                                Text(
-                                    if (confirmVisible) stringResource(Res.string.toggle_hide)
-                                    else stringResource(Res.string.toggle_show)
-                                )
-                            }
+                InputField(
+                    InputFieldSpec(
+                        id = "confirm-password",
+                        label = stringResource(Res.string.change_password_confirm_label),
+                        value = state.confirmPassword,
+                        kind = InputKind.Password,
+                        error = confirmPasswordError,
+                        supporting = if (state.confirmPassword.isNotEmpty() && state.confirmPassword == state.newPassword) stringResource(Res.string.register_password_match_desc) else null,
+                        ime = InputIme.Done,
+                    ),
+                    onAction = {
+                        when (it) {
+                            is KitAction.TextChange -> onConfirmPasswordChange(it.text)
+                            is KitAction.Focus -> if (it.focused) anyFieldHasFocus = true
+                            else -> Unit
                         }
-                    }
+                    },
+                    state = if (state.isSubmitting) KitState.Disabled else KitState.Ready,
                 )
             }
         },

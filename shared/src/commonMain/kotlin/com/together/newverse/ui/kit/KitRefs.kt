@@ -3,6 +3,9 @@ package com.together.newverse.ui.kit
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +27,9 @@ object KitIcons {
     private val icons: Map<String, ImageVector> by lazy {
         mapOf(
             "add" to Icons.Default.Add,
+            "email" to Icons.Default.Email,
+            "lock" to Icons.Default.Lock,
+            "search" to Icons.Default.Search,
             "person" to Icons.Default.Person,
             "calendar" to Icons.Default.DateRange,
             "notifications" to Icons.Default.Notifications,

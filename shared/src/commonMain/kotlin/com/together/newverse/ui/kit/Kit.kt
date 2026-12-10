@@ -38,6 +38,9 @@ sealed interface KitAction {
     /** A number was entered or stepped. */
     data class ValueChange(override val id: String, override val part: String, val value: Double) : KitAction
 
+    /** Text was typed, pasted or cleared; [text] is the whole new value. */
+    data class TextChange(override val id: String, override val part: String, val text: String) : KitAction
+
     /** Something with an on and an off was switched to [on]. */
     data class Toggle(override val id: String, override val part: String, val on: Boolean) : KitAction
 
