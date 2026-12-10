@@ -1,8 +1,8 @@
 # Whitelabel: what makes a build somebody's app
 
 **Status:** current on branch `humus`, 2026-12-10. Built: the tenant's seller ids,
-its theme, and its identity (name, logo, texts, privacy link). Not built yet: the
-seller's brand editor, a second tenant. Plan: `doc/plans/humus-branch.md`, Phase 2.
+its theme, its identity (name, logo, texts, privacy link), and the seller's brand
+editor. Not built yet: a second tenant. Plan: `doc/plans/humus-branch.md`, Phase 2.
 
 Today there is one tenant, Bodenschätze. The aim is that a second one needs data
 plus a build configuration, not code changes. Three kinds of things make up a
@@ -69,6 +69,19 @@ identity, each live, then cached, then bundled; a document that fails its checks
 is never applied or cached. A missing node means "use the bundled one", which the
 repository decides with `snapshot.exists`: on iOS a missing node's value is
 `NSNull`, not null.
+
+**The seller's editor** (sell app: Profile → "Marke & Aussehen",
+`ui/screens/sell/BrandEditorViewModel.kt`). Edits the name, the German tagline,
+the logo URL, the privacy link and one brand colour, and writes both documents
+under the signed-in seller's uid; "Auf Standard zurücksetzen" removes both. It
+never saves what the buy app would refuse: `BrandDraft.canSave` runs the same
+`problemsOf` and contrast check. Other languages and the rest of the theme are
+kept as they were stored.
+
+The brand colour is kept exactly as `primary.t40`, the fill; the family's other
+tones (t10, t20, t80, t90) are made from it in CIELAB, same hue, lightness = the
+tone number (`ui/theme/spec/BrandColour.kt`). A colour too pale for white text
+fails the contrast check and the editor says so.
 
 ## 3. Build time, per platform: what the stores see
 

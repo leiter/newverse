@@ -1446,4 +1446,25 @@
     <string name="bottomnav_demand">Demand</string>
     <string name="bottomnav_products">Products</string>
     <string name="bottomnav_profile">Profile</string>
+    <string name="brand_editor_title">Brand &amp; appearance</string>
+    <string name="brand_editor_intro">What the customer app is called and how it looks. Changes reach every customer at once, without an update.</string>
+    <string name="brand_editor_preview">Preview</string>
+    <string name="brand_editor_preview_button">Add to basket</string>
+    <string name="brand_editor_name">Name</string>
+    <string name="brand_editor_name_problem">1 to 40 characters</string>
+    <string name="brand_editor_tagline">Tagline (German)</string>
+    <string name="brand_editor_colour">Brand colour (#RRGGBB)</string>
+    <string name="brand_editor_colour_presets">Suggestions</string>
+    <string name="brand_editor_colour_swatch">Colour %1$s</string>
+    <string name="brand_editor_colour_invalid">Not a colour. Expected #RRGGBB.</string>
+    <string name="brand_editor_colour_unreadable">Text on this colour is hard to read (needs 4.5:1 contrast). Please pick a darker colour.</string>
+    <string name="brand_editor_logo">Logo address (https, empty = standard logo)</string>
+    <string name="brand_editor_logo_problem">Must start with https://</string>
+    <string name="brand_editor_privacy">Privacy link (https)</string>
+    <string name="brand_editor_privacy_problem">Must start with https://</string>
+    <string name="brand_editor_save">Save</string>
+    <string name="brand_editor_reset">Reset to standard</string>
+    <string name="brand_editor_saved">Saved. The customer app shows the change now.</string>
+    <string name="brand_editor_reset_done">Reset. The customer app shows the standard brand again.</string>
+    <string name="brand_editor_failed">Not saved: %1$s</string>
 </resources>

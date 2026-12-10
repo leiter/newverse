@@ -1,6 +1,7 @@
 package com.together.newverse.data.fake
 
 import com.together.newverse.domain.repository.BrandCache
+import com.together.newverse.domain.repository.BrandDocument
 import com.together.newverse.domain.repository.BrandRepository
 import com.together.newverse.domain.repository.StoredDocument
 import com.together.newverse.ui.brand.BrandIdentity
@@ -21,6 +22,25 @@ class FakeBrandRepository : BrandRepository {
     override fun observeTheme(sellerId: String): Flow<StoredDocument<ThemeSpec>> = orFail(theme)
 
     override fun observeIdentity(sellerId: String): Flow<StoredDocument<BrandIdentity>> = orFail(identity)
+
+    /** When set, every write fails with it, as a refused write would. */
+    var writeFailure: Exception? = null
+
+    override suspend fun saveTheme(sellerId: String, theme: ThemeSpec): Result<Unit> =
+        write { this.theme.value = StoredDocument.Found(theme) }
+
+    override suspend fun saveIdentity(sellerId: String, identity: BrandIdentity): Result<Unit> =
+        write { this.identity.value = StoredDocument.Found(identity) }
+
+    override suspend fun remove(sellerId: String, document: BrandDocument): Result<Unit> = write {
+        when (document) {
+            BrandDocument.THEME -> theme.value = StoredDocument.None
+            BrandDocument.IDENTITY -> identity.value = StoredDocument.None
+        }
+    }
+
+    private fun write(block: () -> Unit): Result<Unit> =
+        writeFailure?.let { Result.failure(it) } ?: Result.success(block())
 
     private fun <T> orFail(source: Flow<T>): Flow<T> = failure?.let { e -> flow { throw e } } ?: source
 }

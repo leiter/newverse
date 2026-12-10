@@ -20,6 +20,7 @@ import com.together.newverse.domain.repository.SellerEventRepository
 import com.together.newverse.ui.screens.sell.AbrechnungViewModel
 import com.together.newverse.ui.screens.sell.ConversationListViewModel
 import com.together.newverse.ui.screens.sell.SellerInboxViewModel
+import com.together.newverse.ui.screens.sell.BrandEditorViewModel
 import com.together.newverse.ui.screens.sell.CustomerDetailViewModel
 import com.together.newverse.ui.screens.sell.SellerConversationDetailViewModel
 import com.together.newverse.ui.screens.sell.SellerProfileViewModel
@@ -98,6 +99,7 @@ val appModule = module {
 
     // What customers sent through a published message box.
     viewModel { SellerInboxViewModel(get(), get()) }
+    viewModel { BrandEditorViewModel(get(), get()) }
     viewModel { SellerConversationDetailViewModel(get(), get()) }
     viewModel { CustomerDetailViewModel(get(), get(), get()) }
 }

@@ -33,6 +33,25 @@ internal object BrandNodes {
         }
     }
 
+    /**
+     * [value] as the maps, lists, strings and numbers a database write takes.
+     * Defaults are written, so the rules see every key they require.
+     */
+    @Suppress("UNCHECKED_CAST")
+    fun <T> toValue(value: T, serializer: KSerializer<T>): Map<String, Any?> =
+        fromJson(json.encodeToJsonElement(serializer, value)) as Map<String, Any?>
+
+    private fun fromJson(element: JsonElement): Any? = when (element) {
+        is JsonNull -> null
+        is JsonObject -> element.mapValues { (_, v) -> fromJson(v) }
+        is JsonArray -> element.map(::fromJson)
+        is JsonPrimitive -> when {
+            element.isString -> element.content
+            element.content == "true" || element.content == "false" -> element.content.toBoolean()
+            else -> element.content.toLongOrNull() ?: element.content.toDouble()
+        }
+    }
+
     fun <T> encode(value: T, serializer: KSerializer<T>): String = json.encodeToString(serializer, value)
 
     fun <T> decode(text: String, serializer: KSerializer<T>): T? =

@@ -80,6 +80,7 @@ sealed class NavRoutes(val route: String) {
         data object Conversations : Sell("sell/conversations")
         /** What customers sent through a published message box. */
         data object Inbox : Sell("sell/inbox")
+        data object Brand : Sell("sell/brand")
         data object ConversationDetail : Sell("sell/conversation/{conversationId}") {
             fun createRoute(conversationId: String): String {
                 return "sell/conversation/$conversationId"
@@ -122,7 +123,8 @@ sealed class NavRoutes(val route: String) {
             Sell.PickDay,
             Sell.Conversations,
             Sell.ConversationDetail,
-            Sell.Inbox
+            Sell.Inbox,
+            Sell.Brand
         )
 
         // Get all routes for navigation drawer (filtered by build flavor)
@@ -192,6 +194,7 @@ sealed class NavRoutes(val route: String) {
             Buy.AddBuyerContact -> Res.string.contacts_add
             Sell.Conversations -> Res.string.nav_messages
             Sell.Inbox -> Res.string.inbox_title
+            Sell.Brand -> Res.string.brand_editor_title
             Sell.ConversationDetail -> Res.string.nav_messages
             Sell.Abrechnung -> Res.string.topbar_abrechnung
             Sell.Stock -> Res.string.topbar_stock

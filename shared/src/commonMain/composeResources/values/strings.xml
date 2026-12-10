@@ -1458,4 +1458,25 @@
     <string name="seller_actions_persistence">Verschwindet</string>
     <string name="seller_actions_persistence_until_cancelled">erst wenn der Kunde es ausblendet</string>
     <string name="seller_actions_persistence_hide_on_action">sobald der Kunde reagiert hat</string>
+    <string name="brand_editor_title">Marke &amp; Aussehen</string>
+    <string name="brand_editor_intro">So heißt und so sieht die Kunden-App aus. Änderungen erscheinen bei allen Kunden sofort, ohne Update.</string>
+    <string name="brand_editor_preview">Vorschau</string>
+    <string name="brand_editor_preview_button">In den Warenkorb</string>
+    <string name="brand_editor_name">Name</string>
+    <string name="brand_editor_name_problem">1 bis 40 Zeichen</string>
+    <string name="brand_editor_tagline">Untertitel (Deutsch)</string>
+    <string name="brand_editor_colour">Markenfarbe (#RRGGBB)</string>
+    <string name="brand_editor_colour_presets">Vorschläge</string>
+    <string name="brand_editor_colour_swatch">Farbe %1$s</string>
+    <string name="brand_editor_colour_invalid">Keine Farbe. Erwartet wird #RRGGBB.</string>
+    <string name="brand_editor_colour_unreadable">Text auf dieser Farbe ist nicht gut lesbar (mindestens 4,5:1 Kontrast). Bitte eine dunklere Farbe wählen.</string>
+    <string name="brand_editor_logo">Logo-Adresse (https, leer = Standardlogo)</string>
+    <string name="brand_editor_logo_problem">Muss mit https:// beginnen</string>
+    <string name="brand_editor_privacy">Datenschutz-Link (https)</string>
+    <string name="brand_editor_privacy_problem">Muss mit https:// beginnen</string>
+    <string name="brand_editor_save">Speichern</string>
+    <string name="brand_editor_reset">Auf Standard zurücksetzen</string>
+    <string name="brand_editor_saved">Gespeichert. Die Kunden-App zeigt die Änderung jetzt.</string>
+    <string name="brand_editor_reset_done">Zurückgesetzt. Die Kunden-App zeigt wieder die Standard-Marke.</string>
+    <string name="brand_editor_failed">Nicht gespeichert: %1$s</string>
 </resources>

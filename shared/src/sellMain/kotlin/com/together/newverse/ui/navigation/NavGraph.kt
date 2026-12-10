@@ -8,6 +8,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.savedstate.read
+import com.together.newverse.ui.screens.sell.BrandEditorScreen
 import com.together.newverse.ui.screens.sell.AbrechnungScreen
 import com.together.newverse.ui.screens.sell.StockScreen
 import com.together.newverse.ui.screens.sell.CreateProductScreen
@@ -184,6 +185,7 @@ fun NavGraphBuilder.navGraph(
             invitationState = invitationState.value,
             isSaving = isSaving.value,
             onNotificationSettingsClick = onNavigateToNotificationSettings,
+            onBrandClick = { navController.navigate(NavRoutes.Sell.Brand.route) },
             onOpenInbox = { navController.navigate(NavRoutes.Sell.Inbox.route) },
             onOpenConversations = { navController.navigate(NavRoutes.Sell.Conversations.route) },
             onLogout = onLogout,
@@ -278,6 +280,11 @@ fun NavGraphBuilder.navGraph(
     // a card on the profile: a list that grows does not belong on a form.
     composable(NavRoutes.Sell.Inbox.route) {
         SellerInboxScreen(onNavigateBack = onNavigateBack)
+    }
+
+    // The seller's brand: what the buy app is called and how it looks.
+    composable(NavRoutes.Sell.Brand.route) {
+        BrandEditorScreen()
     }
 
     composable(NavRoutes.Sell.NotificationSettings.route) {

@@ -46,6 +46,7 @@ import com.together.newverse.ui.components.ExpandableCard
 import com.together.newverse.ui.components.QrCodeImage
 import com.together.newverse.ui.state.ChangePasswordState
 import com.together.newverse.ui.state.core.AsyncState
+import newverse.shared.generated.resources.brand_editor_title
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.button_save
 import newverse.shared.generated.resources.contact_section_market
@@ -74,6 +75,8 @@ fun SellerProfileScreen(
     invitationState: InvitationManagementState = InvitationManagementState(),
     isSaving: Boolean = false,
     onNotificationSettingsClick: () -> Unit = {},
+    /** Opens the brand editor: name, texts and colour the buy app shows. */
+    onBrandClick: () -> Unit = {},
     /** Opens what customers have sent through a published message box. */
     onOpenInbox: () -> Unit = {},
     /**
@@ -428,6 +431,18 @@ fun SellerProfileScreen(
                             onExpandedChange = { blockedExpanded = it },
                             onAction = onUnblockApprovedBuyer,
                             onBuyerClick = onBuyerClick
+                        )
+                    }
+
+                    // The brand the buy app shows: name, texts, colour.
+                    OutlinedCard(
+                        onClick = onBrandClick,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.brand_editor_title),
+                            modifier = Modifier.padding(16.dp),
+                            style = MaterialTheme.typography.bodyLarge
                         )
                     }
 
