@@ -23,7 +23,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import com.together.newverse.ui.theme.AppTheme
 import kotlinx.serialization.Serializable
 
 /** Which of the three a [StateView] is. */
@@ -61,14 +61,15 @@ fun StateView(
     modifier: Modifier = Modifier,
     state: KitState = KitState.Ready,
 ) {
+    val d = AppTheme.dimens
     Column(
-        modifier = modifier.fillMaxWidth().padding(24.dp).kitTag(STATE_VIEW, spec.id),
+        modifier = modifier.fillMaxWidth().padding(d.spacing.xxl).kitTag(STATE_VIEW, spec.id),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(d.spacing.m),
     ) {
         if (spec.kind == StateKind.Loading || state == KitState.Loading) {
             CircularProgressIndicator(
-                modifier = Modifier.size(32.dp).clearAndSetSemantics { contentDescription = spec.title }
+                modifier = Modifier.size(d.spacing.x3l).clearAndSetSemantics { contentDescription = spec.title }
             )
             return@Column
         }
@@ -77,11 +78,11 @@ fun StateView(
             contentDescription = null,
             tint = if (spec.kind == StateKind.Error) MaterialTheme.colorScheme.error
             else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(40.dp),
+            modifier = Modifier.size(d.spacing.x4l),
         )
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(d.spacing.xs),
             modifier = Modifier.semantics(mergeDescendants = true) {
                 liveRegion = LiveRegionMode.Polite
                 heading()

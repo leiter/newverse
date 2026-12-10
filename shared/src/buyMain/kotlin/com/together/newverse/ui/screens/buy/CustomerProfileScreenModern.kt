@@ -1,5 +1,10 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.HeaderSize
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.KitTone
+import com.together.newverse.ui.kit.SectionHeader
+import com.together.newverse.ui.kit.SectionHeaderSpec
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -839,9 +844,13 @@ private fun PersonalInfoCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 SectionHeader(
-                    icon = Icons.Default.Person,
-                    title = stringResource(Res.string.section_personal_info),
-                    iconColor = MaterialTheme.colorScheme.primary,
+                    SectionHeaderSpec(
+                        id = "person",
+                        title = stringResource(Res.string.section_personal_info),
+                        icon = IconRef("person"),
+                        tone = KitTone.Primary,
+                        size = HeaderSize.Medium,
+                    ),
                     modifier = Modifier
                         .weight(0.7f)
                         .clickable(
@@ -1036,9 +1045,13 @@ private fun GemusedateCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 SectionHeader(
-                    icon = Icons.Default.DateRange,
-                    title = stringResource(Res.string.section_delivery_preferences),
-                    iconColor = MaterialTheme.colorScheme.tertiary,
+                    SectionHeaderSpec(
+                        id = "calendar",
+                        title = stringResource(Res.string.section_delivery_preferences),
+                        icon = IconRef("calendar"),
+                        tone = KitTone.Tertiary,
+                        size = HeaderSize.Medium,
+                    ),
                 )
 
                 if (!isEditing) {
@@ -1519,9 +1532,13 @@ private fun OrderReminderCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 SectionHeader(
-                    icon = Icons.Default.Notifications,
-                    title = stringResource(Res.string.order_reminder_section_title),
-                    iconColor = MaterialTheme.colorScheme.secondary,
+                    SectionHeaderSpec(
+                        id = "notifications",
+                        title = stringResource(Res.string.order_reminder_section_title),
+                        icon = IconRef("notifications"),
+                        tone = KitTone.Secondary,
+                        size = HeaderSize.Medium,
+                    ),
                     modifier = Modifier.weight(1f)
                 )
                 // Visual affordance only; the card itself is the a11y toggle.
@@ -1672,42 +1689,6 @@ private fun DayOfWeek.shortLabel(): StringResource = when (this) {
     DayOfWeek.FRIDAY -> Res.string.day_short_friday
     DayOfWeek.SATURDAY -> Res.string.day_short_saturday
     else -> Res.string.day_short_sunday
-}
-
-@Composable
-private fun SectionHeader(
-    icon: ImageVector,
-    title: String,
-    iconColor: Color,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier
-    ) {
-        Surface(
-            shape = CircleShape,
-            color = iconColor.copy(alpha = 0.1f),
-            modifier = Modifier.size(40.dp)
-        ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = iconColor,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(10.dp)
-            )
-        }
-
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

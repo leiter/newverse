@@ -62,3 +62,21 @@ class StateViewRenderTest {
             .assertContentDescriptionEquals("Loading products")
     }
 }
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "en")
+class SectionHeaderRenderTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun isOneHeadingWithItsSubtitleAndAnUnknownIconIsSkipped() {
+        composeRule.setContent {
+            SectionHeader(SectionHeaderSpec("s", "Fresh", subtitle = "Today", icon = IconRef("nope")))
+        }
+        composeRule.onNode(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
+                .and(androidx.compose.ui.test.hasText("Fresh")).and(androidx.compose.ui.test.hasText("Today"))
+        ).assertExists()
+    }
+}

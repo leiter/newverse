@@ -52,3 +52,14 @@ class HeroProjectionTest {
         assertEquals(spec, Json.decodeFromString(ProductHeroSpec.serializer(), Json.encodeToString(ProductHeroSpec.serializer(), spec)))
     }
 }
+
+class KitIconsTest {
+    @Test
+    fun everyKeyResolvesAndAnUnknownOneIsNothing() {
+        com.together.newverse.ui.kit.KitIcons.keys.forEach {
+            kotlin.test.assertNotNull(com.together.newverse.ui.kit.KitIcons.resolve(com.together.newverse.ui.kit.IconRef(it)))
+        }
+        assertNull(com.together.newverse.ui.kit.KitIcons.resolve(com.together.newverse.ui.kit.IconRef("from-the-future")))
+        assertNull(com.together.newverse.ui.kit.KitIcons.resolve(null))
+    }
+}

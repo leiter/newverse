@@ -1,0 +1,50 @@
+package com.together.newverse.ui.kit
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import kotlinx.serialization.Serializable
+
+/**
+ * An icon named by key, so a spec stays plain data that could come from the server.
+ * Resolved by [KitIcons]; an unknown key draws nothing rather than failing, since a
+ * newer server may name an icon this app does not have yet.
+ */
+@Serializable
+data class IconRef(val key: String)
+
+/** The one registry of icons a spec may name. Add a key here to make it usable. */
+object KitIcons {
+    private val icons: Map<String, ImageVector> by lazy {
+        mapOf(
+            "person" to Icons.Default.Person,
+            "calendar" to Icons.Default.DateRange,
+            "notifications" to Icons.Default.Notifications,
+        )
+    }
+
+    val keys: Set<String> get() = icons.keys
+
+    fun resolve(ref: IconRef?): ImageVector? = ref?.let { icons[it.key] }
+}
+
+/** A colour role a spec may ask for, resolved from the theme; never a colour value. */
+@Serializable
+enum class KitTone { Primary, Secondary, Tertiary, Neutral, Negative }
+
+/** The tone as a foreground colour that holds contrast on the surface. */
+@Composable
+fun KitTone.color(): Color = with(MaterialTheme.colorScheme) {
+    when (this@color) {
+        KitTone.Primary -> primary
+        KitTone.Secondary -> secondary
+        KitTone.Tertiary -> tertiary
+        KitTone.Neutral -> onSurfaceVariant
+        KitTone.Negative -> error
+    }
+}

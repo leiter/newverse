@@ -1,5 +1,7 @@
 package com.together.newverse.ui.mainscreen
 
+import com.together.newverse.ui.kit.SectionHeader
+import com.together.newverse.ui.kit.SectionHeaderSpec
 import com.together.newverse.ui.kit.StateKind
 import com.together.newverse.ui.kit.StateView
 import com.together.newverse.ui.kit.StateViewSpec
@@ -284,8 +286,11 @@ private fun MainScreenModernContent(
                     // Section Header
                     item {
                         SectionHeader(
-                            title = stringResource(Res.string.main_section_fresh_title),
-                            subtitle = stringResource(Res.string.main_section_fresh_subtitle)
+                            SectionHeaderSpec(
+                                id = "fresh",
+                                title = stringResource(Res.string.main_section_fresh_title),
+                                subtitle = stringResource(Res.string.main_section_fresh_subtitle),
+                            )
                         )
                     }
 
