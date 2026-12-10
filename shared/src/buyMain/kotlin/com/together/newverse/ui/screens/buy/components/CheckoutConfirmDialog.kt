@@ -1,5 +1,16 @@
 package com.together.newverse.ui.screens.buy.components
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import newverse.shared.generated.resources.fulfilment_address_required
+import com.together.newverse.ui.kit.PART_DISMISS
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
+import com.together.newverse.ui.kit.KitDialogSpec
+import com.together.newverse.ui.kit.KitDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,18 +18,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import com.together.newverse.domain.model.DeliveryAddress
 import com.together.newverse.domain.model.Fulfilment
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.together.newverse.domain.model.Market
 import com.together.newverse.ui.components.displayName
@@ -129,151 +135,150 @@ fun CheckoutConfirmDialog(
         .filter { it.isNotBlank() }
         .joinToString(", ")
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = stringResource(Res.string.checkout_confirm_title),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.semantics { heading() }
+    KitDialog(
+        KitDialogSpec(
+            id = "checkout-confirm",
+            title = stringResource(Res.string.checkout_confirm_title),
+            confirm = ActionButtonSpec(
+                "place",
+                stringResource(Res.string.checkout_confirm_place),
+                // Said while it is off: the address is what is missing.
+                disabledReason = stringResource(Res.string.fulfilment_address_required),
+            ),
+            others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text)),
+        ),
+        onAction = { action ->
+            when (action.part) {
+                "place" -> onConfirm()
+                "cancel", PART_DISMISS -> onDismiss()
+            }
+        },
+        state = if (addressMissing) KitState.Disabled else KitState.Ready,
+    ) {
+        // Scrollable because the delivery address field opens the keyboard,
+        // which shrinks the dialog window around everything below it.
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            // Pickup or delivery, for this order. First, because it decides
+            // whether the market and date below are even the relevant facts.
+            // Same row the basket shows while editing a placed order.
+            FulfilmentChoice(
+                fulfilment = fulfilment,
+                deliveryAddress = deliveryAddress,
+                profileAddress = profileAddress,
+                deliveryOffered = deliveryOffered,
+                showAddressRequired = addressMissing && orderError == null,
+                pickupTime = pickupTime,
+                profilePickupTime = profilePickupTime,
+                onFulfilmentChange = onFulfilmentChange,
+                onDeliveryAddressChange = onDeliveryAddressChange,
+                onSaveAddressToProfile = onSaveAddressToProfile,
+                onPickupTimeChange = onPickupTimeChange,
+                onSavePickupTimeToProfile = onSavePickupTimeToProfile
             )
-        },
-        text = {
-            // Scrollable because the delivery address field opens the keyboard,
-            // which shrinks the dialog window around everything below it.
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                // Pickup or delivery, for this order. First, because it decides
-                // whether the market and date below are even the relevant facts.
-                // Same row the basket shows while editing a placed order.
-                FulfilmentChoice(
-                    fulfilment = fulfilment,
-                    deliveryAddress = deliveryAddress,
-                    profileAddress = profileAddress,
-                    deliveryOffered = deliveryOffered,
-                    showAddressRequired = addressMissing && orderError == null,
-                    pickupTime = pickupTime,
-                    profilePickupTime = profilePickupTime,
-                    onFulfilmentChange = onFulfilmentChange,
-                    onDeliveryAddressChange = onDeliveryAddressChange,
-                    onSaveAddressToProfile = onSaveAddressToProfile,
-                    onPickupTimeChange = onPickupTimeChange,
-                    onSavePickupTimeToProfile = onSavePickupTimeToProfile
-                )
 
-                // Who takes receipt, and on what number. After the pickup-or-delivery
-                // choice, which decides whether they are standing at a stall or at
-                // their own door, and before the market and date — those are facts
-                // about the order, these are about the handover.
-                PickupContactFields(
-                    fulfilment = fulfilment,
-                    pickupName = pickupName,
-                    pickupPhone = pickupPhone,
-                    profilePhone = profilePhone,
-                    onNameChange = onPickupNameChange,
-                    onPhoneChange = onPickupPhoneChange,
-                    onSavePhoneToProfile = onSavePhoneToProfile
-                )
+            // Who takes receipt, and on what number. After the pickup-or-delivery
+            // choice, which decides whether they are standing at a stall or at
+            // their own door, and before the market and date — those are facts
+            // about the order, these are about the handover.
+            PickupContactFields(
+                fulfilment = fulfilment,
+                pickupName = pickupName,
+                pickupPhone = pickupPhone,
+                profilePhone = profilePhone,
+                onNameChange = onPickupNameChange,
+                onPhoneChange = onPickupPhoneChange,
+                onSavePhoneToProfile = onSavePhoneToProfile
+            )
 
-                // Named only when there is more than one market to be at: with a
-                // single stall the buyer knows where they are collecting and the row
-                // is noise. Skipped entirely for a delivery — the market a delivery
-                // order is dispatched from is the seller's business, not the buyer's.
-                if (marketName.isNotEmpty() && !isDelivery) {
-                    ConfirmRow(
-                        label = stringResource(Res.string.market_choice_profile_label),
-                        value = marketName
-                    )
-                }
-
+            // Named only when there is more than one market to be at: with a
+            // single stall the buyer knows where they are collecting and the row
+            // is noise. Skipped entirely for a delivery — the market a delivery
+            // order is dispatched from is the seller's business, not the buyer's.
+            if (marketName.isNotEmpty() && !isDelivery) {
                 ConfirmRow(
-                    label = stringResource(Res.string.checkout_confirm_when),
-                    value = whenText
+                    label = stringResource(Res.string.market_choice_profile_label),
+                    value = marketName
                 )
+            }
 
-                // Only once the buyer has named one. A row reading "Abholzeit: keine
-                // Angabe" would make a non-answer look like an omission, which is how
-                // this field became a requirement before. Shown for a delivery too,
-                // where it is the time they would like the box brought round.
-                if (pickupTime.isNotBlank()) {
-                    ConfirmRow(
-                        label = stringResource(
-                            if (isDelivery) Res.string.label_delivery_time
-                            else Res.string.label_pickup_time
-                        ),
-                        value = formatString(
-                            stringResource(Res.string.pickup_time_format),
-                            pickupTime
-                        )
-                    )
-                }
+            ConfirmRow(
+                label = stringResource(Res.string.checkout_confirm_when),
+                value = whenText
+            )
 
+            // Only once the buyer has named one. A row reading "Abholzeit: keine
+            // Angabe" would make a non-answer look like an omission, which is how
+            // this field became a requirement before. Shown for a delivery too,
+            // where it is the time they would like the box brought round.
+            if (pickupTime.isNotBlank()) {
                 ConfirmRow(
-                    label = stringResource(Res.string.checkout_confirm_total),
-                    value = total.formatPrice() + " €"
-                )
-
-                Text(
-                    text = stringResource(
-                        Res.string.checkout_confirm_deadline,
-                        OrderDateUtils.formatDisplayDateTime(deadline)
+                    label = stringResource(
+                        if (isDelivery) Res.string.label_delivery_time
+                        else Res.string.label_pickup_time
                     ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    value = formatString(
+                        stringResource(Res.string.pickup_time_format),
+                        pickupTime
+                    )
                 )
+            }
 
-                // Coloured by how close it is: the same figure reads very differently
-                // two days out and forty minutes out.
+            ConfirmRow(
+                label = stringResource(Res.string.checkout_confirm_total),
+                value = total.formatPrice() + " €"
+            )
+
+            Text(
+                text = stringResource(
+                    Res.string.checkout_confirm_deadline,
+                    OrderDateUtils.formatDisplayDateTime(deadline)
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            // Coloured by how close it is: the same figure reads very differently
+            // two days out and forty minutes out.
+            Text(
+                text = stringResource(Res.string.checkout_confirm_time_left, timeLeft),
+                style = MaterialTheme.typography.bodySmall,
+                color = when (warning) {
+                    DeadlineWarningLevel.URGENT,
+                    DeadlineWarningLevel.CRITICAL,
+                    DeadlineWarningLevel.EXPIRED -> MaterialTheme.colorScheme.error
+                    DeadlineWarningLevel.WARNING -> MaterialTheme.colorScheme.tertiary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
+            )
+
+            if (isDemoMode) {
                 Text(
-                    text = stringResource(Res.string.checkout_confirm_time_left, timeLeft),
+                    text = stringResource(Res.string.checkout_confirm_demo_note),
                     style = MaterialTheme.typography.bodySmall,
-                    color = when (warning) {
-                        DeadlineWarningLevel.URGENT,
-                        DeadlineWarningLevel.CRITICAL,
-                        DeadlineWarningLevel.EXPIRED -> MaterialTheme.colorScheme.error
-                        DeadlineWarningLevel.WARNING -> MaterialTheme.colorScheme.tertiary
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                )
-
-                if (isDemoMode) {
-                    Text(
-                        text = stringResource(Res.string.checkout_confirm_demo_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
-                }
-
-                orderError?.let { error ->
-                    Text(
-                        text = error,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-
-                TextButton(
-                    onClick = onChangeSlot,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp)
-                ) {
-                    Text(stringResource(Res.string.checkout_confirm_change))
-                }
+                )
             }
-        },
-        confirmButton = {
-            Button(onClick = onConfirm, enabled = !addressMissing) {
-                Text(stringResource(Res.string.checkout_confirm_place))
+
+            // Announced as it appears: it answers the tap on "place order".
+            orderError?.let { error ->
+                Text(
+                    text = error,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                )
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(Res.string.button_cancel))
-            }
+
+            ActionButton(
+                ActionButtonSpec("change-slot", stringResource(Res.string.checkout_confirm_change), ButtonVariant.Text),
+                { onChangeSlot() },
+            )
         }
-    )
+    }
 }
 
 @Composable
