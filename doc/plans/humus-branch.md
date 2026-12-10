@@ -293,6 +293,7 @@ Component tokens are derived from semantic in code and added with each kit compo
 - A "Kit catalogue" debug screen in both apps that lists every component in every state, in light and dark, at font scale 1.0 and 2.0. It's the manual review surface, and a stable target for Maestro screenshots.
 - Compose UI tests in `testBuy`/`testSell` following `BrandActionRenderTest.kt` (`createComposeRule`). They find nodes by kit tags and check semantics.
 - Screenshot testing: decide after the first wave whether Roborazzi earns its keep. Not part of this plan's must-haves.
+  - Decided 2026-12-10, after the first wave: **not now.** The kit's regressions so far were semantic (a lost tag, a lost live region, a double read), and the render and a11y tests caught or now guard those; none was a pixel change a screenshot diff would have caught first. The catalogue covers looks by eye on both devices, and pixel baselines would have to be redone for every theme the seller can now set. Revisit when the brand editor lets sellers change more than colours.
 
 **Verify:** per component, `resolve` unit tests and semantics UI tests. Per migrated screen, the existing unit tests stay green and a Maestro flow on the device finds its elements by kit tags.
 
