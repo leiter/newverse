@@ -2,6 +2,10 @@
 
 package com.together.newverse.ui.screens.buy.components
 
+import com.together.newverse.ui.kit.ChipChoice
+import com.together.newverse.ui.kit.ChipSpec
+import com.together.newverse.ui.kit.ChipRowSpec
+import com.together.newverse.ui.kit.ChipRow
 import com.together.newverse.ui.kit.ButtonVariant
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.ActionButton
@@ -9,12 +13,10 @@ import com.together.newverse.ui.kit.KitAction
 import com.together.newverse.ui.kit.InputKind
 import com.together.newverse.ui.kit.InputFieldSpec
 import com.together.newverse.ui.kit.InputField
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -101,22 +103,24 @@ internal fun FulfilmentChoice(
             )
             // Wraps: on a narrow phone at large text the second chip was squeezed
             // until its word broke ("Lieferun / g").
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Fulfilment.entries.forEach { option ->
-                    FilterChip(
-                        selected = option == fulfilment,
-                        onClick = { onFulfilmentChange(option) },
-                        label = {
-                            Text(
-                                stringResource(
-                                    if (option == Fulfilment.DELIVERY) Res.string.fulfilment_delivery
-                                    else Res.string.fulfilment_pickup
-                                )
-                            )
-                        }
-                    )
-                }
-            }
+            ChipRow(
+                ChipRowSpec(
+                    id = "fulfilment",
+                    chips = Fulfilment.entries.map { option ->
+                        ChipSpec(
+                            option.name,
+                            stringResource(
+                                if (option == Fulfilment.DELIVERY) Res.string.fulfilment_delivery
+                                else Res.string.fulfilment_pickup
+                            ),
+                            option == fulfilment,
+                        )
+                    },
+                    choice = ChipChoice.Single,
+                    wrap = true,
+                ),
+                onAction = { onFulfilmentChange(Fulfilment.valueOf(it.part)) },
+            )
         } else {
             // Said rather than offered-and-refused: a buyer whose profile asks for
             // delivery would otherwise find the choice simply missing.

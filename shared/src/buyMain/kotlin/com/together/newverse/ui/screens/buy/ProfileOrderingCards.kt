@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.ChipChoice
+import com.together.newverse.ui.kit.ChipSpec
+import com.together.newverse.ui.kit.ChipRowSpec
+import com.together.newverse.ui.kit.ChipRow
 import com.together.newverse.ui.kit.IconActionSpec
 import com.together.newverse.ui.kit.IconAction
 import com.together.newverse.ui.kit.KitDialogSpec
@@ -88,7 +92,6 @@ import kotlinx.datetime.DayOfWeek
 import com.together.newverse.domain.model.OrderReminderSettings
 import com.together.newverse.domain.config.OrderScheduleConfig
 import com.together.newverse.domain.reminder.OrderReminderSchedule
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import org.jetbrains.compose.resources.StringResource
@@ -464,19 +467,17 @@ internal fun OrderReminderCard(
                     else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                 )
 
-                Row(
+                val days = OrderReminderSchedule.selectableDays(schedule)
+                ChipRow(
+                    ChipRowSpec(
+                        id = "reminder-days",
+                        chips = days.map { ChipSpec(it.name, stringResource(it.shortLabel()), it in settings.days) },
+                        wrap = true,
+                    ),
+                    onAction = { action -> days.firstOrNull { it.name == action.part }?.let(onDayToggle) },
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OrderReminderSchedule.selectableDays(schedule).forEach { day ->
-                        FilterChip(
-                            selected = day in settings.days,
-                            onClick = { onDayToggle(day) },
-                            enabled = controlsEnabled,
-                            label = { Text(stringResource(day.shortLabel())) }
-                        )
-                    }
-                }
+                    state = if (controlsEnabled) KitState.Ready else KitState.Disabled,
+                )
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),

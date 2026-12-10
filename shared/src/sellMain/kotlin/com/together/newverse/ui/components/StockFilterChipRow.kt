@@ -1,16 +1,15 @@
 package com.together.newverse.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import com.together.newverse.ui.kit.ChipChoice
+import com.together.newverse.ui.kit.ChipSpec
+import com.together.newverse.ui.kit.ChipRowSpec
+import com.together.newverse.ui.kit.ChipRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.together.newverse.ui.screens.sell.StockFilter
 import com.together.newverse.util.formatString
@@ -58,22 +57,17 @@ fun StockFilterChipRow(
         StockFilter.UNCOUNTED to stringResource(Res.string.stock_filter_uncounted)
     )
 
-    LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        items(StockFilter.entries, key = { it.name }) { filter ->
-            val label = labels.getValue(filter)
-            val count = counts[filter] ?: 0
-            FilterChip(
-                selected = filter == selected,
-                onClick = { onSelect(filter) },
-                label = { Text("$label $count") },
-                modifier = Modifier.semantics {
-                    contentDescription = formatString(labelTemplate, label, count)
-                }
-            )
-        }
-    }
+    ChipRow(
+        ChipRowSpec(
+            id = "stock-filter",
+            chips = StockFilter.entries.map { filter ->
+                val label = labels.getValue(filter)
+                val count = counts[filter] ?: 0
+                ChipSpec(filter.name, "$label $count", filter == selected, spokenLabel = formatString(labelTemplate, label, count))
+            },
+            choice = ChipChoice.Single,
+        ),
+        onAction = { action -> onSelect(StockFilter.valueOf(action.part)) },
+        modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
+    )
 }

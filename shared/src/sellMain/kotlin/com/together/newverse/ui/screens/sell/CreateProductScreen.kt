@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.ChipChoice
+import com.together.newverse.ui.kit.ChipSpec
+import com.together.newverse.ui.kit.ChipRowSpec
+import com.together.newverse.ui.kit.ChipRow
 import com.together.newverse.ui.kit.KitState
 import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.IconRef
@@ -17,8 +21,6 @@ import com.together.newverse.ui.kit.InputFieldSpec
 import com.together.newverse.ui.kit.InputField
 import com.together.newverse.domain.model.BadgeKey
 import com.together.newverse.ui.components.labelRes
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material3.FilterChip
 import newverse.shared.generated.resources.product_badge_label
 import newverse.shared.generated.resources.product_badge_none
 import androidx.compose.foundation.layout.Arrangement
@@ -763,19 +765,15 @@ private fun UnitSelector(
 private fun BadgeSelector(selected: BadgeKey?, onSelect: (BadgeKey?) -> Unit) {
     Column {
         Text(stringResource(Res.string.product_badge_label), style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = selected == null,
-                onClick = { onSelect(null) },
-                label = { Text(stringResource(Res.string.product_badge_none)) },
-            )
-            BadgeKey.entries.forEach { key ->
-                FilterChip(
-                    selected = selected == key,
-                    onClick = { onSelect(key) },
-                    label = { Text(stringResource(key.labelRes())) },
-                )
-            }
-        }
+        ChipRow(
+            ChipRowSpec(
+                id = "badge",
+                chips = listOf(ChipSpec("none", stringResource(Res.string.product_badge_none), selected == null)) +
+                    BadgeKey.entries.map { ChipSpec(it.name, stringResource(it.labelRes()), selected == it) },
+                choice = ChipChoice.Single,
+                wrap = true,
+            ),
+            onAction = { onSelect(if (it.part == "none") null else BadgeKey.valueOf(it.part)) },
+        )
     }
 }

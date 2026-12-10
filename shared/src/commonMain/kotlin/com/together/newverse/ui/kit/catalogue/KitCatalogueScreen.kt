@@ -1,5 +1,9 @@
 package com.together.newverse.ui.kit.catalogue
 
+import com.together.newverse.ui.kit.ChipChoice
+import com.together.newverse.ui.kit.ChipSpec
+import com.together.newverse.ui.kit.ChipRowSpec
+import com.together.newverse.ui.kit.ChipRow
 import com.together.newverse.ui.kit.ImageRef
 import com.together.newverse.ui.kit.AvatarSize
 import com.together.newverse.ui.kit.AvatarContent
@@ -120,6 +124,7 @@ fun KitCatalogueScreen(onBack: () -> Unit) {
                         Dialogs()
                         Pills()
                         IconActions()
+                        Chips()
                         Avatars()
                         Headers()
                         States()
@@ -289,6 +294,26 @@ private fun Pills() = Section("StatusPill") {
             }
         }
     }
+}
+
+@Composable
+private fun Chips() = Section("ChipRow") {
+    var days by remember { mutableStateOf(setOf("mon")) }
+    var market by remember { mutableStateOf("a") }
+    Caption("Multi, wraps")
+    ChipRow(
+        ChipRowSpec("days", listOf("mon", "tue", "wed").map { ChipSpec(it, it, it in days) }, wrap = true),
+        { a -> if (a is KitAction.Toggle) days = if (a.on) days + a.part else days - a.part },
+    )
+    Caption("Single, scrolls")
+    ChipRow(
+        ChipRowSpec("market", listOf("a", "b", "c").map { ChipSpec(it, "Market $it", it == market) }, ChipChoice.Single),
+        { a -> market = a.part },
+    )
+    Caption("On but subtracting")
+    ChipRow(ChipRowSpec("minus", listOf(ChipSpec("fav", "Without favourites", true, IconRef("close")))), {})
+    Caption("Disabled")
+    ChipRow(ChipRowSpec("off", listOf(ChipSpec("x", "Off", true), ChipSpec("y", "Off", false))), {}, state = KitState.Disabled)
 }
 
 @Composable

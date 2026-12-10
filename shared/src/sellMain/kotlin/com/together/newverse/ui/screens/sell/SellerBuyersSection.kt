@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.ChipChoice
+import com.together.newverse.ui.kit.ChipSpec
+import com.together.newverse.ui.kit.ChipRowSpec
+import com.together.newverse.ui.kit.ChipRow
 import androidx.compose.ui.semantics.Role
 import com.together.newverse.ui.a11y.speakAs
 import com.together.newverse.ui.kit.CardPadding
@@ -81,17 +85,22 @@ internal fun InvitationCard(
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.align(Alignment.CenterVertically)
                 )
-                listOf(
-                    60 to Res.string.invitation_expiry_1h,
-                    1440 to Res.string.invitation_expiry_24h,
-                    2880 to Res.string.invitation_expiry_48h
-                ).forEach { (minutes, labelRes) ->
-                    FilterChip(
-                        selected = selectedExpiryMinutes == minutes,
-                        onClick = { selectedExpiryMinutes = minutes },
-                        label = { Text(stringResource(labelRes)) }
-                    )
-                }
+                ChipRow(
+                    ChipRowSpec(
+                        id = "invitation-expiry",
+                        chips = listOf(
+                            60 to Res.string.invitation_expiry_1h,
+                            1440 to Res.string.invitation_expiry_24h,
+                            2880 to Res.string.invitation_expiry_48h
+                        ).map { (minutes, labelRes) ->
+                            ChipSpec("$minutes", stringResource(labelRes), selectedExpiryMinutes == minutes)
+                        },
+                        choice = ChipChoice.Single,
+                        wrap = true,
+                    ),
+                    onAction = { selectedExpiryMinutes = it.part.toInt() },
+                    modifier = Modifier.weight(1f),
+                )
             }
 
             // Generate button or current QR

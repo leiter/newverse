@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.PillTone
+import com.together.newverse.ui.kit.StatusPillSpec
+import com.together.newverse.ui.kit.StatusPill
 import com.together.newverse.ui.kit.CardPadding
 import com.together.newverse.ui.kit.KitCardSpec
 import com.together.newverse.ui.kit.KitCard
@@ -91,17 +94,14 @@ private fun CustomerDetailContent(
             AccessStatus.PENDING -> stringResource(Res.string.buyer_status_pending)
             AccessStatus.NONE -> stringResource(Res.string.buyer_status_none)
         }
-        val statusColor = when (data.status) {
-            AccessStatus.APPROVED -> MaterialTheme.colorScheme.primary
-            AccessStatus.BLOCKED -> MaterialTheme.colorScheme.error
-            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        // A status, not a control: a disabled chip was read as "disabled".
+        val statusTone = when (data.status) {
+            AccessStatus.APPROVED -> PillTone.Primary
+            AccessStatus.BLOCKED -> PillTone.Urgent
+            AccessStatus.PENDING -> PillTone.Highlight
+            AccessStatus.NONE -> PillTone.Neutral
         }
-        AssistChip(
-            onClick = {},
-            enabled = false,
-            label = { Text(statusLabel) },
-            colors = AssistChipDefaults.assistChipColors(disabledLabelColor = statusColor)
-        )
+        StatusPill(StatusPillSpec("access-status", statusLabel, statusTone))
 
         KitCard(KitCardSpec("customer-detail-contact-section", raised = false, padding = CardPadding.None), {}) {
             Column(

@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.ChipChoice
+import com.together.newverse.ui.kit.ChipSpec
+import com.together.newverse.ui.kit.ChipRowSpec
+import com.together.newverse.ui.kit.ChipRow
 import com.together.newverse.ui.kit.CardPadding
 import com.together.newverse.ui.kit.CardTone
 import com.together.newverse.ui.kit.KitCardSpec
@@ -31,7 +35,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -447,23 +450,18 @@ private fun ExportRow(export: ExportState, onExport: () -> Unit) {
 
 @Composable
 private fun PeriodTypeRow(period: BookingPeriod, onSelect: (PeriodType) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        FilterChip(
-            selected = period is BookingPeriod.Week,
-            onClick = { onSelect(PeriodType.WEEK) },
-            label = { Text(stringResource(Res.string.abrechnung_period_week)) }
-        )
-        FilterChip(
-            selected = period is BookingPeriod.Month,
-            onClick = { onSelect(PeriodType.MONTH) },
-            label = { Text(stringResource(Res.string.abrechnung_period_month)) }
-        )
-    }
+    ChipRow(
+        ChipRowSpec(
+            id = "period",
+            chips = listOf(
+                ChipSpec(PeriodType.WEEK.name, stringResource(Res.string.abrechnung_period_week), period is BookingPeriod.Week),
+                ChipSpec(PeriodType.MONTH.name, stringResource(Res.string.abrechnung_period_month), period is BookingPeriod.Month),
+            ),
+            choice = ChipChoice.Single,
+        ),
+        onAction = { onSelect(PeriodType.valueOf(it.part)) },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+    )
 }
 
 @Composable

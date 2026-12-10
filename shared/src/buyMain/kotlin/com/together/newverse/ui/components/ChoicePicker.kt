@@ -1,5 +1,9 @@
 package com.together.newverse.ui.components
 
+import com.together.newverse.ui.kit.ChipChoice
+import com.together.newverse.ui.kit.ChipSpec
+import com.together.newverse.ui.kit.ChipRowSpec
+import com.together.newverse.ui.kit.ChipRow
 import com.together.newverse.ui.kit.KitState
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.ActionButton
@@ -13,7 +17,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,8 +26,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -244,44 +245,31 @@ fun ChoicePickerPanel(
                     modifier = Modifier.padding(top = 2.dp, bottom = 12.dp)
                 )
 
-                FlowRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        // Announced as one set of radio buttons when only one answer
-                        // is allowed. Omitted for MULTI, where the chips really are
-                        // independent checkboxes.
-                        .then(
-                            if (selectionMode == SelectionMode.SINGLE) {
-                                Modifier.selectableGroup()
-                            } else {
-                                Modifier
-                            }
-                        ),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically
-                ) {
-                    options.forEach { option ->
-                        FilterChip(
-                            selected = option in selected,
-                            onClick = {
-                                selected = when {
-                                    selectionMode == SelectionMode.SINGLE ->
-                                        // Replaces rather than toggles off: a single
-                                        // choice the buyer can empty by tapping it
-                                        // again leaves them with a send button that
-                                        // went dead for no visible reason.
-                                        setOf(option)
-                                    option in selected -> selected - option
-                                    else -> selected + option
-                                }
-                                onSelectionChange(selected)
-                            },
-                            enabled = !isSending,
-                            label = { Text(option) }
-                        )
-                    }
-                }
+                // Single is announced as one set of radio buttons; Multi as
+                // independent checkboxes.
+                ChipRow(
+                    ChipRowSpec(
+                        id = "choice",
+                        chips = options.mapIndexed { i, option -> ChipSpec("$i", option, option in selected) },
+                        choice = if (selectionMode == SelectionMode.SINGLE) ChipChoice.Single else ChipChoice.Multi,
+                        wrap = true,
+                    ),
+                    onAction = { action ->
+                        val option = options.getOrNull(action.part.toIntOrNull() ?: -1) ?: return@ChipRow
+                        selected = when {
+                            selectionMode == SelectionMode.SINGLE ->
+                                // Replaces rather than toggles off: a single choice the
+                                // buyer can empty by tapping it again leaves them with a
+                                // send button that went dead for no visible reason.
+                                setOf(option)
+                            option in selected -> selected - option
+                            else -> selected + option
+                        }
+                        onSelectionChange(selected)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    state = if (isSending) KitState.Disabled else KitState.Ready,
+                )
 
                 Row(
                     modifier = Modifier
@@ -290,25 +278,22 @@ fun ChoicePickerPanel(
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (isSending) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        ActionButton(
-                            ActionButtonSpec("choice-send", stringResource(Res.string.choice_send)),
-                            {
-                                // Sent in the seller's own order, not in tap order:
-                                // the seller reading a column of answers should see
-                                // them lined up the way they wrote the question.
-                                if (selected.isNotEmpty()) {
-                                    onSend(options.filter { it in selected })
-                                }
-                            },
-                            state = if (selected.isNotEmpty()) KitState.Ready else KitState.Disabled,
-                        )
-                    }
+                    ActionButton(
+                        ActionButtonSpec("choice-send", stringResource(Res.string.choice_send)),
+                        {
+                            // Sent in the seller's own order, not in tap order:
+                            // the seller reading a column of answers should see
+                            // them lined up the way they wrote the question.
+                            if (selected.isNotEmpty()) {
+                                onSend(options.filter { it in selected })
+                            }
+                        },
+                        state = when {
+                            isSending -> KitState.Loading
+                            selected.isNotEmpty() -> KitState.Ready
+                            else -> KitState.Disabled
+                        },
+                    )
                 }
             }
         }
