@@ -131,6 +131,19 @@ class BuyAppViewModelMarketChoiceTest {
     }
 
     @Test
+    fun `no question before there is a profile to write the answer onto`() = runTest {
+        seedTwoMarkets()
+        profileRepository.setSellerProfile(SellerProfile(sellerId = "demo_seller_id"))
+        authRepository.setCurrentUserId("buyer_1")
+
+        val viewModel = ready()
+
+        // Asked now, choosing could not be saved and the dialog would stay up.
+        assertEquals(null, viewModel.state.value.customerProfile.profile)
+        assertFalse(viewModel.state.value.needsMarketChoice)
+    }
+
+    @Test
     fun `one market is not a choice`() = runTest {
         marketRepository.seed("demo_seller_id", Market(id = "m1", name = "Kreuzberg", dayIndex = 3))
         startSession()

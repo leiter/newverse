@@ -280,10 +280,14 @@ data class BuyAppState(
      * there is — and a seller whose markets have not loaded yet is not a choice either.
      *
      * Left alone while unconnected: the markets belong to a seller, so there is nothing
-     * to pick before there is one.
+     * to pick before there is one. And left alone until the buyer's profile has loaded,
+     * since the answer is written onto it: asked earlier, "Übernehmen" had nothing to
+     * save to and the dialog stayed up, which read as a button that does nothing (a
+     * fresh guest, 2026-12-10).
      */
     val needsMarketChoice: Boolean
         get() = connectedSellerId.isNotEmpty() &&
+            customerProfile.profile != null &&
             eligibleMarkets.size > 1 &&
             chosenDefaultMarket == null &&
             !marketChoiceDeferred
