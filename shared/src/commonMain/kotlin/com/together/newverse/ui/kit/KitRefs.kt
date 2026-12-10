@@ -3,11 +3,14 @@ package com.together.newverse.ui.kit
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
@@ -31,10 +34,13 @@ object KitIcons {
         mapOf(
             "add" to Icons.Default.Add,
             "cart" to Icons.Default.ShoppingCart,
+            "check" to Icons.Default.Check,
             "delete" to Icons.Default.Delete,
             "email" to Icons.Default.Email,
             "message" to Icons.AutoMirrored.Filled.Message,
+            "location" to Icons.Default.LocationOn,
             "lock" to Icons.Default.Lock,
+            "phone" to Icons.Default.Phone,
             "search" to Icons.Default.Search,
             "person" to Icons.Default.Person,
             "calendar" to Icons.Default.DateRange,
