@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.together.newverse.domain.model.Invitation
 import com.together.newverse.ui.kit.ACTION_BUTTON
+import com.together.newverse.ui.kit.INPUT_FIELD
 import com.together.newverse.ui.kit.KIT_DIALOG
 import com.together.newverse.ui.state.ConnectionConfirmation
 import org.junit.Rule
@@ -91,7 +92,12 @@ class BuyerKitDialogsTest {
         composeRule.onNodeWithTag("$ACTION_BUTTON/link")
             .assertIsNotEnabled()
             .assertContentDescriptionContains("fill in all fields first", substring = true)
+        listOf("email", "password", "confirm-password").forEach {
+            composeRule.onNodeWithTag("$INPUT_FIELD/$it", useUnmergedTree = true).assertExists()
+        }
         filled = true
         composeRule.onNodeWithTag("$ACTION_BUTTON/link").assertIsEnabled()
+        // The match is said in words, not only shown by a tick.
+        composeRule.onNodeWithText("Passwords match", substring = true, useUnmergedTree = true).assertExists()
     }
 }
