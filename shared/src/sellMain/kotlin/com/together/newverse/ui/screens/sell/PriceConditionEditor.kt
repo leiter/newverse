@@ -1,5 +1,7 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.PriceRow
+import com.together.newverse.ui.state.toPriceRowSpec
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,7 +42,6 @@ import com.together.newverse.domain.model.MarketPricing
 import com.together.newverse.domain.model.SellerArticle
 import com.together.newverse.domain.model.pricingBelowCost
 import com.together.newverse.domain.model.resolvePrice
-import com.together.newverse.ui.components.PriceBreakdown
 import com.together.newverse.ui.components.formatEuro
 import kotlin.math.abs
 import newverse.shared.generated.resources.price_below_cost_more
@@ -211,7 +212,7 @@ private fun BelowCostWarning(belowCost: List<BelowCostArticle>) {
  * What one article ends up costing at this market, and why.
  *
  * The seller was composing causes and amounts with no sight of the result. This is
- * the same [PriceBreakdown] the buyer is meant to see, fed the draft conditions, so
+ * the same [com.together.newverse.ui.kit.PriceRow] the buyer is meant to see, fed the draft conditions, so
  * the two can never explain the same price differently.
  *
  * Defaults to the article the conditions move most, since a preview of an unaffected
@@ -259,7 +260,7 @@ private fun PricePreview(
 
         val resolved = resolvePrice(selected.article, pricing)
         if (resolved.isAdjusted) {
-            PriceBreakdown(price = resolved)
+            PriceRow(resolved.toPriceRowSpec(selected.article.id))
         } else {
             // Not an error, and worth saying: a seller who scoped a condition to one
             // category needs to see that it leaves everything else alone.

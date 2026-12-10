@@ -1,5 +1,7 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.PriceRow
+import com.together.newverse.ui.state.toPriceRowSpec
 import com.together.newverse.ui.state.OrderStanding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import com.together.newverse.domain.model.Order
 import com.together.newverse.domain.model.OrderedProduct
 import com.together.newverse.domain.model.awaitsConfirmation
-import com.together.newverse.ui.components.PriceBreakdown
 import com.together.newverse.ui.state.BuyAction
 import com.together.newverse.ui.state.BuyProfileAction
 import com.together.newverse.ui.state.OrderHistoryScreenState
@@ -359,7 +360,7 @@ private fun OrderedItemCard(item: OrderedProduct) {
             )
             // The price as charged, with its causes. An order snapshots both, so this
             // explains the figure that was billed and not today's conditions.
-            PriceBreakdown(price = item.resolvedPrice())
+            PriceRow(item.resolvedPrice().toPriceRowSpec(item.productId))
         }
     }
 }

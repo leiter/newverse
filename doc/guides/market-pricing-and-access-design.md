@@ -13,7 +13,7 @@ market — is now live. Nothing in this file is pending deployment.
 **§2 pricing** is built except for the explanation UI (2026-10-20). The adjusted price
 is resolved, charged and snapshotted onto the order with the revision it came from, and
 the basket reprices when it moves market. What is **not** built: the catalog banner and
-the per-article breakdown — `PriceBreakdown.kt` exists and nothing renders it — and any
+the per-article breakdown — `PriceRow` (kit; was `PriceBreakdown`) exists and nothing renders it — and any
 announcement when the seller changes conditions under a placed order. §2a covers the
 market pick in demo mode and onboarding. See **§2 status** below.
 **Scope (proposed):** `shared/src/commonMain` (model + pricing + schedule + repository),
@@ -310,8 +310,8 @@ A component that rounds away to nothing is omitted rather than rendered, because
 | Market-switch warning before applying | **Built end to end** — `slotPriceChanges` → `PendingSlotPriceChange` → `PriceChangeDialog` → confirm/dismiss |
 | Seller's condition editor | **Built** — cause, effect, scope, amount, note per condition |
 | Below-cost warning in the editor | **Built 2026-10-20** — `pricingBelowCost`, 12 cases in `PricingFloorTest` |
-| Price preview in the editor | **Built 2026-10-20** — `PriceBreakdown` against the draft conditions |
-| Buyer-facing catalog banner + per-article breakdown | **Not wired.** `PriceBreakdown` now has a caller on the *seller* side only |
+| Price preview in the editor | **Built 2026-10-20** — `PriceRow` against the draft conditions |
+| Buyer-facing catalog banner + per-article breakdown | **Partly wired.** `PriceRow` (was `PriceBreakdown`) shows on the buyer's order detail, for the price charged; not on the shelf, the detail screen or the basket |
 | Adjusted price actually charged | **Built** — both add-to-basket paths use `priceOf()`; `OrderedProduct` carries `basePrice` + `priceComponents` |
 | Basket repriced on a market change | **Built** — `BasketRepository.repriceItems`, via `basketScreenApplySlot` |
 | `pricingRevision` snapshotted on the order | **Built** — on `Order`, written and read back, validated in the rules |
@@ -324,7 +324,7 @@ A component that rounds away to nothing is omitted rather than rendered, because
 
 What remains is the *explanation on the buyer's side*. A buyer is charged the market's
 price and the order records why, but nothing tells them so before checkout beyond the
-switch dialog. `PriceBreakdown` now has a caller — in the seller's editor, previewing
+switch dialog. `PriceRow` (was `PriceBreakdown`) now has a caller — in the seller's editor, previewing
 what a condition does — so the component is proven; it is the buy-flavour catalog banner
 and per-article affordance that are still missing.
 

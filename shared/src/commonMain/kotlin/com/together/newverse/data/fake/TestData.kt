@@ -1,5 +1,6 @@
 package com.together.newverse.data.fake
 
+import com.together.newverse.domain.model.BadgeKey
 import com.together.newverse.domain.model.Article
 import com.together.newverse.domain.model.BuyerProfile
 import com.together.newverse.domain.model.Market
@@ -25,7 +26,8 @@ object TestData {
             category = "Bananen",
             detailInfo = "Bio-Bananen aus Peru",
             searchTerms = "Banane,obst",
-            weightPerPiece = 0.130
+            weightPerPiece = 0.130,
+            badge = BadgeKey.REGIONAL,
         ),
         Article(
             id = "article_2",
@@ -61,7 +63,8 @@ object TestData {
             category = "Erdbeeren",
             detailInfo = "Frische Erdbeeren",
             searchTerms = "Erdbeere,obst",
-            weightPerPiece = 1.0
+            weightPerPiece = 1.0,
+            badge = BadgeKey.SEASON,
         )
     )
 

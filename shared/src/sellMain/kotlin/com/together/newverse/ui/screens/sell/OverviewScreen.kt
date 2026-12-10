@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.PART_OPEN
+import com.together.newverse.ui.kit.ProductRow
+import com.together.newverse.ui.kit.ProductRowSpec
 import androidx.compose.foundation.layout.*
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -33,7 +36,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.width
 import com.together.newverse.ui.components.CategoryChipRow
-import com.together.newverse.ui.components.ProductListItem
 import com.together.newverse.ui.components.SellerSearchField
 import com.together.newverse.ui.state.core.AsyncState
 import com.together.newverse.ui.state.core.AsyncStateContent
@@ -734,23 +736,22 @@ private fun SuccessContent(
                 verticalArrangement = Arrangement.spacedBy(0.dp)
             ) {
                 items(data.recentArticles) { article ->
-                    SelectableProductListItem(
-                        productName = article.productName,
-                        price = article.price,
-                        imageUrl = article.imageUrl,
-                        unit = article.unit,
-                        isSelectionMode = isSelectionMode,
-                        isSelected = selectedArticleIds.contains(article.id),
-                        onClick = {
-                            if (isSelectionMode) {
-                                onArticleSelectionToggle(article.id)
-                            } else {
-                                onEditArticle(article.id)
+                    ProductRow(
+                        ProductRowSpec(
+                            id = article.id,
+                            name = article.productName,
+                            imageUrl = article.imageUrl,
+                            unitPrice = article.price,
+                            unit = article.unit,
+                            badge = article.badge,
+                            selected = if (isSelectionMode) selectedArticleIds.contains(article.id) else null,
+                        ),
+                        onAction = {
+                            when {
+                                it.part == PART_OPEN && isSelectionMode -> onArticleSelectionToggle(article.id)
+                                else -> onEditArticle(article.id)
                             }
                         },
-                        onLongClick = {
-                            onEditArticle(article.id)
-                        }
                     )
                 }
             }
@@ -790,44 +791,3 @@ private fun StatCard(
     }
 }
 
-@Composable
-private fun SelectableProductListItem(
-    productName: String,
-    price: Double,
-    unit: String,
-    imageUrl: String = "",
-    isSelectionMode: Boolean = false,
-    isSelected: Boolean = false,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit = {}
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Checkbox in selection mode. The whole row toggles selection, so the
-        // checkbox is a redundant tap target — hide it from the a11y tree and let
-        // the row carry the checked state via ProductListItem's `selected`.
-        if (isSelectionMode) {
-            Checkbox(
-                checked = isSelected,
-                onCheckedChange = { onClick() },
-                modifier = Modifier
-                    .padding(start = 8.dp)
-                    .clearAndSetSemantics { }
-            )
-        }
-
-        // Product item
-        ProductListItem(
-            productName = productName,
-            price = price,
-            imageUrl = imageUrl,
-            unit = unit,
-            onClick = onClick,
-            onLongClick = onLongClick,
-            selected = if (isSelectionMode) isSelected else null,
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
