@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -26,7 +25,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -88,7 +86,7 @@ fun OrderDetailScreen(
     }
 
     if (draftOverwriteOrder != null) {
-        DetailDraftOverwriteDialog(
+        DraftOverwriteDialog(
             onConfirm = { onAction(BuyProfileAction.ConfirmDraftOverwrite) },
             onDismiss = { onAction(BuyProfileAction.DismissDraftOverwrite) }
         )
@@ -411,37 +409,6 @@ private fun DetailRow(label: String, value: String) {
             modifier = Modifier.weight(1f, fill = false)
         )
     }
-}
-
-/**
- * Asks before an edit eats an unsent draft — the same question the history row asks,
- * because the action can be started from either screen.
- */
-@Composable
-private fun DetailDraftOverwriteDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = stringResource(Res.string.order_draft_overwrite_title),
-                modifier = Modifier.semantics { heading() }
-            )
-        },
-        text = { Text(stringResource(Res.string.order_draft_overwrite_message)) },
-        confirmButton = {
-            Button(onClick = onConfirm) {
-                Text(stringResource(Res.string.order_draft_overwrite_confirm))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(Res.string.button_cancel))
-            }
-        }
-    )
 }
 
 /** Calendar days to the pickup day, not hours — the row counts the same way. */

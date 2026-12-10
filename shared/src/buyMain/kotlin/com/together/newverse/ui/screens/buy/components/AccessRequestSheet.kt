@@ -1,5 +1,10 @@
 package com.together.newverse.ui.screens.buy.components
 
+import com.together.newverse.ui.kit.PART_DISMISS
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.KitDialogSpec
+import com.together.newverse.ui.kit.KitDialog
 import com.together.newverse.ui.kit.KitState
 import com.together.newverse.ui.kit.KitAction
 import com.together.newverse.ui.kit.InputKind
@@ -8,14 +13,10 @@ import com.together.newverse.ui.kit.InputField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -64,74 +65,67 @@ internal fun AccessRequestSheet(
     onSubmit: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = { if (!isSubmitting) onDismiss() },
-        title = { Text(stringResource(Res.string.access_request_sheet_title)) },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(
-                    text = stringResource(Res.string.access_request_sheet_intro),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                InputField(
-                    InputFieldSpec(
-                        id = "access-name",
-                        label = stringResource(Res.string.access_request_name_label),
-                        value = draft.name,
-                        kind = InputKind.Name,
-                        error = if (draft.nameError) stringResource(Res.string.access_request_name_required) else null,
-                    ),
-                    onAction = { if (it is KitAction.TextChange) onNameChange(it.text) },
-                    modifier = Modifier.fillMaxWidth(),
-                    state = if (isSubmitting) KitState.Disabled else KitState.Ready,
-                )
-
-                InputField(
-                    InputFieldSpec(
-                        id = "access-note",
-                        label = stringResource(Res.string.access_request_note_label),
-                        value = draft.note,
-                        kind = InputKind.Multiline,
-                        placeholder = stringResource(Res.string.access_request_note_hint),
-                        // The rules cap this at 280 characters and reject the whole
-                        // write past it, so the field refuses the 281st keystroke
-                        // (and shows how many are used) rather than failing on send.
-                        maxLength = NOTE_MAX_LENGTH,
-                    ),
-                    onAction = { if (it is KitAction.TextChange) onNoteChange(it.text) },
-                    modifier = Modifier.fillMaxWidth(),
-                    state = if (isSubmitting) KitState.Disabled else KitState.Ready,
-                )
+    KitDialog(
+        KitDialogSpec(
+            id = "access-request",
+            title = stringResource(Res.string.access_request_sheet_title),
+            // Live even with an empty name: the submit is what raises the "please give
+            // a name" message, and a dead button with no reason beside it reads as the
+            // app being broken.
+            confirm = ActionButtonSpec("send", stringResource(Res.string.access_request_send), ButtonVariant.Text),
+            others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.access_request_cancel), ButtonVariant.Text)),
+        ),
+        onAction = { action ->
+            when (action.part) {
+                "send" -> onSubmit()
+                "cancel", PART_DISMISS -> onDismiss()
             }
         },
-        confirmButton = {
-            TextButton(
-                onClick = onSubmit,
-                // Enabled even with an empty name: the submit is what raises the
-                // "please give a name" message, and a dead button with no reason
-                // beside it reads as the app being broken.
-                enabled = !isSubmitting
-            ) {
-                if (isSubmitting) {
-                    CircularProgressIndicator(modifier = Modifier.size(16.dp))
-                } else {
-                    Text(stringResource(Res.string.access_request_send))
-                }
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !isSubmitting) {
-                Text(stringResource(Res.string.access_request_cancel))
-            }
+        state = if (isSubmitting) KitState.Loading else KitState.Ready,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = stringResource(Res.string.access_request_sheet_intro),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            InputField(
+                InputFieldSpec(
+                    id = "access-name",
+                    label = stringResource(Res.string.access_request_name_label),
+                    value = draft.name,
+                    kind = InputKind.Name,
+                    error = if (draft.nameError) stringResource(Res.string.access_request_name_required) else null,
+                ),
+                onAction = { if (it is KitAction.TextChange) onNameChange(it.text) },
+                modifier = Modifier.fillMaxWidth(),
+                state = if (isSubmitting) KitState.Disabled else KitState.Ready,
+            )
+
+            InputField(
+                InputFieldSpec(
+                    id = "access-note",
+                    label = stringResource(Res.string.access_request_note_label),
+                    value = draft.note,
+                    kind = InputKind.Multiline,
+                    placeholder = stringResource(Res.string.access_request_note_hint),
+                    // The rules cap this at 280 characters and reject the whole
+                    // write past it, so the field refuses the 281st keystroke
+                    // (and shows how many are used) rather than failing on send.
+                    maxLength = NOTE_MAX_LENGTH,
+                ),
+                onAction = { if (it is KitAction.TextChange) onNoteChange(it.text) },
+                modifier = Modifier.fillMaxWidth(),
+                state = if (isSubmitting) KitState.Disabled else KitState.Ready,
+            )
         }
-    )
+    }
 }
 
 /** Matches the bound in `database.rules.json`. */

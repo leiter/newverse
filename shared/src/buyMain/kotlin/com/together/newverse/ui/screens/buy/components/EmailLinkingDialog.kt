@@ -1,5 +1,12 @@
 package com.together.newverse.ui.screens.buy.components
 
+import newverse.shared.generated.resources.a11y_reason_fill_form
+import com.together.newverse.ui.kit.PART_DISMISS
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.KitDialogSpec
+import com.together.newverse.ui.kit.KitDialog
 import com.together.newverse.ui.a11y.fieldLabel
 import com.together.newverse.ui.a11y.fieldName
 import androidx.compose.animation.AnimatedVisibility
@@ -8,15 +15,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -31,16 +34,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import newverse.shared.generated.resources.Res
-import newverse.shared.generated.resources.a11y_linking_account
 import newverse.shared.generated.resources.button_cancel
 import newverse.shared.generated.resources.error_confirm_password
 import newverse.shared.generated.resources.error_email_invalid
@@ -135,195 +135,166 @@ fun EmailLinkingDialog(
     var anyFieldHasFocus by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
 
-    AlertDialog(
-        onDismissRequest = { if (!isLinking) onDismiss() },
-        title = {
-            Text(
-                text = stringResource(Res.string.link_email_dialog_title),
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.semantics { heading() }
-            )
+    KitDialog(
+        KitDialogSpec(
+            id = "email-linking",
+            title = stringResource(Res.string.link_email_dialog_title),
+            confirm = ActionButtonSpec(
+                "link",
+                stringResource(Res.string.link_email_dialog_confirm),
+                disabledReason = stringResource(Res.string.a11y_reason_fill_form),
+            ),
+            others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text)),
+        ),
+        onAction = { action ->
+            when (action.part) {
+                // Validated again on the tap, which is what puts each field's message up.
+                "link" -> if (validateEmail() and validatePassword() and validateConfirmPassword()) onConfirm()
+                "cancel", PART_DISMISS -> onDismiss()
+            }
         },
-        text = {
-            Column(
+        // Loading: the button spins and says so, Cancel and Back are off.
+        state = when {
+            isLinking -> KitState.Loading
+            !isFormValid -> KitState.Disabled
+            else -> KitState.Ready
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .heightIn(max = 400.dp)
+                .verticalScroll(scrollState)
+        ) {
+            // Hide description when keyboard is showing to save space
+            AnimatedVisibility(visible = !anyFieldHasFocus) {
+                Column {
+                    Text(
+                        text = stringResource(Res.string.link_email_dialog_message),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+            }
+
+            // Email field
+            OutlinedTextField(
+                value = email,
+                onValueChange = {
+                    onEmailChange(it)
+                    emailError = null
+                },
+                label = { Text(stringResource(Res.string.label_email), modifier = Modifier.fieldLabel()) },
                 modifier = Modifier
-                    .heightIn(max = 400.dp)
-                    .verticalScroll(scrollState)
-            ) {
-                // Hide description when keyboard is showing to save space
-                AnimatedVisibility(visible = !anyFieldHasFocus) {
-                    Column {
+                    .fillMaxWidth()
+                    .fieldName(stringResource(Res.string.label_email))
+                    .onFocusChanged { focusState ->
+                        if (focusState.isFocused) anyFieldHasFocus = true
+                    },
+                singleLine = true,
+                enabled = !isLinking,
+                isError = emailError != null,
+                supportingText = emailError?.let { { Text(it) } },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Password field
+            OutlinedTextField(
+                value = password,
+                onValueChange = {
+                    onPasswordChange(it)
+                    passwordError = null
+                    // Also clear confirm password error if passwords now match
+                    if (confirmPassword == it) {
+                        confirmPasswordError = null
+                    }
+                },
+                label = { Text(stringResource(Res.string.label_password), modifier = Modifier.fieldLabel()) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fieldName(stringResource(Res.string.label_password))
+                    .onFocusChanged { focusState ->
+                        if (focusState.isFocused) anyFieldHasFocus = true
+                    },
+                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                singleLine = true,
+                enabled = !isLinking,
+                isError = passwordError != null,
+                supportingText = passwordError?.let { { Text(it) } } ?: {
+                    Text(
+                        stringResource(Res.string.register_password_hint),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                trailingIcon = {
+                    TextButton(
+                        onClick = { passwordVisible = !passwordVisible },
+                        enabled = !isLinking
+                    ) {
                         Text(
-                            text = stringResource(Res.string.link_email_dialog_message),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            if (passwordVisible) stringResource(Res.string.toggle_hide)
+                            else stringResource(Res.string.toggle_show)
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
                     }
                 }
+            )
 
-                // Email field
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = {
-                        onEmailChange(it)
-                        emailError = null
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Confirm password field
+            OutlinedTextField(
+                value = confirmPassword,
+                onValueChange = {
+                    onConfirmPasswordChange(it)
+                    confirmPasswordError = null
+                },
+                label = { Text(stringResource(Res.string.register_confirm_password), modifier = Modifier.fieldLabel()) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fieldName(stringResource(Res.string.register_confirm_password))
+                    .onFocusChanged { focusState ->
+                        if (focusState.isFocused) anyFieldHasFocus = true
                     },
-                    label = { Text(stringResource(Res.string.label_email), modifier = Modifier.fieldLabel()) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .fieldName(stringResource(Res.string.label_email))
-                        .onFocusChanged { focusState ->
-                            if (focusState.isFocused) anyFieldHasFocus = true
-                        },
-                    singleLine = true,
-                    enabled = !isLinking,
-                    isError = emailError != null,
-                    supportingText = emailError?.let { { Text(it) } },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Password field
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = {
-                        onPasswordChange(it)
-                        passwordError = null
-                        // Also clear confirm password error if passwords now match
-                        if (confirmPassword == it) {
-                            confirmPasswordError = null
-                        }
-                    },
-                    label = { Text(stringResource(Res.string.label_password), modifier = Modifier.fieldLabel()) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .fieldName(stringResource(Res.string.label_password))
-                        .onFocusChanged { focusState ->
-                            if (focusState.isFocused) anyFieldHasFocus = true
-                        },
-                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    singleLine = true,
-                    enabled = !isLinking,
-                    isError = passwordError != null,
-                    supportingText = passwordError?.let { { Text(it) } } ?: {
-                        Text(
-                            stringResource(Res.string.register_password_hint),
-                            style = MaterialTheme.typography.bodySmall
+                visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                singleLine = true,
+                enabled = !isLinking,
+                isError = confirmPasswordError != null,
+                supportingText = confirmPasswordError?.let { { Text(it) } },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                trailingIcon = {
+                    if (confirmPassword.isNotEmpty() && confirmPassword == password) {
+                        Icon(
+                            imageVector = Icons.Default.CheckCircle,
+                            contentDescription = stringResource(Res.string.register_password_match_desc),
+                            tint = MaterialTheme.colorScheme.primary
                         )
-                    },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    trailingIcon = {
+                    } else {
                         TextButton(
-                            onClick = { passwordVisible = !passwordVisible },
+                            onClick = { confirmPasswordVisible = !confirmPasswordVisible },
                             enabled = !isLinking
                         ) {
                             Text(
-                                if (passwordVisible) stringResource(Res.string.toggle_hide)
+                                if (confirmPasswordVisible) stringResource(Res.string.toggle_hide)
                                 else stringResource(Res.string.toggle_show)
                             )
                         }
                     }
-                )
+                }
+            )
 
+            // Server error display
+            if (error != null) {
                 Spacer(modifier = Modifier.height(12.dp))
-
-                // Confirm password field
-                OutlinedTextField(
-                    value = confirmPassword,
-                    onValueChange = {
-                        onConfirmPasswordChange(it)
-                        confirmPasswordError = null
-                    },
-                    label = { Text(stringResource(Res.string.register_confirm_password), modifier = Modifier.fieldLabel()) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .fieldName(stringResource(Res.string.register_confirm_password))
-                        .onFocusChanged { focusState ->
-                            if (focusState.isFocused) anyFieldHasFocus = true
-                        },
-                    visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    singleLine = true,
-                    enabled = !isLinking,
-                    isError = confirmPasswordError != null,
-                    supportingText = confirmPasswordError?.let { { Text(it) } },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    trailingIcon = {
-                        if (confirmPassword.isNotEmpty() && confirmPassword == password) {
-                            Icon(
-                                imageVector = Icons.Default.CheckCircle,
-                                contentDescription = stringResource(Res.string.register_password_match_desc),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        } else {
-                            TextButton(
-                                onClick = { confirmPasswordVisible = !confirmPasswordVisible },
-                                enabled = !isLinking
-                            ) {
-                                Text(
-                                    if (confirmPasswordVisible) stringResource(Res.string.toggle_hide)
-                                    else stringResource(Res.string.toggle_show)
-                                )
-                            }
-                        }
-                    }
+                Text(
+                    text = error,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
-
-                // Server error display
-                if (error != null) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = error,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            val linkingLabel = stringResource(Res.string.a11y_linking_account)
-            Button(
-                onClick = {
-                    // Validate all fields before submitting
-                    val emailValid = validateEmail()
-                    val passwordValid = validatePassword()
-                    val confirmValid = validateConfirmPassword()
-
-                    if (emailValid && passwordValid && confirmValid) {
-                        onConfirm()
-                    }
-                },
-                enabled = !isLinking && isFormValid,
-                // While linking the label is a spinner; announce the progress instead.
-                modifier = if (isLinking) {
-                    Modifier.semantics {
-                        contentDescription = linkingLabel
-                        liveRegion = LiveRegionMode.Polite
-                    }
-                } else {
-                    Modifier
-                }
-            ) {
-                if (isLinking) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                } else {
-                    Text(stringResource(Res.string.link_email_dialog_confirm))
-                }
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                enabled = !isLinking
-            ) {
-                Text(stringResource(Res.string.button_cancel))
             }
         }
-    )
+    }
 }

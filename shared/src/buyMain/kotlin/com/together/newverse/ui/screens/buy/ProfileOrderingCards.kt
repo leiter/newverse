@@ -1,5 +1,7 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.KitDialogSpec
+import com.together.newverse.ui.kit.KitDialog
 import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.ButtonVariant
@@ -32,7 +34,6 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -530,22 +531,18 @@ internal fun OrderReminderCard(
             initialMinute = settings.minute,
             is24Hour = true
         )
-        AlertDialog(
-            onDismissRequest = { showTimePicker = false },
-            title = { Text(stringResource(Res.string.order_reminder_time_picker_title)) },
-            text = { TimePicker(state = pickerState) },
-            confirmButton = {
-                TextButton(onClick = {
-                    onTimeChange(pickerState.hour, pickerState.minute)
-                    showTimePicker = false
-                }) { Text(stringResource(Res.string.button_save)) }
+        KitDialog(
+            KitDialogSpec(
+                id = "reminder-time",
+                title = stringResource(Res.string.order_reminder_time_picker_title),
+                confirm = ActionButtonSpec("save", stringResource(Res.string.button_save), ButtonVariant.Text),
+                others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text)),
+            ),
+            onAction = { action ->
+                if (action.part == "save") onTimeChange(pickerState.hour, pickerState.minute)
+                showTimePicker = false
             },
-            dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) {
-                    Text(stringResource(Res.string.button_cancel))
-                }
-            }
-        )
+        ) { TimePicker(state = pickerState) }
     }
 }
 

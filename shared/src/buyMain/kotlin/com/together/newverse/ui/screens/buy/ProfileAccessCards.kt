@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.KitDialogSpec
+import com.together.newverse.ui.kit.KitDialog
 import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.KitCardSpec
 import com.together.newverse.ui.kit.PART_OPEN
@@ -21,7 +25,6 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -289,22 +292,14 @@ internal fun QuickActionsCard(
 
     // Payment info dialog
     if (showPaymentDialog) {
-        AlertDialog(
-            onDismissRequest = { showPaymentDialog = false },
-            title = {
-                Text(
-                    text = stringResource(Res.string.action_payment),
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text(stringResource(Res.string.payment_cash_only_info))
-            },
-            confirmButton = {
-                TextButton(onClick = { showPaymentDialog = false }) {
-                    Text(stringResource(Res.string.button_ok))
-                }
-            }
+        KitDialog(
+            KitDialogSpec(
+                id = "payment-info",
+                title = stringResource(Res.string.action_payment),
+                message = stringResource(Res.string.payment_cash_only_info),
+                confirm = ActionButtonSpec("ok", stringResource(Res.string.button_ok), ButtonVariant.Text),
+            ),
+            onAction = { showPaymentDialog = false },
         )
     }
     Column(

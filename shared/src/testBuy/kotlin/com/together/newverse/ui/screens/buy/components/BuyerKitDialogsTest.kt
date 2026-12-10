@@ -2,10 +2,16 @@ package com.together.newverse.ui.screens.buy.components
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.together.newverse.domain.model.Invitation
 import com.together.newverse.ui.kit.ACTION_BUTTON
 import com.together.newverse.ui.kit.KIT_DIALOG
@@ -51,5 +57,41 @@ class BuyerKitDialogsTest {
         composeRule.onNodeWithText("Hof Linde", substring = true).assertExists()
         composeRule.onNodeWithTag("$ACTION_BUTTON/accept").performClick()
         assertEquals(true, accepted)
+    }
+
+    @Test
+    fun whileDeletingCancelIsOffAndTheWorkIsSaid() {
+        composeRule.setContent { DeleteAccountDialog(isLoading = true, onConfirm = {}, onDismiss = {}) }
+        composeRule.onNodeWithTag("$ACTION_BUTTON/cancel").assertIsNotEnabled()
+        composeRule.onNodeWithTag("$ACTION_BUTTON/delete").assertIsNotEnabled()
+        composeRule.onNodeWithText("Deleting account", substring = true).assertExists()
+    }
+
+    @Test
+    fun whileLinkingEveryAnswerIsOff() {
+        composeRule.setContent { LinkAccountDialog(onDismiss = {}, onLinkWithGoogle = {}, onLinkWithEmail = {}, isLinking = true) }
+        listOf("google", "email", "cancel").forEach {
+            composeRule.onNodeWithTag("$ACTION_BUTTON/$it").assertIsNotEnabled()
+        }
+    }
+
+    @Test
+    fun emailLinkingSaysWhyItIsOffAndComesOnWhenFilled() {
+        var filled by mutableStateOf(false)
+        composeRule.setContent {
+            EmailLinkingDialog(
+                email = if (filled) "a@b.de" else "",
+                password = if (filled) "abc123" else "",
+                confirmPassword = if (filled) "abc123" else "",
+                error = null, isLinking = false,
+                onEmailChange = {}, onPasswordChange = {}, onConfirmPasswordChange = {},
+                onConfirm = {}, onDismiss = {},
+            )
+        }
+        composeRule.onNodeWithTag("$ACTION_BUTTON/link")
+            .assertIsNotEnabled()
+            .assertContentDescriptionContains("fill in all fields first", substring = true)
+        filled = true
+        composeRule.onNodeWithTag("$ACTION_BUTTON/link").assertIsEnabled()
     }
 }

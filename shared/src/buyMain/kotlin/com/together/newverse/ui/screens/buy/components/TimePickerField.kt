@@ -1,5 +1,10 @@
 package com.together.newverse.ui.screens.buy.components
 
+import com.together.newverse.ui.kit.PART_DISMISS
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.KitDialogSpec
+import com.together.newverse.ui.kit.KitDialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,14 +21,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -205,105 +208,92 @@ private fun TimePickerDialog(
     val previewTime = "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
     val previewDescription = stringResource(Res.string.a11y_selected_time, previewTime)
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.pickup_time_dialog_title)) },
-        text = {
-            Column(
+    KitDialog(
+        KitDialogSpec(
+            id = "pickup-time",
+            title = stringResource(Res.string.pickup_time_dialog_title),
+            confirm = ActionButtonSpec("ok", stringResource(Res.string.button_ok)),
+            // "No time" is an answer of its own, offered only where the caller allows it.
+            others = listOfNotNull(
+                onClear?.let { ActionButtonSpec("clear", stringResource(Res.string.pickup_time_clear), ButtonVariant.Text) },
+                ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text),
+            ),
+        ),
+        onAction = { action ->
+            when (action.part) {
+                "ok" -> onTimeSelected("${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}")
+                "clear" -> onClear?.invoke()
+                "cancel", PART_DISMISS -> onDismiss()
+            }
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Display preview of selected time
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                    .clip(RoundedCornerShape(12.dp)),
+                color = MaterialTheme.colorScheme.primaryContainer
             ) {
-                // Display preview of selected time
-                Surface(
+                Text(
+                    text = previewTime,
+                    style = MaterialTheme.typography.displayMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp)),
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Text(
-                        text = previewTime,
-                        style = MaterialTheme.typography.displayMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                            .semantics {
-                                contentDescription = previewDescription
-                                liveRegion = LiveRegionMode.Polite
-                            }
-                    )
-                }
-
-                // Time picker controls
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Hour picker
-                    TimeUnitPicker(
-                        value = hour,
-                        onValueChange = { hour = it },
-                        minValue = 7,
-                        maxValue = 18,
-                        label = stringResource(Res.string.pickup_time_unit_hour),
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    Text(":", style = MaterialTheme.typography.headlineMedium)
-
-                    // Minute picker
-                    TimeUnitPicker(
-                        value = minute,
-                        onValueChange = { minute = it },
-                        minValue = 0,
-                        maxValue = 59,
-                        step = 5,
-                        label = stringResource(Res.string.pickup_time_unit_minute),
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                // Helper text
-                Text(
-                    text = stringResource(Res.string.pickup_time_hours_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                        .padding(16.dp)
+                        .semantics {
+                            contentDescription = previewDescription
+                            liveRegion = LiveRegionMode.Polite
+                        }
                 )
-
-                // The way back to no answer. In the content rather than as a third
-                // dialog button, which AlertDialog has no room for, and only where
-                // the caller says an empty time is allowed.
-                if (onClear != null) {
-                    TextButton(onClick = onClear) {
-                        Text(stringResource(Res.string.pickup_time_clear))
-                    }
-                }
             }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    val formattedTime = "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
-                    onTimeSelected(formattedTime)
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.tertiary
-                )
+
+            // Time picker controls
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(stringResource(Res.string.button_ok))
+                // Hour picker
+                TimeUnitPicker(
+                    value = hour,
+                    onValueChange = { hour = it },
+                    minValue = 7,
+                    maxValue = 18,
+                    label = stringResource(Res.string.pickup_time_unit_hour),
+                    modifier = Modifier.weight(1f)
+                )
+
+                Text(":", style = MaterialTheme.typography.headlineMedium)
+
+                // Minute picker
+                TimeUnitPicker(
+                    value = minute,
+                    onValueChange = { minute = it },
+                    minValue = 0,
+                    maxValue = 59,
+                    step = 5,
+                    label = stringResource(Res.string.pickup_time_unit_minute),
+                    modifier = Modifier.weight(1f)
+                )
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(Res.string.button_cancel))
-            }
+
+            // Helper text
+            Text(
+                text = stringResource(Res.string.pickup_time_hours_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
-    )
+    }
 }
 
 @Composable

@@ -457,7 +457,7 @@ private fun DiscardDemoOrderDialog(
  * order with an unrelated draft folded into it.
  */
 @Composable
-private fun DraftOverwriteDialog(
+internal fun DraftOverwriteDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
