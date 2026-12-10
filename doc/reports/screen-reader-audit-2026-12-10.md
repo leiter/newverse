@@ -1,0 +1,72 @@
+# Screen-reader audit, 2026-12-10
+
+Branch `humus`, debug builds in fake mode (`sample` scenario). Phase 4 of
+`doc/plans/humus-branch.md`.
+
+## What was done, and what was not
+
+The plan asked for a TalkBack pass on the seller emulator and a VoiceOver pass on
+the buyer simulator. **A live pass was not possible without a person.** TalkBack
+runs on the emulator, but injected swipes moved its focus only now and then: five
+did nothing, then one opened an order. TalkBack's keyboard shortcut (Alt+→) did not
+move it at all. VoiceOver on the simulator cannot be driven from the command line.
+
+What was done instead is reading the **accessibility tree** at each step of the
+scripted path. That is the same tree a screen reader walks: every stop, the name it
+speaks, its value and state, and any control without a name.
+- Android: `uiautomator dump`
+- iOS: `maestro hierarchy`
+
+This catches wrong, missing, duplicated and untranslated names. It does **not**
+prove the swipe order, live-region timing or how a dialog takes focus. Those still
+need a person (see "Still to do by hand").
+
+| App | Path | Device |
+|---|---|---|
+| sell | Orders → past orders → order detail (products, delete) | emulator `newverse_seller`, English |
+| buy | Home (hero, search, chips, grid) → basket → pickup date → checkout dialog | simulator `newverse_buyer`, German |
+
+## Found and fixed
+
+| What a screen reader said | Why | Fix (commit) |
+|---|---|---|
+| "Feigenbananen, 2,30 € pro kg, **Feigenbananen, 2,30 € / kg**" (buyer hero; also basket item, basket title bar, product detail) | VoiceOver reads a merged node's description, *then its children's text*; TalkBack reads the description alone, so Android hid it | `speakAs()` clears the children (`1478c0c7`) |
+| "In den Korb, zuerst Menge wählen, **In den Korb**"; "Menge von Feigenbananen ändern, **Menge ändern**" | same, on buttons | ActionButton silences its label when it has a description; `spokenLabel` (`1478c0c7`) |
+| "Warenkorb, 1 Artikel, **Warenkorb**" (tab bar) | same | `NavBarLabel(silent = …)` (`1478c0c7`) |
+| "Gesamt**::** 2,30 €" | label resource ends in a colon, description added another | the title bar's "Gesamt 2,30 €" phrase (`1478c0c7`) |
+| "Marco" / "0172-1234567" (checkout, filled fields) | on iOS a filled Material field drops its floating label from the name | `fieldName(label, value)`, iOS only; in `InputField` and the checkout fields (this commit) |
+| "Pickup Date: **Abholung** 05.11.2023 **um** 17:00 **Uhr**" in the English seller app | built in Kotlin, not from resources | `order_pickup_on`, `order_date_at` (`82ca5b91`) |
+| "1 products" | no plural | `order_product_count` plural (`82ca5b91`) |
+
+Checked and fine:
+- every control on both paths has a name
+- chips, favourite and selection carry their state
+- the stepper says its unit
+- disabled buttons say why
+
+## Still open
+
+1. **The seller screens use the same merge-plus-description pattern** about 15 times
+   (order detail rows, import preview, buyers, settlement, markets, overview). On
+   Android it is not heard, but it is wrong once the seller app runs on iOS. They
+   should move to `speakAs` where their children are only text.
+2. **Plain `OutlinedTextField`s:** 58 remain, and each loses its label on iOS once
+   filled. Moving them to `InputField` fixes it, since `InputField` carries `fieldName`.
+3. **"Sie" and "du" are mixed** in the German copy. Login, registration and the
+   basket hints say "Sie"; the rest of the app says "du". That is a copy decision,
+   not an accessibility one.
+4. **Numbers keep the German decimal comma in English** ("2,000 kg Feigenbananen").
+   This is app-wide number formatting.
+
+## Still to do by hand
+
+A person with the device runs each path once and listens for:
+- the swipe order: does it follow the visual order?
+- live regions: is the basket total re-announced when an amount changes?
+- dialogs: does focus go into the pickup-date and checkout dialogs, and back to the
+  opener when they close?
+- the result: does the order confirmation get read?
+
+To run it:
+- **Android:** Settings → Accessibility → TalkBack.
+- **iOS simulator:** Accessibility Inspector, or VoiceOver on a real iPhone.

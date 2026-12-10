@@ -91,6 +91,7 @@ Point-in-time findings. Each is accurate as of its date and no later.
 | [apple-store-release-status.md](reports/apple-store-release-status.md) | 2026-08-05 |
 | [feature-report.md](reports/feature-report.md) | 2026-03-25 — badly out of date |
 | [screenshot-backlog-2026-11-08.md](reports/screenshot-backlog-2026-11-08.md) | 2026-11-08 — 30 screenshots read and verdicted; the open items are now in `plans/TODO.md` |
+| [screen-reader-audit-2026-12-10.md](reports/screen-reader-audit-2026-12-10.md) | 2026-12-10 — accessibility-tree audit of one path per app; fixes listed, live pass still by hand |
 
 ## archive/
 

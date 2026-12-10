@@ -2,6 +2,7 @@
 
 package com.together.newverse.ui.screens.buy.components
 
+import com.together.newverse.ui.a11y.fieldName
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -279,14 +280,14 @@ private fun DeliveryAddressFields(
                 onValueChange = { onChange(address.copy(street = it)) },
                 label = { Text(stringResource(Res.string.fulfilment_street)) },
                 singleLine = true,
-                modifier = Modifier.weight(2f)
+                modifier = Modifier.weight(2f).fieldName(stringResource(Res.string.fulfilment_street), address.street)
             )
             OutlinedTextField(
                 value = address.houseNumber,
                 onValueChange = { onChange(address.copy(houseNumber = it)) },
                 label = { Text(stringResource(Res.string.fulfilment_house_number)) },
                 singleLine = true,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).fieldName(stringResource(Res.string.fulfilment_house_number), address.houseNumber)
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -295,14 +296,14 @@ private fun DeliveryAddressFields(
                 onValueChange = { onChange(address.copy(zipCode = it)) },
                 label = { Text(stringResource(Res.string.fulfilment_zip)) },
                 singleLine = true,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).fieldName(stringResource(Res.string.fulfilment_zip), address.zipCode)
             )
             OutlinedTextField(
                 value = address.city,
                 onValueChange = { onChange(address.copy(city = it)) },
                 label = { Text(stringResource(Res.string.fulfilment_city)) },
                 singleLine = true,
-                modifier = Modifier.weight(2f)
+                modifier = Modifier.weight(2f).fieldName(stringResource(Res.string.fulfilment_city), address.city)
             )
         }
         OutlinedTextField(
@@ -310,7 +311,7 @@ private fun DeliveryAddressFields(
             onValueChange = { onChange(address.copy(note = it)) },
             label = { Text(stringResource(Res.string.fulfilment_note_hint)) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().fieldName(stringResource(Res.string.fulfilment_note_hint), address.note)
         )
     }
 }

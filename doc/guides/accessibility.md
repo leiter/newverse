@@ -81,6 +81,15 @@ and states.
 Test tags come from the spec id (`Component/id[/part]`, `Modifier.kitTag`) and are
 also Android resource ids, so Maestro finds the same names on both platforms.
 
+iOS reads differently from Android in two places, and both are handled once:
+- **A merged node with a description.** VoiceOver reads the description and then the
+  children's text, while TalkBack reads the description alone. Use `speakAs(description)`
+  (`ui/a11y`) for a summary whose children are only text; it clears them. Kit buttons
+  silence their own label when they have a description (`spokenLabel`,
+  `disabledReason`, loading).
+- **A filled text field.** VoiceOver loses the floating label and says only the value.
+  `fieldName(label, value)` names it, on iOS only; `InputField` does it itself.
+
 Focus: `ActionButton`, a clickable `KitCard` and `ProductRow` draw a ring in the
 primary colour while they hold focus (`Modifier.focusRing`), so a keyboard, switch or
 D-pad user sees where they are; Material's own focus overlay is too faint on the

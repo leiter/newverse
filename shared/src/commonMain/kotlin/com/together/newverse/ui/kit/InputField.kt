@@ -1,5 +1,6 @@
 package com.together.newverse.ui.kit
 
+import com.together.newverse.ui.a11y.fieldName
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -110,7 +111,9 @@ fun InputField(
                     onAction(KitAction.Focus(spec.id, PART_TEXT, it.isFocused))
                 }
             }
-            .then(if (error != null) Modifier.semantics { error(error) } else Modifier),
+            .then(if (error != null) Modifier.semantics { error(error) } else Modifier)
+            // VoiceOver drops a filled field's floating label; this keeps it (iOS only).
+            .fieldName(spec.label, spec.value),
         enabled = enabled,
         label = { Text(spec.label) },
         placeholder = spec.placeholder?.let { { Text(it) } },
