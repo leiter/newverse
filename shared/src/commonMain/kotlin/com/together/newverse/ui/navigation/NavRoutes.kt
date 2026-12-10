@@ -1,5 +1,6 @@
 package com.together.newverse.ui.navigation
 
+import newverse.shared.generated.resources.nav_kit_catalogue
 import newverse.shared.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
 
@@ -15,6 +16,8 @@ sealed class NavRoutes(val route: String) {
     data object Login : NavRoutes("login")
     data object Register : NavRoutes("register")
     data object About : NavRoutes("about")
+    /** Every kit component in every state; debug builds only (`KitCatalogueScreen`). */
+    data object KitCatalogue : NavRoutes("debug/kit")
     // Note: NoInternet removed - no screen implementation exists
 
     // Buy (Customer) routes
@@ -199,11 +202,12 @@ sealed class NavRoutes(val route: String) {
             Sell.Abrechnung -> Res.string.topbar_abrechnung
             Sell.Stock -> Res.string.topbar_stock
             Sell.CustomerDetail -> Res.string.customer_detail_title
+            KitCatalogue -> Res.string.nav_kit_catalogue
         }
 
         // Get category for grouping in drawer (returns StringResource)
         fun getCategoryRes(route: NavRoutes): StringResource = when (route) {
-            Home, About, Login, Register -> Res.string.nav_category_common
+            Home, About, Login, Register, KitCatalogue -> Res.string.nav_category_common
             is Buy -> Res.string.nav_category_customer
             is Sell -> Res.string.nav_category_seller
         }

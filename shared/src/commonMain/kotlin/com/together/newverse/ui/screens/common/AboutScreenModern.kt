@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.common
 
+import newverse.shared.generated.resources.nav_kit_catalogue
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.brand.brandWordmark
 import com.together.newverse.ui.brand.brandText
 import com.together.newverse.ui.brand.LocalBrandIdentity
@@ -108,6 +112,8 @@ fun AboutScreenModern(
      * with.
      */
     onOpenInAppMessage: (() -> Unit)? = null,
+    /** Opens the kit catalogue. Null, as in every release build, hides the way in. */
+    onOpenKitCatalogue: (() -> Unit)? = null,
 ) {
     val scrollState = rememberScrollState()
     val uriHandler = LocalUriHandler.current
@@ -158,6 +164,13 @@ fun AboutScreenModern(
 
                 // Mission Statement
                 MissionCard()
+
+                onOpenKitCatalogue?.let { open ->
+                    ActionButton(
+                        ActionButtonSpec("kit-catalogue", stringResource(Res.string.nav_kit_catalogue), ButtonVariant.Text),
+                        { open() }
+                    )
+                }
             }
         }
     }

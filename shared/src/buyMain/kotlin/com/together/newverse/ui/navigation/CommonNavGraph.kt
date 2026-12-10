@@ -1,5 +1,7 @@
 package com.together.newverse.ui.navigation
 
+import com.together.newverse.util.isDebugBuild
+import com.together.newverse.ui.kit.catalogue.KitCatalogueScreen
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -50,8 +52,15 @@ fun NavGraphBuilder.commonNavGraph(
             // is then left out rather than drawn dead.
             onOpenInAppMessage = appState.sellerConversationRoute()?.let { route ->
                 { navController.navigate(route) }
-            }
+            },
+            onOpenKitCatalogue = if (isDebugBuild) {
+                { navController.navigate(NavRoutes.KitCatalogue.route) }
+            } else null
         )
+    }
+
+    composable(NavRoutes.KitCatalogue.route) {
+        KitCatalogueScreen(onBack = { navController.popBackStack() })
     }
 
     composable(NavRoutes.Login.route) {

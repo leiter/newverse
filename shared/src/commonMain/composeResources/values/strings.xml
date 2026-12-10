@@ -11,6 +11,7 @@
     <!-- NAVIGATION ROUTES -->
     <!-- ========================================= -->
     <string name="nav_home">%1$s</string>
+    <string name="nav_kit_catalogue">Kit-Katalog (Debug)</string>
     <string name="nav_about">Über uns</string>
     <string name="nav_login">Anmelden</string>
     <string name="nav_register">Registrieren</string>

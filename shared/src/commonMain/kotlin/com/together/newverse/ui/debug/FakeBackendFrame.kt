@@ -12,6 +12,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -24,10 +26,16 @@ import androidx.compose.ui.unit.sp
  */
 @Composable
 fun FakeBackendFrame(label: String, content: @Composable () -> Unit) {
+    // Once per window: a theme nested inside the app's (the kit catalogue's dark
+    // switch) would otherwise draw a second label.
+    if (LocalFakeFrameDrawn.current) {
+        content()
+        return
+    }
     // propagateMinConstraints: the app below gets exactly the constraints it would
     // get without the frame.
     Box(Modifier.fillMaxSize(), propagateMinConstraints = true) {
-        content()
+        CompositionLocalProvider(LocalFakeFrameDrawn provides true, content = content)
         // No pointer input here, so touches go through to the app.
         Box(contentAlignment = Alignment.TopCenter) {
             Text(
@@ -43,3 +51,5 @@ fun FakeBackendFrame(label: String, content: @Composable () -> Unit) {
         }
     }
 }
+
+private val LocalFakeFrameDrawn = staticCompositionLocalOf { false }

@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens.sell
 
+import newverse.shared.generated.resources.nav_kit_catalogue
 import com.together.newverse.ui.kit.KitState
 import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.ActionButtonSpec
@@ -107,6 +108,8 @@ fun SellerProfileScreen(
      * two-way thread a buyer opens from an `IN_APP_MESSAGE` contact row.
      */
     onOpenConversations: () -> Unit = {},
+    /** Opens the kit catalogue. Null, as in every release build, hides the way in. */
+    onOpenKitCatalogue: (() -> Unit)? = null,
     onLogout: () -> Unit = {},
     /** Hidden unless the account is backed by a password. */
     canChangePassword: Boolean = false,
@@ -400,6 +403,7 @@ fun SellerProfileScreen(
                     // The brand the buy app shows: name, texts, colour.
                     LinkCard("brand", stringResource(Res.string.brand_editor_title), onBrandClick)
                     LinkCard("notifications", stringResource(Res.string.nav_notification_settings), onNotificationSettingsClick)
+                    onOpenKitCatalogue?.let { LinkCard("kit-catalogue", stringResource(Res.string.nav_kit_catalogue), it) }
 
                     Spacer(modifier = Modifier.weight(1f))
 

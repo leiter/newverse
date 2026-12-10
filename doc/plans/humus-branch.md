@@ -198,7 +198,8 @@ Component tokens are derived from semantic in code and added with each kit compo
   - `BasketScreen` (2616 → six files, the largest 468). The single-pane list had its own copies of the status, empty and total cards; both layouts now share one each, and `CheckoutButton` is Loading while the order is sent.
   - Kit additions on the way: `KitCardSpec.selected` (a clickable card as a radio option, outlined while chosen; replaces `optionSemantics`), `KitDialog` with a content slot, an optional confirm (a picker answers by its options) and a `state` for the confirm (Loading also turns the other answers off and ignores Back). `kitTag` marks every kit node's tag as an Android resource id itself (an `expect`), because a dialog is its own window.
   - Not yet on the kit: `CheckoutConfirmDialog` and the fulfilment/contact fields inside it and the order card. Its segmented "Lieferung" button breaks mid-word on the iPhone SE (Phase 4 font-scale work).
-- Next: the kit catalogue debug screen, then Phase 4.
+- Kit catalogue done (2026-12-10): `KitCatalogueScreen` (`ui/kit/catalogue`, route `debug/kit`) shows every kit component in every state, with switches for the dark scheme and 200 % text (tags `KitCatalogue/dark`, `KitCatalogue/large-text`, `KitCatalogue/{Component}` per section). Debug builds only: a link at the foot of About in the buy app, a link card on the seller profile in the sell app (sell has no route to About). Checked on both devices. First findings for Phase 4: in the dark scheme a raised `Surface` card and a flat one have almost no edge against the background.
+- Next: Phase 4.
 
 **Tenant (build time):**
 - `TenantConfig`: tenant id, seller id per Firebase project, and the bundled default brand. It is generated from a single Gradle source into BuildKonfig.

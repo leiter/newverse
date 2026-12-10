@@ -1,5 +1,7 @@
 package com.together.newverse.ui.navigation
 
+import com.together.newverse.ui.kit.catalogue.KitCatalogueScreen
+import com.together.newverse.util.isDebugBuild
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.navigation.NavController
@@ -188,6 +190,9 @@ fun NavGraphBuilder.navGraph(
             onBrandClick = { navController.navigate(NavRoutes.Sell.Brand.route) },
             onOpenInbox = { navController.navigate(NavRoutes.Sell.Inbox.route) },
             onOpenConversations = { navController.navigate(NavRoutes.Sell.Conversations.route) },
+            onOpenKitCatalogue = if (isDebugBuild) {
+                { navController.navigate(NavRoutes.KitCatalogue.route) }
+            } else null,
             onLogout = onLogout,
             canChangePassword = appState.canChangePassword,
             changePasswordState = appState.changePassword,
@@ -283,6 +288,10 @@ fun NavGraphBuilder.navGraph(
     }
 
     // The seller's brand: what the buy app is called and how it looks.
+    composable(NavRoutes.KitCatalogue.route) {
+        KitCatalogueScreen(onBack = { navController.popBackStack() })
+    }
+
     composable(NavRoutes.Sell.Brand.route) {
         BrandEditorScreen()
     }
