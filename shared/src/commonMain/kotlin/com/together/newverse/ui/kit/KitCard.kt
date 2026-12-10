@@ -98,6 +98,9 @@ const val PART_OPEN = "open"
 const val PART_FOLD = "fold"
 const val PART_HEADER_ACTION = "headerAction"
 
+/** Material's disabled-content opacity. */
+private const val DISABLED_ALPHA = 0.38f
+
 /**
  * A card. Reports `Invoke(id, "open")` when [KitCardSpec.clickLabel] makes it
  * clickable, `Toggle(id, "fold", expanded)` from a folding header, and
@@ -139,9 +142,20 @@ fun KitCard(
     Card(
         modifier = m,
         shape = RoundedCornerShape(d.radius.l),
-        colors = CardDefaults.cardColors(containerColor = container, contentColor = onContainer),
+        // Disabled: the content fades as a disabled control's does, so a card that
+        // takes no tap does not look like one that does.
+        colors = CardDefaults.cardColors(
+            containerColor = container,
+            contentColor = if (state == KitState.Disabled) onContainer.copy(alpha = DISABLED_ALPHA) else onContainer
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = if (spec.raised) d.elevation.low else d.elevation.none),
-        border = if (spec.selected == true) BorderStroke(d.stroke.medium, MaterialTheme.colorScheme.primary) else null,
+        border = when {
+            spec.selected == true -> BorderStroke(d.stroke.medium, MaterialTheme.colorScheme.primary)
+            // The surface is the page's colour, or near it (in the dark scheme it is
+            // the same): without a line the card has no edge.
+            spec.tone == CardTone.Surface -> BorderStroke(d.stroke.thin, MaterialTheme.colorScheme.outlineVariant)
+            else -> null
+        },
     ) {
         if (state == KitState.Loading) {
             CardSkeleton(inner)

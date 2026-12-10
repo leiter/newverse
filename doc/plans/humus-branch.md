@@ -199,7 +199,10 @@ Component tokens are derived from semantic in code and added with each kit compo
   - Kit additions on the way: `KitCardSpec.selected` (a clickable card as a radio option, outlined while chosen; replaces `optionSemantics`), `KitDialog` with a content slot, an optional confirm (a picker answers by its options) and a `state` for the confirm (Loading also turns the other answers off and ignores Back). `kitTag` marks every kit node's tag as an Android resource id itself (an `expect`), because a dialog is its own window.
   - Not yet on the kit: `CheckoutConfirmDialog` and the fulfilment/contact fields inside it and the order card. Its segmented "Lieferung" button breaks mid-word on the iPhone SE (Phase 4 font-scale work).
 - Kit catalogue done (2026-12-10): `KitCatalogueScreen` (`ui/kit/catalogue`, route `debug/kit`) shows every kit component in every state, with switches for the dark scheme and 200 % text (tags `KitCatalogue/dark`, `KitCatalogue/large-text`, `KitCatalogue/{Component}` per section). Debug builds only: a link at the foot of About in the buy app, a link card on the seller profile in the sell app (sell has no route to About). Checked on both devices. First findings for Phase 4: in the dark scheme a raised `Surface` card and a flat one have almost no edge against the background.
-- Next: Phase 4.
+- Phase 4 started (2026-12-10):
+  - `KitCatalogueA11yTest` checks every interactive node in the catalogue (so every kit component in every state), light and dark at 200 % text: touch area ≥ 48 dp and a spoken name. The kit passed; the catalogue's own switches did not and were fixed.
+  - `Surface`-tone cards carry an `outlineVariant` hairline in both schemes (they had no edge in dark), and a disabled card's content fades to Material's disabled opacity (it looked enabled).
+- Next in Phase 4: font scale on the main screens, focus indicator and traversal, the screen-reader passes on both devices, `accessibility.md` coverage map, `ContactChannelUi.kt`.
 
 **Tenant (build time):**
 - `TenantConfig`: tenant id, seller id per Firebase project, and the bundled default brand. It is generated from a single Gradle source into BuildKonfig.
