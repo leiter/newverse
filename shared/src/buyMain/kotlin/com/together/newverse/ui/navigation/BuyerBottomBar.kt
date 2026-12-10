@@ -1,5 +1,6 @@
 package com.together.newverse.ui.navigation
 
+import com.together.newverse.ui.brand.brandedString
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -107,7 +108,7 @@ fun BuyerBottomNavigationBar(
         contentColor = barColors.content,
     ) {
         BuyerBottomNavItems.forEach { item ->
-            val label = stringResource(item.labelRes)
+            val label = brandedString(item.labelRes)
             val isSelected = currentRoute == item.route ||
                 currentRoute.startsWith(item.route)
 
@@ -186,7 +187,7 @@ fun BuyerNavigationRail(
     ) {
         Spacer(Modifier.weight(1f))
         BuyerBottomNavItems.forEach { item ->
-            val label = stringResource(item.labelRes)
+            val label = brandedString(item.labelRes)
             val isSelected = currentRoute == item.route ||
                 currentRoute.startsWith(item.route)
 

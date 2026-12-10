@@ -1,7 +1,7 @@
 package com.together.newverse.data.firebase
 
-import com.together.newverse.domain.repository.StoredTheme
-import com.together.newverse.ui.theme.spec.ThemeSpec
+import com.together.newverse.domain.repository.StoredDocument
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -10,10 +10,11 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * Reads `brand/{sellerId}/theme` from the raw value a snapshot gives (maps, lists,
- * numbers, strings). Pure, so the parsing is tested without Firebase.
+ * Reads the brand documents (`brand/{sellerId}/theme`, `/identity`) from the raw
+ * value a snapshot gives (maps, lists, numbers, strings). Pure, so the parsing is
+ * tested without Firebase.
  */
-internal object ThemeNodes {
+internal object BrandNodes {
 
     /** Lenient on what it does not know: a newer document may carry more. */
     val json = Json {
@@ -21,22 +22,22 @@ internal object ThemeNodes {
         encodeDefaults = true
     }
 
-    fun themeFromValue(raw: Any?): StoredTheme {
-        if (raw == null) return StoredTheme.None
-        if (raw !is Map<*, *>) return StoredTheme.Unreadable("not an object: ${raw::class.simpleName}")
+    fun <T> fromValue(raw: Any?, serializer: KSerializer<T>): StoredDocument<T> {
+        if (raw == null) return StoredDocument.None
+        if (raw !is Map<*, *>) return StoredDocument.Unreadable("not an object: ${raw::class.simpleName}")
         return try {
-            StoredTheme.Found(json.decodeFromJsonElement(ThemeSpec.serializer(), toJson(raw)))
+            StoredDocument.Found(json.decodeFromJsonElement(serializer, toJson(raw)))
         } catch (e: IllegalArgumentException) {
             // SerializationException is an IllegalArgumentException.
-            StoredTheme.Unreadable(e.message ?: "does not decode")
+            StoredDocument.Unreadable(e.message ?: "does not decode")
         }
     }
 
-    fun encode(spec: ThemeSpec): String = json.encodeToString(ThemeSpec.serializer(), spec)
+    fun <T> encode(value: T, serializer: KSerializer<T>): String = json.encodeToString(serializer, value)
 
-    fun decode(text: String): ThemeSpec? =
+    fun <T> decode(text: String, serializer: KSerializer<T>): T? =
         try {
-            json.decodeFromString(ThemeSpec.serializer(), text)
+            json.decodeFromString(serializer, text)
         } catch (e: IllegalArgumentException) {
             null
         }

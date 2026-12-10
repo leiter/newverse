@@ -56,11 +56,14 @@ class FakeBackendTest {
     }
 
     @Test
-    fun themedStoresAThemeThatDiffersOnlyInThePrimaryGreen() = runTest {
+    fun themedStoresASecondBrand() = runTest {
         val backend = FakeBackend.build(FakeScenario.THEMED, seller, asSeller = false)
-        val stored = backend.theme.stored.value
-        kotlin.test.assertIs<com.together.newverse.domain.repository.StoredTheme.Found>(stored)
-        assertEquals(FakeBackend.THEMED_PRIMARY, stored.spec.palette.getValue("primary").getValue("t40"))
+        val theme = backend.brand.theme.value
+        val identity = backend.brand.identity.value
+        kotlin.test.assertIs<com.together.newverse.domain.repository.StoredDocument.Found<com.together.newverse.ui.theme.spec.ThemeSpec>>(theme)
+        kotlin.test.assertIs<com.together.newverse.domain.repository.StoredDocument.Found<com.together.newverse.ui.brand.BrandIdentity>>(identity)
+        assertEquals(FakeBackend.THEMED_PRIMARY, theme.value.palette.getValue("primary").getValue("t40"))
+        assertEquals(FakeBackend.THEMED_NAME, identity.value.displayName)
         assertEquals(FakeBackend.BUYER_ID, backend.auth.getCurrentUserId())
     }
 }

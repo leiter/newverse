@@ -54,6 +54,37 @@ describe("brand", () => {
     await assertFails(asUser(env, SELLER).ref(`brand/${SELLER}/secret`).set("x"));
   });
 
+  const identityPath = (sellerId) => `brand/${sellerId}/identity`;
+  const identity = (overrides = {}) => ({
+    schema: 1,
+    displayName: "Bodenschätze",
+    logo: "bundled:logo_mark",
+    tagline: { de: "Frisch vom Feld", en: "Fresh from the field" },
+    privacyUrl: { de: "https://leiter.github.io/newverse/de/privacy.html" },
+    ...overrides,
+  });
+
+  it("lets the seller write their identity and any signed-in user read it", async () => {
+    await assertSucceeds(asUser(env, SELLER).ref(identityPath(SELLER)).set(identity()));
+    await assertSucceeds(asUser(env, ALICE).ref(identityPath(SELLER)).once("value"));
+  });
+
+  it("refuses an identity written by someone else", async () => {
+    await assertFails(asUser(env, MALLORY).ref(identityPath(SELLER)).set(identity()));
+  });
+
+  it("refuses an identity without a usable name", async () => {
+    const { displayName, ...nameless } = identity();
+    await assertFails(asUser(env, SELLER).ref(identityPath(SELLER)).set(nameless));
+    await assertFails(asUser(env, SELLER).ref(identityPath(SELLER)).set(identity({ displayName: "" })));
+    await assertFails(asUser(env, SELLER).ref(identityPath(SELLER)).set(identity({ displayName: "x".repeat(41) })));
+  });
+
+  it("refuses a privacy link that is not https, and fields it does not know", async () => {
+    await assertFails(asUser(env, SELLER).ref(identityPath(SELLER)).set(identity({ privacyUrl: { de: "http://x" } })));
+    await assertFails(asUser(env, SELLER).ref(identityPath(SELLER)).set(identity({ script: "x" })));
+  });
+
   it("lets the seller remove their theme, which brings back the bundled one", async () => {
     await seed(env, (db) => db.ref(themePath(SELLER)).set(theme()));
     await assertSucceeds(asUser(env, SELLER).ref(themePath(SELLER)).remove());

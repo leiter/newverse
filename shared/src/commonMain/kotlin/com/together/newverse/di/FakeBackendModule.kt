@@ -4,8 +4,10 @@ import com.together.newverse.data.config.defaultSellerId
 import com.together.newverse.data.fake.FakeBackend
 import com.together.newverse.data.fake.FakeBackendSession
 import com.together.newverse.data.fake.FakeScenario
-import com.together.newverse.data.fake.InMemoryThemeCache
+import com.together.newverse.data.fake.InMemoryBrandCache
 import com.together.newverse.domain.repository.ArticleRepository
+import com.together.newverse.domain.repository.BrandCache
+import com.together.newverse.domain.repository.BrandRepository
 import com.together.newverse.domain.repository.AuthRepository
 import com.together.newverse.domain.repository.BuyerContactRepository
 import com.together.newverse.domain.repository.InvitationRepository
@@ -20,8 +22,6 @@ import com.together.newverse.domain.repository.SellerInboxRepository
 import com.together.newverse.domain.repository.SellerUiActionRepository
 import com.together.newverse.domain.repository.StockRepository
 import com.together.newverse.domain.repository.StorageRepository
-import com.together.newverse.domain.repository.ThemeCache
-import com.together.newverse.domain.repository.ThemeRepository
 import com.together.newverse.shared.BuildKonfig
 import com.together.newverse.util.Log
 import com.together.newverse.util.isDebugBuild
@@ -49,9 +49,9 @@ fun fakeBackendModule(backend: FakeBackend): Module = module {
     single<SellerEventRepository> { backend.events }
     single<MessageRepository> { backend.messages }
     single<BuyerContactRepository> { backend.contacts }
-    single<ThemeRepository> { backend.theme }
-    // In memory: a fake theme must never reach the device's real cache.
-    single<ThemeCache> { InMemoryThemeCache() }
+    single<BrandRepository> { backend.brand }
+    // In memory: a fake brand must never reach the device's real cache.
+    single<BrandCache> { InMemoryBrandCache() }
 }
 
 /**

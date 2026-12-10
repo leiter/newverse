@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens
 
+import com.together.newverse.ui.brand.brandWordmark
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -90,7 +91,7 @@ fun SplashScreen(
 
             // App Name
             Text(
-                text = stringResource(Res.string.app_name),
+                text = brandWordmark(),
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary

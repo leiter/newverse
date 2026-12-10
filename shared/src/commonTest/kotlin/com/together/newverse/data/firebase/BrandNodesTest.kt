@@ -1,6 +1,8 @@
 package com.together.newverse.data.firebase
 
-import com.together.newverse.domain.repository.StoredTheme
+import com.together.newverse.domain.repository.StoredDocument
+import com.together.newverse.ui.brand.BrandIdentity
+import com.together.newverse.ui.theme.spec.ThemeSpec
 import com.together.newverse.ui.theme.spec.BodenschaetzeTheme
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -14,14 +16,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
-class ThemeNodesTest {
+class BrandNodesTest {
 
     /**
      * The document as a snapshot hands it over: maps, and numbers as Double (iOS)
      * or Long (Android), with the empty `overrides` missing as Firebase drops it.
      */
     private fun asSnapshot(wholeAs: (Long) -> Number): Any? {
-        val element = Json.parseToJsonElement(ThemeNodes.encode(BodenschaetzeTheme))
+        val element = Json.parseToJsonElement(BrandNodes.encode(BodenschaetzeTheme, ThemeSpec.serializer()))
         fun raw(e: JsonElement): Any? = when (e) {
             is JsonObject -> e.filterNot { (k, v) -> k == "overrides" }.mapValues { (_, v) -> raw(v) }
             is JsonArray -> e.map(::raw)
@@ -37,31 +39,46 @@ class ThemeNodesTest {
 
     @Test
     fun readsTheDocumentWithNumbersAsLong() {
-        val read = ThemeNodes.themeFromValue(asSnapshot { it })
-        assertEquals(StoredTheme.Found(BodenschaetzeTheme), read)
+        val read = BrandNodes.fromValue(asSnapshot { it }, ThemeSpec.serializer())
+        assertEquals(StoredDocument.Found(BodenschaetzeTheme), read)
     }
 
     @Test
     fun readsTheDocumentWithEveryNumberAsDouble() {
-        val read = ThemeNodes.themeFromValue(asSnapshot { it.toDouble() })
-        assertEquals(StoredTheme.Found(BodenschaetzeTheme), read)
+        val read = BrandNodes.fromValue(asSnapshot { it.toDouble() }, ThemeSpec.serializer())
+        assertEquals(StoredDocument.Found(BodenschaetzeTheme), read)
     }
 
     @Test
     fun nothingStoredIsNone() {
-        assertEquals(StoredTheme.None, ThemeNodes.themeFromValue(null))
+        assertEquals(StoredDocument.None, BrandNodes.fromValue(null, ThemeSpec.serializer()))
     }
 
     @Test
     fun somethingElseIsUnreadable() {
-        assertIs<StoredTheme.Unreadable>(ThemeNodes.themeFromValue("blue"))
-        assertIs<StoredTheme.Unreadable>(ThemeNodes.themeFromValue(mapOf("schema" to "one")))
+        assertIs<StoredDocument.Unreadable>(BrandNodes.fromValue("blue", ThemeSpec.serializer()))
+        assertIs<StoredDocument.Unreadable>(BrandNodes.fromValue(mapOf("schema" to "one"), ThemeSpec.serializer()))
     }
 
     @Test
     fun unknownFieldsAreIgnored() {
         @Suppress("UNCHECKED_CAST")
         val withExtra = (asSnapshot { it } as Map<String, Any?>) + ("comesLater" to mapOf("x" to 1L))
-        assertEquals(StoredTheme.Found(BodenschaetzeTheme), ThemeNodes.themeFromValue(withExtra))
+        assertEquals(StoredDocument.Found(BodenschaetzeTheme), BrandNodes.fromValue(withExtra, ThemeSpec.serializer()))
+    }
+
+    @Test
+    fun readsAnIdentityWithOnlyTheName() {
+        val read = BrandNodes.fromValue(mapOf("schema" to 1L, "displayName" to "Bodenschätze"), BrandIdentity.serializer())
+        assertEquals(StoredDocument.Found(BrandIdentity(displayName = "Bodenschätze")), read)
+    }
+
+    @Test
+    fun readsPerLanguageTexts() {
+        val read = BrandNodes.fromValue(
+            mapOf("displayName" to "Hof", "tagline" to mapOf("de" to "Frisch", "en" to "Fresh")),
+            BrandIdentity.serializer(),
+        )
+        assertEquals(StoredDocument.Found(BrandIdentity(displayName = "Hof", tagline = mapOf("de" to "Frisch", "en" to "Fresh"))), read)
     }
 }

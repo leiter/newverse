@@ -3,7 +3,6 @@
     <!-- ========================================= -->
     <!-- APPLICATION COMMON STRINGS -->
     <!-- ========================================= -->
-    <string name="app_name">BODENSCHÄTZE</string>
     <string name="app_tagline">Frisch vom Markt</string>
     <string name="app_tagline_full">Bio • Regional • Frisch</string>
     <string name="app_established">Seit 2020</string>
@@ -11,7 +10,7 @@
     <!-- ========================================= -->
     <!-- NAVIGATION ROUTES -->
     <!-- ========================================= -->
-    <string name="nav_home">Bodenschätze</string>
+    <string name="nav_home">%1$s</string>
     <string name="nav_about">Über uns</string>
     <string name="nav_login">Anmelden</string>
     <string name="nav_register">Registrieren</string>
@@ -1346,8 +1345,8 @@
     <string name="fulfilment_city">Ort</string>
     <string name="fulfilment_note_hint">Hinweis (Klingel, Tor, …)</string>
     <string name="a11y_seller_actions">Weitere Angebote des Verkäufers</string>
-    <string name="a11y_home_brand_about">Bodenschätze — über die App</string>
-    <string name="a11y_brand_menu">Bodenschätze — Kontakt und über die App</string>
+    <string name="a11y_home_brand_about">%1$s — über die App</string>
+    <string name="a11y_brand_menu">%1$s — Kontakt und über die App</string>
     <string name="seller_actions_title">Eigene Schaltflächen</string>
     <string name="seller_actions_explain">Erscheinen im Kopfbereich der Kunden-App.</string>
     <string name="seller_actions_add">Schaltfläche hinzufügen</string>

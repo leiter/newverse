@@ -1,5 +1,7 @@
 package com.together.newverse.ui.navigation
 
+import com.together.newverse.ui.brand.brandWordmark
+import com.together.newverse.ui.brand.brandedString
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -8,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import newverse.shared.generated.resources.Res
-import newverse.shared.generated.resources.app_name
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -31,7 +32,7 @@ fun AppDrawer(
         ) {
             // App Header
             Text(
-                text = stringResource(Res.string.app_name),
+                text = brandWordmark(),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(bottom = 16.dp)
@@ -88,7 +89,7 @@ private fun DrawerItem(
 ) {
     NavigationDrawerItem(
         label = {
-            Text(stringResource(NavRoutes.getDisplayNameRes(route)))
+            Text(brandedString(NavRoutes.getDisplayNameRes(route)))
         },
         selected = isSelected,
         onClick = onClick,

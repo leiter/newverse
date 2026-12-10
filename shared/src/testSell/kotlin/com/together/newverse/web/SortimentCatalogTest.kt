@@ -259,22 +259,21 @@ class SortimentCatalogTest {
     /**
      * The footer's legal links are the app's links.
      *
-     * `AboutScreenModern` opens the privacy page by hard-coded URL rather than through
-     * `strings.xml`, so the generator cannot read it the way it reads the Impressum.
-     * The next cheapest guarantee is this: the page may only carry a URL the app also
-     * carries, and the sibling pages it links have to exist in `docs/`. A dead legal
-     * link in a footer is worse than no footer link.
+     * The About screen opens the privacy page of the brand identity; the bundled
+     * Bodenschätze one is `BodenschaetzeIdentity.privacyUrl` (branch `humus`; before,
+     * a URL written into `AboutScreenModern`). The page may only carry a URL the app
+     * also carries, and the sibling pages it links have to exist in `docs/`. A dead
+     * legal link in a footer is worse than no footer link.
      */
     @Test
     fun theLegalLinksAreTheOnesTheAppUses() {
         val root = repoRoot()
-        val about = File(root, ABOUT_SCREEN).readText()
         val page = File(root, "web/sortiment/index.html").readText()
 
-        val inApp = Regex("""https://[^"\s]+/privacy\.html""").find(about)?.value
-        assertTrue(inApp != null, "$ABOUT_SCREEN still opens a privacy page by URL")
+        val inApp = com.together.newverse.ui.brand.BodenschaetzeIdentity.privacyUrl["de"]
+        assertTrue(inApp != null && inApp.endsWith("/privacy.html"), "the bundled identity names a privacy page")
         assertTrue(
-            page.contains(inApp!!),
+            page.contains(inApp),
             "the page links $inApp, the same privacy page the About screen opens"
         )
 
@@ -840,8 +839,6 @@ class SortimentCatalogTest {
         const val OUT_FILE = "web/sortiment/catalog.json"
         const val SAMPLE_DIR = "web/sortiment/sample"
         const val STRINGS_FILE = "shared/src/commonMain/composeResources/values/strings.xml"
-        const val ABOUT_SCREEN =
-            "shared/src/commonMain/kotlin/com/together/newverse/ui/screens/common/AboutScreenModern.kt"
 
         /**
          * The statement about VAT that the Preisangabenverordnung requires beside a

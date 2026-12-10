@@ -1,0 +1,167 @@
+package com.together.newverse.data.brand
+
+import com.together.newverse.data.fake.FakeBrandRepository
+import com.together.newverse.data.fake.FakeSellerConfig
+import com.together.newverse.data.fake.InMemoryBrandCache
+import com.together.newverse.data.firebase.BrandNodes
+import com.together.newverse.domain.repository.StoredDocument
+import com.together.newverse.ui.brand.BodenschaetzeIdentity
+import com.together.newverse.ui.brand.BrandIdentity
+import com.together.newverse.ui.brand.inLanguage
+import com.together.newverse.ui.brand.problemsOf
+import com.together.newverse.ui.theme.spec.BodenschaetzeTheme
+import com.together.newverse.ui.theme.spec.ThemeSpec
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class BrandSyncTest {
+
+    private val repo = FakeBrandRepository()
+    private val cache = InMemoryBrandCache()
+    private val themes = mutableListOf<ThemeSpec>()
+    private val identities = mutableListOf<BrandIdentity>()
+    private val sellerId = FakeSellerConfig().sellerId
+
+    private fun recoloured(hex: String) = BodenschaetzeTheme.copy(
+        id = "other",
+        palette = BodenschaetzeTheme.palette + ("primary" to BodenschaetzeTheme.palette.getValue("primary") + ("t40" to hex)),
+    )
+
+    private val blue = recoloured("#0B4F8A")
+
+    /** White text on a white primary: fails the contrast check. */
+    private val unreadable = recoloured("#FFFFFF")
+
+    private val probehof = BrandIdentity(displayName = "Probehof")
+
+    private fun TestScope.sync() = BrandSync(
+        repository = repo,
+        sellerConfig = FakeSellerConfig(),
+        cache = cache,
+        scope = TestScope(UnconfinedTestDispatcher(testScheduler)),
+        applyTheme = { themes += it },
+        applyIdentity = { identities += it },
+    )
+
+    private fun cachedTheme() = cache.load(sellerId, "theme")?.let { BrandNodes.decode(it, ThemeSpec.serializer()) }
+
+    // --- theme --------------------------------------------------------------
+
+    @Test
+    fun appliesAndCachesAStoredThemeThatResolves() = runTest {
+        repo.theme.value = StoredDocument.Found(blue)
+        sync().start()
+
+        assertEquals(blue, themes.last())
+        assertEquals(blue, cachedTheme())
+    }
+
+    @Test
+    fun startsFromTheCacheBeforeTheLiveReadAnswers() = runTest {
+        cache.save(sellerId, "theme", BrandNodes.encode(blue, ThemeSpec.serializer()))
+        repo.failure = IllegalStateException("offline")
+        sync().start()
+
+        assertEquals(listOf(blue), themes, "cached theme applied, failed read changes nothing")
+    }
+
+    @Test
+    fun aCacheForAnotherSellerIsNotUsed() = runTest {
+        cache.save("someone-else", "theme", BrandNodes.encode(blue, ThemeSpec.serializer()))
+        repo.failure = IllegalStateException("offline")
+        sync().start()
+
+        assertEquals(emptyList(), themes)
+    }
+
+    @Test
+    fun neverAppliesNorCachesAThemeThatDoesNotResolve() = runTest {
+        repo.theme.value = StoredDocument.Found(unreadable)
+        sync().start()
+
+        assertEquals(emptyList(), themes)
+        assertNull(cachedTheme())
+    }
+
+    @Test
+    fun noThemeMeansTheBundledOneAndAnEmptyCache() = runTest {
+        cache.save(sellerId, "theme", BrandNodes.encode(blue, ThemeSpec.serializer()))
+        repo.theme.value = StoredDocument.None
+        sync().start()
+
+        assertEquals(BodenschaetzeTheme, themes.last())
+        assertNull(cachedTheme())
+    }
+
+    @Test
+    fun followsALiveThemeChange() = runTest {
+        sync().start()
+        repo.theme.value = StoredDocument.Found(blue)
+
+        assertEquals(listOf(BodenschaetzeTheme, blue), themes)
+    }
+
+    @Test
+    fun anUnreadableThemeKeepsWhatIsApplied() = runTest {
+        repo.theme.value = StoredDocument.Unreadable("not an object")
+        sync().start()
+
+        assertEquals(emptyList(), themes)
+    }
+
+    // --- identity -----------------------------------------------------------
+
+    @Test
+    fun appliesAndCachesAStoredIdentity() = runTest {
+        repo.identity.value = StoredDocument.Found(probehof)
+        sync().start()
+
+        assertEquals(probehof, identities.last())
+        assertEquals(probehof, cache.load(sellerId, "identity")?.let { BrandNodes.decode(it, BrandIdentity.serializer()) })
+    }
+
+    @Test
+    fun theTwoDocumentsAreCachedApart() = runTest {
+        repo.theme.value = StoredDocument.Found(blue)
+        repo.identity.value = StoredDocument.None
+        sync().start()
+
+        assertEquals(blue, cachedTheme(), "clearing the identity leaves the theme")
+        assertNull(cache.load(sellerId, "identity"))
+        assertEquals(BodenschaetzeIdentity, identities.last())
+    }
+
+    @Test
+    fun neverAppliesAnIdentityWithProblems() = runTest {
+        repo.identity.value = StoredDocument.Found(BrandIdentity(displayName = "  "))
+        sync().start()
+
+        assertEquals(emptyList(), identities)
+    }
+
+    @Test
+    fun identityChecks() {
+        assertEquals(emptyList(), problemsOf(BodenschaetzeIdentity))
+        assertTrue(problemsOf(BrandIdentity(displayName = "x".repeat(41))).isNotEmpty())
+        assertTrue(problemsOf(BrandIdentity(displayName = "Hof", logo = "http://insecure/logo.png")).isNotEmpty())
+        assertTrue(problemsOf(BrandIdentity(displayName = "Hof", privacyUrl = mapOf("de" to "javascript:x"))).isNotEmpty())
+        assertTrue(problemsOf(BrandIdentity(schema = 2, displayName = "Hof")).isNotEmpty())
+        assertEquals(emptyList(), problemsOf(BrandIdentity(displayName = "Hof", logo = "https://example.org/l.png")))
+    }
+
+    @Test
+    fun textsFallBackToGermanThenAny() {
+        val texts = mapOf("de" to "Frisch", "fr" to "Frais")
+        assertEquals("Frisch", texts.inLanguage("en"))
+        assertEquals("Frais", texts.inLanguage("fr"))
+        assertEquals("Frais", mapOf("fr" to "Frais").inLanguage("en"))
+        assertNull(emptyMap<String, String>().inLanguage("de"))
+    }
+}

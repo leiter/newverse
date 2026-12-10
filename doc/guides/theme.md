@@ -33,11 +33,12 @@ has changed. The plan is `doc/plans/humus-branch.md`, Phase 1.
   every signed-in user, written only by that seller. The file
   `firebase/brand/bodenschaetze.theme.json` is generated from the Kotlin value
   (`BodenschaetzeThemeJsonTest`, `-Dtheme.write=true`).
-- **At runtime:** `data/theme/ThemeSync.kt` keeps `ActiveTheme` on the seller's
-  document: the cached last good one at once, then the live one as it changes,
-  the bundled one when nothing is stored. `NewverseTheme` draws from `ActiveTheme`.
+- **At runtime:** `data/brand/BrandSync.kt` keeps `ActiveBrand.theme` on the
+  seller's document: the cached last good one at once, then the live one as it
+  changes, the bundled one when nothing is stored. `NewverseTheme` draws from it.
   The launchers start the sync after the backend is chosen, so fake mode
-  (`-scenario themed`, a blue brand) never touches the real cache.
+  (`-scenario themed`, a blue brand) never touches the real cache. The same sync
+  carries the brand identity; see `doc/guides/whitelabel.md`.
 - The seller is read when the sync starts; a buyer who switches seller sees the
   new theme on the next launch.
 
@@ -299,7 +300,7 @@ resources' `Font()` is composable), then point `display*`, `headline*` and
 shared/src/commonMain/.../ui/theme/
 ├── spec/       # ThemeSpec, SemanticMapping, ResolveTheme, BodenschaetzeTheme
 └── Theme.kt    # NewverseTheme / NewverseLightTheme / NewverseDarkTheme, AppTheme
-shared/src/commonMain/.../data/theme/ThemeSync.kt   # ActiveTheme, live/cached/bundled
+shared/src/commonMain/.../data/brand/BrandSync.kt   # ActiveBrand, live/cached/bundled
 shared/src/commonTest/.../ui/theme/golden/          # the old Color/Type/Shape values, frozen
 firebase/brand/bodenschaetze.theme.json             # generated; pushed to brand/{sellerId}/theme
 

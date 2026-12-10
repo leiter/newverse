@@ -1,5 +1,11 @@
 package com.together.newverse.ui.screens.common
 
+import com.together.newverse.ui.brand.brandWordmark
+import com.together.newverse.ui.brand.brandText
+import com.together.newverse.ui.brand.LocalBrandIdentity
+import com.together.newverse.ui.brand.BodenschaetzeIdentity
+import com.together.newverse.ui.brand.inLanguage
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -68,7 +74,6 @@ import newverse.shared.generated.resources.action_call
 import newverse.shared.generated.resources.action_email
 import newverse.shared.generated.resources.app_established
 import newverse.shared.generated.resources.app_icon
-import newverse.shared.generated.resources.app_name
 import newverse.shared.generated.resources.app_tagline_full
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -189,14 +194,14 @@ private fun HeroSection() {
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = stringResource(Res.string.app_name),
+                text = brandWordmark(),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
 
             Text(
-                text = stringResource(Res.string.app_tagline_full),
+                text = brandText(LocalBrandIdentity.current.tagline, Res.string.app_tagline_full),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -483,9 +488,13 @@ private fun PrivacyCard(uriHandler: androidx.compose.ui.platform.UriHandler) {
 
             Spacer(modifier = Modifier.height(12.dp))
 
+            // The brand's policy in this language, else the bundled one.
+            val privacyUrl = LocalBrandIdentity.current.privacyUrl.inLanguage(Locale.current.language)
+                ?: BodenschaetzeIdentity.privacyUrl.inLanguage(Locale.current.language)
+                ?: ""
             OutlinedButton(
                 onClick = {
-                    uriHandler.openUri("https://leiter.github.io/newverse/de/privacy.html")
+                    if (privacyUrl.isNotEmpty()) uriHandler.openUri(privacyUrl)
                 },
                 colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = MaterialTheme.colorScheme.primary
@@ -539,7 +548,7 @@ private fun MissionCard() {
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = stringResource(Res.string.about_mission_text),
+                text = brandText(LocalBrandIdentity.current.mission, Res.string.about_mission_text),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 textAlign = TextAlign.Center,

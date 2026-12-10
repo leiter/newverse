@@ -1,5 +1,6 @@
 package com.together.newverse.ui.navigation
 
+import com.together.newverse.ui.brand.brandedString
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
@@ -149,7 +150,7 @@ internal fun BrandAction(
             val description = if (target is BrandRow.Override) {
                 target.action.label
             } else {
-                stringResource(Res.string.a11y_home_brand_about)
+                brandedString(Res.string.a11y_home_brand_about)
             }
             IconButton(
                 onClick = {
@@ -166,7 +167,7 @@ internal fun BrandAction(
             // The description says the menu's subject rather than its rows: the rows are
             // the seller's and change under the buyer, and a label that listed them would
             // be wrong the moment a number is added.
-            val description = stringResource(Res.string.a11y_brand_menu)
+            val description = brandedString(Res.string.a11y_brand_menu)
 
             Box(modifier = modifier) {
                 IconButton(onClick = { expanded = true }) {

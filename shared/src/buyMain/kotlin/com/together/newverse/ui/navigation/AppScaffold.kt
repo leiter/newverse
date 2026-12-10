@@ -1,5 +1,7 @@
 package com.together.newverse.ui.navigation
 
+import com.together.newverse.ui.brand.brandWordmark
+import com.together.newverse.ui.brand.brandedString
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.combinedClickable
@@ -96,7 +98,6 @@ import newverse.shared.generated.resources.a11y_basket_item_count
 import newverse.shared.generated.resources.a11y_hero_total
 import newverse.shared.generated.resources.a11y_seller_actions
 import newverse.shared.generated.resources.action_orders
-import newverse.shared.generated.resources.app_name
 import newverse.shared.generated.resources.back
 import newverse.shared.generated.resources.collapsed_row_dismissed
 import newverse.shared.generated.resources.collapsed_row_expand
@@ -414,7 +415,7 @@ private fun AppScaffoldContent(
     val topBarColors = LocalBarColors.current
 
     // Get screen title based on current route
-    val defaultAppName = stringResource(Res.string.app_name)
+    val defaultAppName = brandWordmark()
     val screenTitle = remember(currentRoute, appState.basketScreen.total) {
         NavRoutes.getAllRoutes()
             .find { route ->
@@ -430,7 +431,7 @@ private fun AppScaffoldContent(
     )
     val orderDetailTitle = stringResource(Res.string.order_detail_title)
     val displayTitle = if (isOrderDetailScreen) orderDetailTitle else screenTitle?.let {
-        val baseTitle = stringResource(NavRoutes.getDisplayNameRes(it))
+        val baseTitle = brandedString(NavRoutes.getDisplayNameRes(it))
         // For basket screen, title is handled separately in TopAppBar with custom Row layout
         baseTitle
     } ?: defaultAppName

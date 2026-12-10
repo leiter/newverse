@@ -104,6 +104,7 @@ carries a red **FAKE · scenario** label (`ui/debug/FakeBackendFrame.kt`, test t
 |----------|------------|
 | `sample` (default) | `TestData` catalogue and markets under the build's seller; the buy app signed in as an approved buyer with past orders, the sell app as the seller |
 | `cold-start` | Catalogue and markets only; nobody signed in |
+| `themed` | `sample` under a second brand: the theme's green turned blue, the name "Probehof" |
 
 ```bash
 # Android: -S stops the app first. The choice is made once per process, on the first launch.

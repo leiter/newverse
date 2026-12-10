@@ -12,7 +12,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import com.together.newverse.data.fake.FakeBackendSession
-import com.together.newverse.data.theme.ActiveTheme
+import com.together.newverse.data.brand.ActiveBrand
+import com.together.newverse.ui.brand.LocalBrandIdentity
 import com.together.newverse.ui.debug.FakeBackendFrame
 import com.together.newverse.ui.theme.spec.AppDimens
 import com.together.newverse.ui.theme.spec.BodenschaetzeTheme
@@ -132,9 +133,10 @@ fun NewverseTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    // The seller's live theme, once ThemeSync has one; the bundled one until then.
-    val spec by ActiveTheme.spec.collectAsState()
-    CompositionLocalProvider(LocalThemeSpec provides spec) {
+    // The seller's live brand, once BrandSync has it; the bundled one until then.
+    val spec by ActiveBrand.theme.collectAsState()
+    val identity by ActiveBrand.identity.collectAsState()
+    CompositionLocalProvider(LocalThemeSpec provides spec, LocalBrandIdentity provides identity) {
         AppThemeProvider(dark = darkTheme, content = content)
     }
 }

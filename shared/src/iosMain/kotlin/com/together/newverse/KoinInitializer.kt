@@ -7,7 +7,7 @@ import com.together.newverse.util.initializeImageLoader
 import coil3.PlatformContext
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
-import com.together.newverse.data.theme.ThemeSync
+import com.together.newverse.data.brand.BrandSync
 import org.koin.mp.KoinPlatform
 import platform.Foundation.NSProcessInfo
 
@@ -29,8 +29,8 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
         // Loaded last, so its bindings replace the Firebase ones.
         selectFakeBackend(launchArgument("-backend"), launchArgument("-scenario"))?.let { modules(it) }
     }
-    // Follow the seller's theme document; after startKoin, so fake mode syncs from the fake.
-    KoinPlatform.getKoin().get<ThemeSync>().start()
+    // Follow the seller's brand; after startKoin, so fake mode syncs from the fake.
+    KoinPlatform.getKoin().get<BrandSync>().start()
 }
 
 /** The value after [name] in the process's launch arguments, or null. */

@@ -1,12 +1,16 @@
 package com.together.newverse.ui.components
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
+import com.together.newverse.ui.brand.LocalBrandIdentity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import newverse.shared.generated.resources.Res
@@ -25,6 +29,10 @@ import org.jetbrains.compose.resources.painterResource
  * 1.789:1 mark sets its own height. Decorative by default: every screen that shows it
  * spells the app or screen name out directly beneath, so announcing the mark as well
  * would read the brand out twice.
+ *
+ * The brand identity picks the mark (doc/guides/whitelabel.md): the bundled template,
+ * tinted, or a brand's own image from an `https://` URL, drawn as it is (a full-colour
+ * logo cannot be tinted) and at most as tall as it is wide.
  */
 @Composable
 fun AppLogoMark(
@@ -32,10 +40,20 @@ fun AppLogoMark(
     width: Dp = 180.dp,
     tint: Color = MaterialTheme.colorScheme.onBackground,
 ) {
-    Image(
-        painter = painterResource(Res.drawable.logo_mark),
-        contentDescription = null,
-        colorFilter = ColorFilter.tint(tint),
-        modifier = modifier.width(width)
-    )
+    val logo = LocalBrandIdentity.current.logo
+    if (logo.startsWith("https://")) {
+        AsyncImage(
+            model = logo,
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = modifier.width(width).heightIn(max = width),
+        )
+    } else {
+        Image(
+            painter = painterResource(Res.drawable.logo_mark),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(tint),
+            modifier = modifier.width(width)
+        )
+    }
 }

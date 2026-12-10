@@ -221,6 +221,36 @@
         "theme": {
           ".validate": "newData.hasChildren(['schema', 'id', 'palette', 'spacing', 'radius', 'elevation', 'stroke', 'typography']) && newData.child('schema').isNumber() && newData.child('id').isString() && newData.child('id').val().length <= 64"
         },
+        "identity": {
+          ".validate": "newData.hasChildren(['displayName']) && newData.child('displayName').isString() && newData.child('displayName').val().length > 0 && newData.child('displayName').val().length <= 40",
+          "schema": {
+            ".validate": "newData.isNumber()"
+          },
+          "displayName": {
+            ".validate": "newData.isString()"
+          },
+          "logo": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "tagline": {
+            "$lang": {
+              ".validate": "newData.isString() && newData.val().length <= 200"
+            }
+          },
+          "mission": {
+            "$lang": {
+              ".validate": "newData.isString() && newData.val().length <= 2000"
+            }
+          },
+          "privacyUrl": {
+            "$lang": {
+              ".validate": "newData.isString() && newData.val().beginsWith('https://') && newData.val().length <= 500"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
         "$other": {
           ".validate": false
         }
@@ -787,6 +817,36 @@
           ".write": "auth != null && $sellerId === auth.uid",
           "theme": {
             ".validate": "newData.hasChildren(['schema', 'id', 'palette', 'spacing', 'radius', 'elevation', 'stroke', 'typography']) && newData.child('schema').isNumber() && newData.child('id').isString() && newData.child('id').val().length <= 64"
+          },
+          "identity": {
+            ".validate": "newData.hasChildren(['displayName']) && newData.child('displayName').isString() && newData.child('displayName').val().length > 0 && newData.child('displayName').val().length <= 40",
+            "schema": {
+              ".validate": "newData.isNumber()"
+            },
+            "displayName": {
+              ".validate": "newData.isString()"
+            },
+            "logo": {
+              ".validate": "newData.isString() && newData.val().length <= 500"
+            },
+            "tagline": {
+              "$lang": {
+                ".validate": "newData.isString() && newData.val().length <= 200"
+              }
+            },
+            "mission": {
+              "$lang": {
+                ".validate": "newData.isString() && newData.val().length <= 2000"
+              }
+            },
+            "privacyUrl": {
+              "$lang": {
+                ".validate": "newData.isString() && newData.val().beginsWith('https://') && newData.val().length <= 500"
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
           },
           "$other": {
             ".validate": false
