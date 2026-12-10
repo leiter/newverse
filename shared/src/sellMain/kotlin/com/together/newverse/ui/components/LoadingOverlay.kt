@@ -1,5 +1,6 @@
 package com.together.newverse.ui.components
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,7 +28,7 @@ fun LoadingOverlay() {
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.5f))
             // Announce the busy state and collapse the scrim into one node.
-            .semantics(mergeDescendants = true) {
+            .clearAndSetSemantics {
                 contentDescription = loadingLabel
                 liveRegion = LiveRegionMode.Polite
             },

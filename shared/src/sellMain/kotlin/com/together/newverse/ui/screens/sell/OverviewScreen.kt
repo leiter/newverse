@@ -785,7 +785,7 @@ private fun StatCard(
             // One stop reading "label: value" instead of the bare number first
             modifier = Modifier
                 .padding(16.dp)
-                .semantics(mergeDescendants = true) { contentDescription = "$title: $value" }
+                .clearAndSetSemantics { contentDescription = "$title: $value" }
         ) {
             Text(
                 text = value,

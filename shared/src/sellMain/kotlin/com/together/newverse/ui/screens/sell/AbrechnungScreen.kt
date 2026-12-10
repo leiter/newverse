@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens.sell
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -243,7 +244,7 @@ private fun AggregatedArticleRow(item: AggregatedItem) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .semantics(mergeDescendants = true) { contentDescription = rowDescription }
+            .clearAndSetSemantics { contentDescription = rowDescription }
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -622,7 +623,7 @@ private fun FinancialRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = if (indent) 12.dp else 0.dp, bottom = 4.dp)
-            .semantics(mergeDescendants = true) { contentDescription = "$label: $valueText" },
+            .clearAndSetSemantics { contentDescription = "$label: $valueText" },
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(text = label, style = textStyle, fontWeight = fontWeight, color = color, modifier = Modifier.weight(1f))

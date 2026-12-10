@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens.sell
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.together.newverse.ui.kit.CardPadding
 import com.together.newverse.ui.kit.CardTone
 import com.together.newverse.ui.kit.KitCard
@@ -62,7 +63,7 @@ internal fun MarketListItem(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .semantics(mergeDescendants = true) { contentDescription = marketDescription }
+                    .clearAndSetSemantics { contentDescription = marketDescription }
             ) {
                 Text(
                     text = market.name,

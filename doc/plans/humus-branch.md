@@ -208,7 +208,8 @@ Component tokens are derived from semantic in code and added with each kit compo
   - The checkout dialog's pickup/delivery chips wrap ("Lieferung" broke mid-word on the iPhone SE even at default size), and the home search placeholder keeps to one line (it was cut in half at iOS's largest size).
   - Focus indicator: `Modifier.focusRing` on `ActionButton`, clickable `KitCard` and `ProductRow`; checked with a hardware Tab on the seller emulator.
   - Screen-reader audit (`doc/reports/screen-reader-audit-2026-12-10.md`): a live TalkBack/VoiceOver pass could not be driven without a person, so the accessibility tree was read along one path per app instead. Fixed: VoiceOver repeating a summary's or button's text (`speakAs`, `spokenLabel`), filled fields losing their label on iOS (`fieldName`), German pickup line and "1 products" in the English seller app, "Gesamt::".
-- Next in Phase 4: the seller screens' merge-plus-description sites onto `speakAs`; then the live pass by hand (the report lists what to listen for). Open from the audit: 58 plain `OutlinedTextField`s to move onto `InputField`; "Sie"/"du" in the German copy; the decimal comma in English.
+  - Seller side: 13 text-only merge-plus-description sites now clear their children; four that hold a control are listed in the report.
+- Next in Phase 4: the live pass by hand (the report lists what to listen for); it needs a person. Open from the audit: 58 plain `OutlinedTextField`s to move onto `InputField`; "Sie"/"du" in the German copy; the decimal comma in English.
 
 **Tenant (build time):**
 - `TenantConfig`: tenant id, seller id per Firebase project, and the bundled default brand. It is generated from a single Gradle source into BuildKonfig.

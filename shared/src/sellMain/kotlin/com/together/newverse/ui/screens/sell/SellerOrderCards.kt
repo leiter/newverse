@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens.sell
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import newverse.shared.generated.resources.order_pickup_on
 import newverse.shared.generated.resources.order_product_count
 import org.jetbrains.compose.resources.pluralStringResource
@@ -91,7 +92,7 @@ internal fun CancelledOrdersCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onOrderClick(order.id) }
-                    .semantics(mergeDescendants = true) {
+                    .clearAndSetSemantics {
                         contentDescription = line
                         onClick(label = openLabel, action = null)
                     }

@@ -134,7 +134,7 @@ fun ImportPreviewScreen(
                     // Merge count + caption so a screen reader hears "42 Produkte gefunden",
                     // not a bare "42" followed by a separate label.
                     Column(
-                        modifier = Modifier.semantics(mergeDescendants = true) {
+                        modifier = Modifier.clearAndSetSemantics {
                             contentDescription = "${products.size} $foundLabel"
                         }
                     ) {
@@ -152,7 +152,7 @@ fun ImportPreviewScreen(
                     // The selected count changes as rows are toggled — announce it politely.
                     Column(
                         horizontalAlignment = Alignment.End,
-                        modifier = Modifier.semantics(mergeDescendants = true) {
+                        modifier = Modifier.clearAndSetSemantics {
                             contentDescription = "${selectedProducts.size} $selectedLabel"
                             liveRegion = LiveRegionMode.Polite
                         }

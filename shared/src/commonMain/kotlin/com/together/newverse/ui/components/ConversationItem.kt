@@ -62,7 +62,7 @@ fun ConversationItem(
                 .fillMaxWidth()
                 .clickable(onClickLabel = openLabel, onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 12.dp)
-                .semantics(mergeDescendants = true) { contentDescription = rowDescription },
+                .clearAndSetSemantics { contentDescription = rowDescription },
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Avatar circle

@@ -46,10 +46,17 @@ Checked and fine:
 
 ## Still open
 
-1. **The seller screens use the same merge-plus-description pattern** about 15 times
-   (order detail rows, import preview, buyers, settlement, markets, overview). On
-   Android it is not heard, but it is wrong once the seller app runs on iOS. They
-   should move to `speakAs` where their children are only text.
+1. **The same merge-plus-description pattern on the seller side.** Done for 13
+   text-only sites (order detail rows, the phone row, product and total cards,
+   order-card rows, settlement rows, overview stats, import counts, market rows,
+   conversation rows, loading overlay); re-checked on the emulator. Left as they are,
+   because clearing would remove a control:
+   - the access-request card (it holds the approve/deny buttons)
+   - the buyer list column (a tappable scope line)
+   - the import row (`Card(onClick)` adds its click after the caller's modifier)
+   - the order card's expand `IconButton`
+
+   Those need their text silenced one by one instead.
 2. **Plain `OutlinedTextField`s:** 58 remain, and each loses its label on iOS once
    filled. Moving them to `InputField` fixes it, since `InputField` carries `fieldName`.
 3. **"Sie" and "du" are mixed** in the German copy. Login, registration and the

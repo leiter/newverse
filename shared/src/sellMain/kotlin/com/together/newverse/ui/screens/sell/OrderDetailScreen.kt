@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens.sell
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import newverse.shared.generated.resources.order_date_at
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -353,7 +354,7 @@ private fun OrderDetailRow(label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .semantics(mergeDescendants = true) { contentDescription = "$label: $value" },
+            .clearAndSetSemantics { contentDescription = "$label: $value" },
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
@@ -407,7 +408,7 @@ private fun OrderDetailPhoneRow(phone: String) {
             }
             // One stop that says what it is and what tapping does, instead of a
             // label, a number and an icon read as three.
-            .semantics(mergeDescendants = true) {
+            .clearAndSetSemantics {
                 contentDescription = "$label: $phone"
                 onClick(label = callLabel, action = null)
             }
@@ -465,7 +466,7 @@ private fun OrderedProductDetailCard(product: com.together.newverse.domain.model
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .semantics(mergeDescendants = true) { contentDescription = cardDescription }
+            .clearAndSetSemantics { contentDescription = cardDescription }
     ) {
         Row(
             modifier = Modifier
@@ -522,7 +523,7 @@ private fun OrderTotalCard(order: Order) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .semantics(mergeDescendants = true) {
+            .clearAndSetSemantics {
                 contentDescription = "$totalLabel: $totalValue"
             },
         colors = CardDefaults.cardColors(
