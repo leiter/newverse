@@ -303,7 +303,8 @@ alias), which every debug build already points at. Each app has a fixed device a
 - **Fake mode** (debug builds): both apps can start on in-memory fakes instead of
   Firebase, from a named scenario: `--es backend fake --es scenario sample` with
   `am start -S` on Android, `-backend fake -scenario sample` after the bundle id with
-  `simctl launch` on iOS. A red "FAKE · sample" label marks every screen. Prove UI and
+  `simctl launch` on iOS. Add `fault orders:denied` (or `articles:offline`,
+  `all:slow`…) to force an error state. A red "FAKE · sample" label marks every screen. Prove UI and
   logic there first; it writes nothing to dev and leaves both sign-ins alone. Details:
   `doc/guides/testing.md`, "Fake mode".
 - Device tests write to dev. Capture `database:get /` right before a test, diff after,

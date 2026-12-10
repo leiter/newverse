@@ -174,7 +174,9 @@ Component tokens are derived from semantic in code and added with each kit compo
 - Open: the Impressum is still only in the string resources (see `whitelabel.md`); identity or seller profile, to be decided.
 - 2d done: the seller's brand editor (Profile → "Marke & Aussehen"): name, German tagline, logo URL, privacy link, brand colour with six suggestions; live preview; Save refused while the name, links or contrast fail; reset removes both documents. `BrandRepository` gained `saveTheme`, `saveIdentity`, `remove`; `BrandColour` makes the primary family from one colour. Verified under the real rules: the seller's save turned the buyer blue and renamed it "Probehof" live, a pale `#FFE680` was refused in the editor, reset brought back green "Bodenschätze"; `/humus` back to identical after restoring the stored bundled theme the reset removed.
 - Phase 2 done, apart from the open Impressum question.
-- Next: Phase 0b steps 3 (fixture import), 6 (fault injection), then Phase 3.
+- 0b step 6 done (2026-12-10): `fault=area:kind` at launch (`Faults`, decorators in `FaultyRepositories.kt` for articles, orders, profile, markets, brand). Verified: seller `orders:denied` shows its error with Retry; buyer `articles:offline` shows the catalogue's error.
+- **Finding from fault injection, for Phase 3 (`StateView`):** the buyer's catalogue error is the raw exception text ("Client is offline …") with no Retry, while the seller's orders screen has a message and Retry. Error states differ per screen; the kit's `StateView` should make them one.
+- Next: Phase 0b step 3 (fixture import), then Phase 3.
 
 **Tenant (build time):**
 - `TenantConfig`: tenant id, seller id per Firebase project, and the bundled default brand. It is generated from a single Gradle source into BuildKonfig.

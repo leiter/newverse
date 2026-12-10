@@ -122,10 +122,29 @@ the seller's Google sign-in and the test buyer's session survive it.
 Proof comes in two stages: fake mode for UI, logic and states; then the real
 backend for rules, sync, the GitLive mapping and platform quirks.
 
+### Fault injection
+
+A `fault` argument makes chosen repositories fail or answer late, for error states
+that cannot be forced reliably against Firebase:
+
+```bash
+adb shell am start -S -n com.together.sell/com.together.newverse.android.SellMainActivity \
+    --es backend fake --es scenario sample --es fault orders:denied
+xcrun simctl launch --terminate-running-process <udid> com.together.buy \
+    -backend fake -scenario sample -fault articles:offline,brand:slow
+```
+
+The value is `area:kind[,area:kind…]` (`data/fake/Faults.kt`). Areas: `articles`,
+`orders`, `profile`, `markets`, `brand`, and `all` for every area not named on its
+own. Kinds: `denied` and `offline` fail with Firebase's own messages
+("Permission denied", "Client is offline"); `slow` answers after 4 s, long enough to
+screenshot a loading state. The faults sit in decorators (`FaultyRepositories.kt`)
+around the fakes, on the reads a screen loads from and the writes a user triggers;
+the label shows them ("FAKE · sample · orders:denied").
+
 Not yet: the `firebase/fixtures/` trees (busy week, legacy edges) and replaying a
 captured `/humus` export, which need the order and profile parsing moved out of the
-repositories; and fault injection (permission denied, offline, slow). See
-`doc/plans/humus-branch.md`, Phase 0b.
+repositories. See `doc/plans/humus-branch.md`, Phase 0b.
 
 ## Instrumentation tests
 

@@ -65,7 +65,10 @@ class FakeBackend private constructor(val scenario: FakeScenario) {
     val brand = FakeBrandRepository()
 
     /** What the on-screen marker says, so a screenshot can't pass for real data. */
-    val label: String get() = "FAKE · ${scenario.key}"
+    /** Faults put on chosen repositories at launch; see [Faults]. */
+    var faults: Faults = Faults.NONE
+
+    val label: String get() = "FAKE · ${scenario.key}" + if (faults.isEmpty) "" else " · $faults"
 
     companion object {
         const val BUYER_ID = "fake-buyer"

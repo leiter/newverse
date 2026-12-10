@@ -27,7 +27,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
         // Fake mode, debug builds only (doc/plans/humus-branch.md, Phase 0b):
         //   xcrun simctl launch <udid> com.together.buy -backend fake -scenario sample
         // Loaded last, so its bindings replace the Firebase ones.
-        selectFakeBackend(launchArgument("-backend"), launchArgument("-scenario"))?.let { modules(it) }
+        selectFakeBackend(launchArgument("-backend"), launchArgument("-scenario"), launchArgument("-fault"))?.let { modules(it) }
     }
     // Follow the seller's brand; after startKoin, so fake mode syncs from the fake.
     KoinPlatform.getKoin().get<BrandSync>().start()

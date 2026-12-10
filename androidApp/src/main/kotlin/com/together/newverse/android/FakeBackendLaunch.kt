@@ -12,7 +12,7 @@ private var launchHandled = false
  * (doc/plans/humus-branch.md, Phase 0b):
  *
  *   adb shell am start -S -n com.together.sell/com.together.newverse.android.SellMainActivity \
- *       --es backend fake --es scenario sample
+ *       --es backend fake --es scenario sample [--es fault orders:denied,articles:slow]
  *
  * Decided once per process, on the first launch, before any screen resolves a
  * repository. A later intent cannot switch a running process, hence `-S` (stop the
@@ -29,6 +29,7 @@ internal fun Activity.selectBackendFromLaunch() {
     val module = selectFakeBackend(
         backend = intent?.getStringExtra("backend"),
         scenario = intent?.getStringExtra("scenario"),
+        fault = intent?.getStringExtra("fault"),
     ) ?: return
     loadKoinModules(module)
 }

@@ -4,6 +4,12 @@ import com.together.newverse.data.config.defaultSellerId
 import com.together.newverse.data.fake.FakeBackend
 import com.together.newverse.data.fake.FakeBackendSession
 import com.together.newverse.data.fake.FakeScenario
+import com.together.newverse.data.fake.FaultyArticleRepository
+import com.together.newverse.data.fake.FaultyBrandRepository
+import com.together.newverse.data.fake.FaultyMarketRepository
+import com.together.newverse.data.fake.FaultyOrderRepository
+import com.together.newverse.data.fake.FaultyProfileRepository
+import com.together.newverse.data.fake.Faults
 import com.together.newverse.data.fake.InMemoryBrandCache
 import com.together.newverse.domain.repository.ArticleRepository
 import com.together.newverse.domain.repository.BrandCache
@@ -34,22 +40,23 @@ import org.koin.dsl.module
  * the real in-memory one: it never talked to Firebase.
  */
 fun fakeBackendModule(backend: FakeBackend): Module = module {
+    val faults = backend.faults
     single<AuthRepository> { backend.auth }
-    single<ArticleRepository> { backend.articles }
+    single<ArticleRepository> { if (faults.isEmpty) backend.articles else FaultyArticleRepository(backend.articles, faults) }
     single<SellerArticleRepository> { backend.sellerArticles }
     single<SaleRepository> { backend.sales }
     single<StockRepository> { backend.stock }
-    single<OrderRepository> { backend.orders }
-    single<MarketRepository> { backend.markets }
+    single<OrderRepository> { if (faults.isEmpty) backend.orders else FaultyOrderRepository(backend.orders, faults) }
+    single<MarketRepository> { if (faults.isEmpty) backend.markets else FaultyMarketRepository(backend.markets, faults) }
     single<SellerUiActionRepository> { backend.uiActions }
     single<SellerInboxRepository> { backend.inbox }
-    single<ProfileRepository> { backend.profiles }
+    single<ProfileRepository> { if (faults.isEmpty) backend.profiles else FaultyProfileRepository(backend.profiles, faults) }
     single<StorageRepository> { backend.storage }
     single<InvitationRepository> { backend.invitations }
     single<SellerEventRepository> { backend.events }
     single<MessageRepository> { backend.messages }
     single<BuyerContactRepository> { backend.contacts }
-    single<BrandRepository> { backend.brand }
+    single<BrandRepository> { if (faults.isEmpty) backend.brand else FaultyBrandRepository(backend.brand, faults) }
     // In memory: a fake brand must never reach the device's real cache.
     single<BrandCache> { InMemoryBrandCache() }
 }
@@ -60,14 +67,15 @@ fun fakeBackendModule(backend: FakeBackend): Module = module {
  *
  * @param backend the `backend` launch value; only `fake` changes anything.
  * @param scenario the `scenario` launch value, a [FakeScenario.key].
+ * @param fault the `fault` launch value, e.g. `orders:denied,articles:slow` ([Faults.parse]).
  */
-fun selectFakeBackend(backend: String?, scenario: String?): Module? {
+fun selectFakeBackend(backend: String?, scenario: String?, fault: String? = null): Module? {
     if (!isDebugBuild || backend != "fake") return null
     val fake = FakeBackend.build(
         scenario = FakeScenario.of(scenario),
         sellerId = defaultSellerId,
         asSeller = BuildKonfig.IS_SELL_APP,
-    )
+    ).apply { faults = Faults.parse(fault) }
     FakeBackendSession.start(fake)
     Log.w("FakeBackend") { "Running on ${fake.label}: no Firebase reads or writes" }
     return fakeBackendModule(fake)
