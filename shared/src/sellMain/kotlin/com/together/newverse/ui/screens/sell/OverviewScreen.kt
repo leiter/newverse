@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.components.isLargeText
 import com.together.newverse.ui.kit.PART_OPEN
 import com.together.newverse.ui.kit.ProductRow
 import com.together.newverse.ui.kit.ProductRowSpec
@@ -550,11 +551,9 @@ private fun SuccessContent(
             }
         }
 
-        // Stats Cards
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        // Stats Cards: side by side, or stacked once the text is too large for three
+        // in a row (each label would break mid-word).
+        val statCards: @Composable (Modifier) -> Unit = { cell ->
             StatCard(
                 title = when (currentFilter) {
                     ProductFilter.ALL -> stringResource(Res.string.overview_total_products)
@@ -562,18 +561,29 @@ private fun SuccessContent(
                     ProductFilter.NOT_AVAILABLE -> stringResource(Res.string.overview_unavailable_products)
                 },
                 value = data.recentArticles.size.toString(),
-                modifier = Modifier.weight(1f)
+                modifier = cell
             )
             StatCard(
                 title = stringResource(Res.string.overview_active_orders),
                 value = data.activeOrders.toString(),
-                modifier = Modifier.weight(1f)
+                modifier = cell
             )
             StatCard(
                 title = stringResource(Res.string.overview_total_revenue),
                 value = "${data.totalRevenue.formatPrice()}€",
-                modifier = Modifier.weight(1f)
+                modifier = cell
             )
+        }
+        if (isLargeText()) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) { statCards(Modifier.fillMaxWidth()) }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) { statCards(Modifier.weight(1f)) }
         }
 
         Spacer(modifier = Modifier.height(24.dp))

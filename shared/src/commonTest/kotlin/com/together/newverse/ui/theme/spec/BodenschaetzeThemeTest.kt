@@ -1,5 +1,9 @@
 package com.together.newverse.ui.theme.spec
 
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.material3.Typography
 import androidx.compose.ui.graphics.Color
 import com.together.newverse.ui.theme.*
 import kotlin.test.Test
@@ -114,9 +118,22 @@ class BodenschaetzeThemeTest {
     }
 
     @Test
-    fun typographyIsTodays() {
-        assertEquals(AppTypography, resolved(false).typography)
-        assertEquals(AppTypography, resolved(true).typography)
+    fun typographyIsTodaysWithLineBreaking() {
+        // Today's sizes and weights; every style also hyphenates long words
+        // (Phase 4, font scale), which the golden predates.
+        assertEquals(AppTypography.withLineBreaking(), resolved(false).typography)
+        assertEquals(AppTypography.withLineBreaking(), resolved(true).typography)
+    }
+
+    private fun Typography.withLineBreaking(): Typography {
+        fun TextStyle.b() = copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph)
+        return Typography(
+            displayLarge = displayLarge.b(), displayMedium = displayMedium.b(), displaySmall = displaySmall.b(),
+            headlineLarge = headlineLarge.b(), headlineMedium = headlineMedium.b(), headlineSmall = headlineSmall.b(),
+            titleLarge = titleLarge.b(), titleMedium = titleMedium.b(), titleSmall = titleSmall.b(),
+            bodyLarge = bodyLarge.b(), bodyMedium = bodyMedium.b(), bodySmall = bodySmall.b(),
+            labelLarge = labelLarge.b(), labelMedium = labelMedium.b(), labelSmall = labelSmall.b(),
+        )
     }
 
     @Test

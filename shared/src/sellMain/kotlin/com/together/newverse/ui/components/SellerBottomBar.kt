@@ -51,7 +51,7 @@ fun SellerBottomNavigationBar(
                         badgeDescription = badgeDescription
                     )
                 },
-                label = { Text(label) },
+                label = { NavBarLabel(label) },
                 selected = currentRoute == item.route,
                 onClick = {
                     if (currentRoute != item.route) {
@@ -97,7 +97,7 @@ fun SellerNavigationRail(
                         badgeDescription = badgeDescription
                     )
                 },
-                label = { Text(label) },
+                label = { NavBarLabel(label) },
                 selected = currentRoute == item.route,
                 onClick = {
                     if (currentRoute != item.route) {

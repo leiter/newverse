@@ -1,5 +1,6 @@
 package com.together.newverse.ui.navigation
 
+import com.together.newverse.ui.components.NavBarLabel
 import com.together.newverse.ui.brand.brandedString
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -136,7 +137,7 @@ fun BuyerBottomNavigationBar(
                         modifier = if (isCartItem) cartShake else Modifier
                     )
                 },
-                label = { Text(label) },
+                label = { NavBarLabel(label) },
                 selected = isSelected,
                 colors = itemColors,
                 onClick = {
@@ -217,7 +218,7 @@ fun BuyerNavigationRail(
                         modifier = if (isCartItem) cartShake else Modifier
                     )
                 },
-                label = { Text(label) },
+                label = { NavBarLabel(label) },
                 selected = isSelected,
                 colors = itemColors,
                 onClick = {

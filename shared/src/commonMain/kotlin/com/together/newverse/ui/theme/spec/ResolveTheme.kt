@@ -1,5 +1,7 @@
 package com.together.newverse.ui.theme.spec
 
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Shapes
@@ -126,6 +128,10 @@ fun resolveTheme(spec: ThemeSpec, dark: Boolean): ThemeResolution {
             fontSize = it.size.sp,
             lineHeight = it.lineHeight.sp,
             letterSpacing = it.letterSpacing.sp,
+            // A long German word that does not fit breaks at a syllable, with a
+            // hyphen, rather than wherever the line ends ("Bestellun / g").
+            hyphens = Hyphens.Auto,
+            lineBreak = LineBreak.Paragraph,
         )
     }
 

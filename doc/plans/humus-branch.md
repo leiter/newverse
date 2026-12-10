@@ -203,7 +203,9 @@ Component tokens are derived from semantic in code and added with each kit compo
   - `KitCatalogueA11yTest` checks every interactive node in the catalogue (so every kit component in every state), light and dark at 200 % text: touch area ≥ 48 dp and a spoken name. The kit passed; the catalogue's own switches did not and were fixed.
   - `Surface`-tone cards carry an `outlineVariant` hairline in both schemes (they had no edge in dark), and a disabled card's content fades to Material's disabled opacity (it looked enabled).
   - `accessibility.md` has a kit section (each component's built-in semantics, and the test that enforces them). `ContactChannelUi.kt` needed nothing: it is used (18 imports) and draws nothing; it names channels.
-- Next in Phase 4: font scale on the main screens, focus indicator and traversal, the screen-reader passes on both devices.
+  - Font scale, checked at 200 % on the seller emulator and at iOS's largest size on the buyer simulator. Fixed: every text style hyphenates (`Hyphens.Auto`, `LineBreak.Paragraph`), so "Feigen-bananen" instead of "Feigenbana / nen" (Android only: Compose on iOS ignores it, a platform limit); bottom-bar and rail labels stay on one line and grow to 130 % at most (`NavBarLabel`; iOS's own tab bar does not scale at all; the full name is still spoken); the seller's three stat cards and the buyer hero's stepper and button stack once the text is large (`isLargeText()`, ≥ 150 %); the hero's stepper and buttons have a minimum height instead of a fixed 44 dp.
+  - Still open from that pass: at iOS's largest size the hero's info button is pushed out of its header row; the checkout dialog's "Lieferung" segment breaks mid-word on the iPhone SE (iOS, no hyphenation).
+- Next in Phase 4: focus indicator and traversal, the screen-reader passes on both devices.
 
 **Tenant (build time):**
 - `TenantConfig`: tenant id, seller id per Firebase project, and the bundled default brand. It is generated from a single Gradle source into BuildKonfig.

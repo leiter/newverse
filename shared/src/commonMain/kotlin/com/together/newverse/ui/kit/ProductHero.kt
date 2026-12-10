@@ -1,5 +1,8 @@
 package com.together.newverse.ui.kit
 
+import androidx.compose.foundation.layout.IntrinsicSize
+import com.together.newverse.ui.components.isLargeText
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -423,12 +426,9 @@ fun ProductHero(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    // Quantity and Add to Cart
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    // Quantity and Add to Cart: side by side, or the stepper above the
+                    // buttons once the text is large (side by side, the unit is cut off).
+                    val stepper: @Composable (Modifier) -> Unit = { cell ->
                         // In the card's reading order after the summary: amount, +, −.
                         QuantityStepper(
                             spec = QuantityStepperSpec(
@@ -440,11 +440,15 @@ fun ProductHero(
                             ),
                             onAction = onAction,
                             state = state,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(44.dp) // Fixed height to prevent vertical shifts
+                            modifier = cell
+                                // A floor, not a height: at large text the digits need more.
+                                // Intrinsic, because the stepper's row fills the height it is given.
+                                .height(IntrinsicSize.Min)
+                                .heightIn(min = 44.dp)
                                 .semantics { traversalIndex = 1f },
                         )
+                    }
+                    val controls: @Composable RowScope.() -> Unit = {
 
                         // Add to Cart or Apply Changes Button
                         if (isInBasket) {
@@ -459,7 +463,7 @@ fun ProductHero(
                                 ),
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier
-                                    .height(44.dp)
+                                    .heightIn(min = 44.dp)
                                     .kitTag(COMPONENT, id, PART_ADD)
                                     .semantics {
                                         traversalIndex = 4f
@@ -490,7 +494,7 @@ fun ProductHero(
                                 ),
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier
-                                    .height(44.dp)
+                                    .heightIn(min = 44.dp)
                                     .kitTag(COMPONENT, id, PART_ADD)
                                     .semantics {
                                         traversalIndex = 4f
@@ -528,6 +532,25 @@ fun ProductHero(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
+                        }
+                                        }
+                    if (isLargeText()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            stepper(Modifier.fillMaxWidth())
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                content = controls
+                            )
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            stepper(Modifier.weight(1f))
+                            controls()
                         }
                     }
                 } // End of main Column
