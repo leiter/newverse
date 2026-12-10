@@ -105,6 +105,7 @@ carries a red **FAKE · scenario** label (`ui/debug/FakeBackendFrame.kt`, test t
 | `sample` (default) | `TestData` catalogue and markets under the build's seller; the buy app signed in as an approved buyer with past orders, the sell app as the seller |
 | `cold-start` | Catalogue and markets only; nobody signed in |
 | `themed` | `sample` under a second brand: the theme's green turned blue, the name "Probehof" |
+| *(snapshot)* | Not a scenario key: `snapshot <file>` replays an RTDB export; see below |
 
 ```bash
 # Android: -S stops the app first. The choice is made once per process, on the first launch.
@@ -142,9 +143,41 @@ screenshot a loading state. The faults sit in decorators (`FaultyRepositories.kt
 around the fakes, on the reads a screen loads from and the writes a user triggers;
 the label shows them ("FAKE · sample · orders:denied").
 
-Not yet: the `firebase/fixtures/` trees (busy week, legacy edges) and replaying a
-captured `/humus` export, which need the order and profile parsing moved out of the
-repositories. See `doc/plans/humus-branch.md`, Phase 0b.
+### Replaying a snapshot
+
+`snapshot` seeds the fakes from an RTDB export instead of a scenario: a `/humus`
+capture, the whole dev tree (its `/humus` copy is used), or a
+`firebase/fixtures/` file. A state seen in dev can then be looked at again, offline
+and repeatably, with faults on top if needed. The file goes into the app's own
+folder first:
+
+```bash
+firebase database:get /humus --project dev > humus.json
+
+# Android (debug builds allow run-as)
+adb push humus.json /data/local/tmp/ && \
+  adb shell run-as com.together.sell sh -c "'mkdir -p files && cp /data/local/tmp/humus.json files/'"
+adb shell am start -S -n com.together.sell/com.together.newverse.android.SellMainActivity \
+    --es backend fake --es snapshot humus.json
+
+# iOS simulator
+cp humus.json "$(xcrun simctl get_app_container <udid> com.together.buy data)/Documents/"
+xcrun simctl launch --terminate-running-process <udid> com.together.buy \
+    -backend fake -snapshot humus.json -user <buyer uid>
+```
+
+`user` picks who is signed in; without it the sell app is the seller and the buy
+app the first approved buyer. Imported through the repositories' own readers
+(`ArticleNodes`, `MarketNodes`, `OrderNodes`, `ProfileNodes`, `BrandNodes`;
+`data/fake/SnapshotImport.kt`): articles, markets, seller profile, orders and demo
+orders, access records, the signed-in buyer's profile, the brand. Not imported:
+sales, stock, published UI actions, the inbox. The label shows the file name.
+Delete the copy from the device afterwards; it holds real profiles.
+
+Checked on 2026-12-10: a `/humus` replay shows the seller's overview figure for
+figure and the test buyer's home screen identical to the live app. That needed the
+fake order repository to choose the buyer's order the way the real one does
+(`BuyerOrderSelection`); before, it took the first order it held.
 
 ## Instrumentation tests
 

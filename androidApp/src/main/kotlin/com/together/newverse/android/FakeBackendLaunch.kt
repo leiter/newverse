@@ -14,6 +14,10 @@ private var launchHandled = false
  *   adb shell am start -S -n com.together.sell/com.together.newverse.android.SellMainActivity \
  *       --es backend fake --es scenario sample [--es fault orders:denied,articles:slow]
  *
+ * Or replay an RTDB export copied into the app's files (doc/guides/testing.md):
+ *
+ *   --es backend fake --es snapshot humus.json [--es user <uid>]
+ *
  * Decided once per process, on the first launch, before any screen resolves a
  * repository. A later intent cannot switch a running process, hence `-S` (stop the
  * app first).
@@ -30,6 +34,18 @@ internal fun Activity.selectBackendFromLaunch() {
         backend = intent?.getStringExtra("backend"),
         scenario = intent?.getStringExtra("scenario"),
         fault = intent?.getStringExtra("fault"),
+        snapshot = intent?.getStringExtra("snapshot")?.let { name -> readSnapshot(name)?.let { name to it } },
+        user = intent?.getStringExtra("user"),
     ) ?: return
     loadKoinModules(module)
+}
+
+/** The export [name] from the app's files folder, or null (logged) when it is not there. */
+private fun Activity.readSnapshot(name: String): String? {
+    val file = java.io.File(filesDir, name)
+    if (!file.isFile) {
+        Log.e("FakeBackend") { "snapshot ${file.path} not found; copy it with adb shell run-as" }
+        return null
+    }
+    return file.readText()
 }

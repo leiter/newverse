@@ -32,11 +32,18 @@ enum class FakeScenario(val key: String) {
      * ([FakeBackend.THEMED_NAME]). Shows a brand switch end to end without writing
      * to Firebase.
      */
-    THEMED("themed");
+    THEMED("themed"),
+
+    /**
+     * Seeded from an RTDB export instead of [TestData] ([SnapshotImport]): a
+     * `/humus` capture or a `firebase/fixtures/` file, so a state seen in dev can be
+     * replayed exactly. Chosen by the `snapshot` launch argument, not by its key.
+     */
+    SNAPSHOT("snapshot");
 
     companion object {
         val DEFAULT = SAMPLE
-        fun of(key: String?): FakeScenario = entries.firstOrNull { it.key == key } ?: DEFAULT
+        fun of(key: String?): FakeScenario = entries.firstOrNull { it.key == key && it != SNAPSHOT } ?: DEFAULT
     }
 }
 
@@ -64,11 +71,16 @@ class FakeBackend private constructor(val scenario: FakeScenario) {
     val contacts = FakeBuyerContactRepository()
     val brand = FakeBrandRepository()
 
-    /** What the on-screen marker says, so a screenshot can't pass for real data. */
     /** Faults put on chosen repositories at launch; see [Faults]. */
     var faults: Faults = Faults.NONE
 
-    val label: String get() = "FAKE · ${scenario.key}" + if (faults.isEmpty) "" else " · $faults"
+    /** The file a [FakeScenario.SNAPSHOT] backend was seeded from. */
+    var source: String? = null
+        private set
+
+    /** What the on-screen marker says, so a screenshot can't pass for real data. */
+    val label: String
+        get() = "FAKE · " + (source ?: scenario.key) + if (faults.isEmpty) "" else " · $faults"
 
     companion object {
         const val BUYER_ID = "fake-buyer"
@@ -85,8 +97,22 @@ class FakeBackend private constructor(val scenario: FakeScenario) {
          * @param asSeller who [FakeScenario.SAMPLE] signs in: the seller in the sell
          *   app, a buyer in the buy app.
          */
-        fun build(scenario: FakeScenario, sellerId: String, asSeller: Boolean): FakeBackend =
-            FakeBackend(scenario).apply { seed(sellerId, asSeller) }
+        fun build(scenario: FakeScenario, sellerId: String, asSeller: Boolean): FakeBackend {
+            require(scenario != FakeScenario.SNAPSHOT) { "a snapshot backend is built with fromSnapshot" }
+            return FakeBackend(scenario).apply { seed(sellerId, asSeller) }
+        }
+
+        /**
+         * A backend seeded from the RTDB export [json] ([SnapshotImport]).
+         * @param name shown in the fake-mode label, e.g. the file name.
+         * @param userId who is signed in; see [SnapshotImport.seed].
+         */
+        fun fromSnapshot(json: String, name: String, sellerId: String, asSeller: Boolean, userId: String? = null): FakeBackend =
+            FakeBackend(FakeScenario.SNAPSHOT).apply {
+                source = name
+                val summary = SnapshotImport.seed(this, SnapshotImport.parse(json), sellerId, asSeller, userId)
+                com.together.newverse.util.Log.w("FakeBackend") { "snapshot $name: $summary" }
+            }
     }
 
     private fun seed(sellerId: String, asSeller: Boolean) {

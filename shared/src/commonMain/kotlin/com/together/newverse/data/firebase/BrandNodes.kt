@@ -39,18 +39,7 @@ internal object BrandNodes {
      */
     @Suppress("UNCHECKED_CAST")
     fun <T> toValue(value: T, serializer: KSerializer<T>): Map<String, Any?> =
-        fromJson(json.encodeToJsonElement(serializer, value)) as Map<String, Any?>
-
-    private fun fromJson(element: JsonElement): Any? = when (element) {
-        is JsonNull -> null
-        is JsonObject -> element.mapValues { (_, v) -> fromJson(v) }
-        is JsonArray -> element.map(::fromJson)
-        is JsonPrimitive -> when {
-            element.isString -> element.content
-            element.content == "true" || element.content == "false" -> element.content.toBoolean()
-            else -> element.content.toLongOrNull() ?: element.content.toDouble()
-        }
-    }
+        RawJson.toRaw(json.encodeToJsonElement(serializer, value)) as Map<String, Any?>
 
     fun <T> encode(value: T, serializer: KSerializer<T>): String = json.encodeToString(serializer, value)
 

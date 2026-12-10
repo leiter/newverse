@@ -25,6 +25,7 @@ import com.together.newverse.util.rethrowIfCancellation
 import com.together.newverse.data.firebase.setValueAt
 import com.together.newverse.data.firebase.updateChildrenAt
 import dev.gitlive.firebase.Firebase
+import com.together.newverse.data.firebase.ProfileNodes
 import dev.gitlive.firebase.database.DataSnapshot
 import dev.gitlive.firebase.database.database
 import kotlinx.coroutines.CoroutineScope
@@ -340,7 +341,7 @@ class GitLiveProfileRepository(
 
             // One more public child, read the same way as the contacts.
             val raw = sellersRef.child(sellerId).child("closures").valueEvents.first().value
-            Result.success(MarketClosures(parseClosures(raw)))
+            Result.success(MarketClosures(ProfileNodes.parseClosures(raw)))
         } catch (e: Exception) {
             e.rethrowIfCancellation()
             Log.e(TAG) { "getSellerClosures: Error - ${e.message}" }
@@ -584,140 +585,13 @@ class GitLiveProfileRepository(
 
     // Helper functions to map Firebase data
 
-    private fun mapSnapshotToBuyerProfile(userId: String, snapshot: DataSnapshot): BuyerProfile {
-        // Handle different data types from Firebase
-        return when (val value = snapshot.value) {
-            is Map<*, *> -> {
-                // Parse draft basket if exists
-                val draftBasketData = value["draftBasket"] as? Map<*, *>
-                val draftBasket = draftBasketData?.let { parseDraftBasket(it) }
+    private fun mapSnapshotToBuyerProfile(userId: String, snapshot: DataSnapshot): BuyerProfile =
+        (snapshot.value as? Map<*, *>)?.let { ProfileNodes.buyerProfileFromMap(userId, it) }
+            ?: createDefaultBuyerProfile(userId)
 
-                BuyerProfile(
-                    id = userId,
-                    displayName = value["displayName"] as? String ?: "",
-                    emailAddress = value["emailAddress"] as? String ?: "",
-                    telephoneNumber = value["telephoneNumber"] as? String ?: "",
-                    photoUrl = value["photoUrl"] as? String ?: "",
-                    anonymous = value["anonymous"] as? Boolean == true,
-                    defaultMarket = value["defaultMarket"] as? String ?: "",
-                    defaultPickUpTime = value["defaultPickUpTime"] as? String ?: "",
-                    placedOrderIds = (value["placedOrderIds"] as? Map<*, *>)
-                        ?.entries?.mapNotNull { (k, v) ->
-                            val key = k?.toString() ?: return@mapNotNull null
-                            val id = v?.toString() ?: return@mapNotNull null
-                            key to id
-                        }?.toMap() ?: emptyMap(),
-                    favouriteArticles = (value["favouriteArticles"] as? List<*>)
-                        ?.mapNotNull { it?.toString() } ?: emptyList(),
-                    draftBasket = draftBasket,
-                    street = value["street"] as? String ?: "",
-                    houseNumber = value["houseNumber"] as? String ?: "",
-                    isSelfPickup = value["isSelfPickup"] as? Boolean ?: false
-                )
-            }
-            else -> createDefaultBuyerProfile(userId)
-        }
-    }
-
-    private fun parseDraftBasket(data: Map<*, *>): DraftBasket {
-        val itemsData = data["items"] as? List<*> ?: emptyList<Any>()
-        val items = itemsData.mapNotNull { itemData ->
-            when (itemData) {
-                is Map<*, *> -> OrderedProduct(
-                    id = itemData["id"] as? String ?: "",
-                    productId = itemData["productId"] as? String ?: "-1",
-                    productName = itemData["productName"] as? String ?: "",
-                    unit = itemData["unit"] as? String ?: "",
-                    price = (itemData["price"] as? Number)?.toDouble() ?: 0.0,
-                    amount = itemData["amount"] as? String ?: "",
-                    amountCount = (itemData["amountCount"] as? Number)?.toDouble() ?: 0.0,
-                    piecesCount = (itemData["piecesCount"] as? Number)?.toInt() ?: -1
-                )
-                else -> null
-            }
-        }
-
-        return DraftBasket(
-            items = items,
-            selectedPickupDate = data["selectedPickupDate"] as? String,
-            // Absent on drafts written before the slot picker, which is correct:
-            // those were single-market sellers with nothing to record.
-            selectedMarketId = data["selectedMarketId"] as? String ?: "",
-            lastModified = (data["lastModified"] as? Number)?.toLong() ?: 0L
-        )
-    }
-
-    private fun mapSnapshotToSellerProfile(sellerId: String, snapshot: DataSnapshot): SellerProfile {
-        return when (val value = snapshot.value) {
-            is Map<*, *> -> {
-                // Deserialize markets
-                val markets = when (val marketsData = value["markets"]) {
-                    is List<*> -> marketsData.mapNotNull { marketData ->
-                        when (marketData) {
-                            is Map<*, *> -> Market(
-                                id = marketData["id"] as? String ?: "",
-                                name = marketData["name"] as? String ?: "",
-                                street = marketData["street"] as? String ?: "",
-                                houseNumber = marketData["houseNumber"] as? String ?: "",
-                                city = marketData["city"] as? String ?: "",
-                                zipCode = marketData["zipCode"] as? String ?: "",
-                                dayOfWeek = marketData["dayOfWeek"] as? String ?: "",
-                                begin = marketData["begin"] as? String ?: "",
-                                end = marketData["end"] as? String ?: "",
-                                dayIndex = (marketData["dayIndex"] as? Number)?.toInt() ?: -1,
-                                contacts = parseStoredContacts(marketData["contacts"]),
-                                // `active`, `priceConditions` and `pricingRevision`
-                                // are still dropped here: /markets stays the source
-                                // for those. Delivery is carried because the checkout
-                                // gate has to answer it from whichever list it holds.
-                                allowsDelivery = marketData["allowsDelivery"] as? Boolean ?: true
-                            )
-                            else -> null
-                        }
-                    }
-                    else -> emptyList()
-                }
-
-                SellerProfile(
-                    id = sellerId,
-                    displayName = value["displayName"] as? String ?: "",
-                    firstName = value["firstName"] as? String ?: "",
-                    lastName = value["lastName"] as? String ?: "",
-                    street = value["street"] as? String ?: "",
-                    houseNumber = value["houseNumber"] as? String ?: "",
-                    city = value["city"] as? String ?: "",
-                    zipCode = value["zipCode"] as? String ?: "",
-                    telephoneNumber = value["telephoneNumber"] as? String ?: "",
-                    lat = value["lat"] as? String ?: "",
-                    lng = value["lng"] as? String ?: "",
-                    sellerId = value["sellerId"] as? String ?: sellerId,
-                    markets = markets,
-                    urls = (value["urls"] as? List<*>)?.mapNotNull { it?.toString() } ?: emptyList(),
-                    contacts = parseStoredContacts(value["contacts"]),
-                    closures = parseClosures(value["closures"])
-                )
-            }
-            else -> createMockSellerProfile(sellerId)
-        }
-    }
-
-    private fun parseClosures(data: Any?): List<MarketClosure> {
-        val rows = when (data) {
-            is List<*> -> data
-            is Map<*, *> -> data.values.toList()
-            else -> return emptyList()
-        }
-        return rows.mapNotNull { row ->
-            val fields = row as? Map<*, *> ?: return@mapNotNull null
-            val date = fields["date"] as? String ?: return@mapNotNull null
-            if (date.isBlank()) return@mapNotNull null
-            MarketClosure(
-                date = date,
-                marketId = fields["marketId"] as? String ?: "",
-                reason = fields["reason"] as? String ?: ""
-            )
-        }
-    }
+    private fun mapSnapshotToSellerProfile(sellerId: String, snapshot: DataSnapshot): SellerProfile =
+        (snapshot.value as? Map<*, *>)?.let { ProfileNodes.sellerProfileFromMap(sellerId, it) }
+            ?: createMockSellerProfile(sellerId)
 
     private fun contactsToList(contacts: List<SellerContact>): List<Map<String, Any?>> =
         contacts.filter { it.isUsable }.map { contact ->
@@ -1193,8 +1067,7 @@ class GitLiveProfileRepository(
     private fun parseStatus(snapshot: DataSnapshot): AccessStatus {
         if (!snapshot.exists) return AccessStatus.NONE
         val data = snapshot.value as? Map<*, *> ?: return AccessStatus.NONE
-        val statusName = data["status"] as? String ?: return AccessStatus.NONE
-        return AccessStatus.entries.firstOrNull { it.name == statusName } ?: AccessStatus.NONE
+        return ProfileNodes.accessStatusFromMap(data)
     }
 
     /**

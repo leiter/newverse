@@ -304,7 +304,8 @@ alias), which every debug build already points at. Each app has a fixed device a
   Firebase, from a named scenario: `--es backend fake --es scenario sample` with
   `am start -S` on Android, `-backend fake -scenario sample` after the bundle id with
   `simctl launch` on iOS. Add `fault orders:denied` (or `articles:offline`,
-  `all:slow`…) to force an error state. A red "FAKE · sample" label marks every screen. Prove UI and
+  `all:slow`…) to force an error state, or `snapshot humus.json` to replay a
+  `/humus` capture copied into the app's files (`testing.md`, "Replaying a snapshot"). A red "FAKE · sample" label marks every screen. Prove UI and
   logic there first; it writes nothing to dev and leaves both sign-ins alone. Details:
   `doc/guides/testing.md`, "Fake mode".
 - Device tests write to dev. Capture `database:get /` right before a test, diff after,

@@ -10,6 +10,7 @@ import org.koin.dsl.KoinAppDeclaration
 import com.together.newverse.data.brand.BrandSync
 import org.koin.mp.KoinPlatform
 import platform.Foundation.NSProcessInfo
+import platform.Foundation.create
 
 /**
  * Initialize Koin for iOS
@@ -27,7 +28,13 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
         // Fake mode, debug builds only (doc/plans/humus-branch.md, Phase 0b):
         //   xcrun simctl launch <udid> com.together.buy -backend fake -scenario sample
         // Loaded last, so its bindings replace the Firebase ones.
-        selectFakeBackend(launchArgument("-backend"), launchArgument("-scenario"), launchArgument("-fault"))?.let { modules(it) }
+        selectFakeBackend(
+            backend = launchArgument("-backend"),
+            scenario = launchArgument("-scenario"),
+            fault = launchArgument("-fault"),
+            snapshot = launchArgument("-snapshot")?.let { name -> readSnapshot(name)?.let { name to it } },
+            user = launchArgument("-user"),
+        )?.let { modules(it) }
     }
     // Follow the seller's brand; after startKoin, so fake mode syncs from the fake.
     KoinPlatform.getKoin().get<BrandSync>().start()
@@ -42,3 +49,17 @@ private fun launchArgument(name: String): String? {
 
 // Helper for SwiftUI
 fun doInitKoin() = initKoin()
+
+/** The export [name] from the app's Documents folder, or null (logged) when it is not there. */
+@OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlinx.cinterop.BetaInteropApi::class)
+private fun readSnapshot(name: String): String? {
+    val documents = platform.Foundation.NSSearchPathForDirectoriesInDomains(
+        platform.Foundation.NSDocumentDirectory, platform.Foundation.NSUserDomainMask, true,
+    ).firstOrNull() as? String ?: return null
+    val path = "$documents/$name"
+    val text = platform.Foundation.NSString.create(
+        contentsOfFile = path, encoding = platform.Foundation.NSUTF8StringEncoding, error = null,
+    )?.toString()
+    if (text == null) com.together.newverse.util.Log.e("FakeBackend") { "snapshot $path not found" }
+    return text
+}

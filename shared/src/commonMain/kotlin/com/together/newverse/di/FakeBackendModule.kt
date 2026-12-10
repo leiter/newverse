@@ -68,14 +68,27 @@ fun fakeBackendModule(backend: FakeBackend): Module = module {
  * @param backend the `backend` launch value; only `fake` changes anything.
  * @param scenario the `scenario` launch value, a [FakeScenario.key].
  * @param fault the `fault` launch value, e.g. `orders:denied,articles:slow` ([Faults.parse]).
+ * @param snapshot an RTDB export to seed from instead of [scenario], as `name to json`;
+ *   the launchers read it from the app's own files ([FakeScenario.SNAPSHOT]).
+ * @param user who is signed in on a snapshot; null for the default.
  */
-fun selectFakeBackend(backend: String?, scenario: String?, fault: String? = null): Module? {
+fun selectFakeBackend(
+    backend: String?,
+    scenario: String?,
+    fault: String? = null,
+    snapshot: Pair<String, String>? = null,
+    user: String? = null,
+): Module? {
     if (!isDebugBuild || backend != "fake") return null
-    val fake = FakeBackend.build(
-        scenario = FakeScenario.of(scenario),
-        sellerId = defaultSellerId,
-        asSeller = BuildKonfig.IS_SELL_APP,
-    ).apply { faults = Faults.parse(fault) }
+    val fake = if (snapshot != null) {
+        FakeBackend.fromSnapshot(snapshot.second, snapshot.first, defaultSellerId, BuildKonfig.IS_SELL_APP, user)
+    } else {
+        FakeBackend.build(
+            scenario = FakeScenario.of(scenario),
+            sellerId = defaultSellerId,
+            asSeller = BuildKonfig.IS_SELL_APP,
+        )
+    }.apply { faults = Faults.parse(fault) }
     FakeBackendSession.start(fake)
     Log.w("FakeBackend") { "Running on ${fake.label}: no Firebase reads or writes" }
     return fakeBackendModule(fake)

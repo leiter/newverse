@@ -1,6 +1,7 @@
 package com.together.newverse.data.fake
 
 import com.together.newverse.domain.model.DemoTransitionResult
+import com.together.newverse.domain.model.BuyerOrderSelection
 import com.together.newverse.domain.model.Order
 import com.together.newverse.domain.model.OrderStatus
 import com.together.newverse.domain.model.canTransitionToProduction
@@ -9,6 +10,7 @@ import com.together.newverse.util.OrderDateUtils
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 
 /**
  * Fake implementation of OrderRepository for testing.
@@ -92,10 +94,7 @@ class FakeOrderRepository : OrderRepository {
         placedOrderIds: Map<String, String>,
         isDemo: Boolean
     ): Result<List<Order>> {
-        val filteredOrders = _ordersFlow.value.filter { order ->
-            placedOrderIds.values.contains(order.id)
-        }
-        return Result.success(filteredOrders)
+        return Result.success(BuyerOrderSelection.ownOrders(_ordersFlow.value, placedOrderIds, isDemo))
     }
 
     override fun observeBuyerOrders(
@@ -104,7 +103,7 @@ class FakeOrderRepository : OrderRepository {
         isDemo: Boolean
     ): Flow<List<Order>> {
         _observedIndexes.add(placedOrderIds)
-        return _ordersFlow.asStateFlow()
+        return _ordersFlow.map { BuyerOrderSelection.ownOrders(it, placedOrderIds, isDemo) }
     }
 
     override suspend fun placeOrder(order: Order): Result<Order> {
@@ -224,10 +223,8 @@ class FakeOrderRepository : OrderRepository {
         placedOrderIds: Map<String, String>,
         isDemo: Boolean
     ): Result<Order?> {
-        val orders = _ordersFlow.value.filter { order ->
-            placedOrderIds.values.contains(order.id)
-        }
-        return Result.success(orders.firstOrNull())
+        val own = BuyerOrderSelection.ownOrders(_ordersFlow.value, placedOrderIds, isDemo)
+        return Result.success(BuyerOrderSelection.openEditable(own, nowMillis()))
     }
 
     override suspend fun getUpcomingOrder(
@@ -235,11 +232,12 @@ class FakeOrderRepository : OrderRepository {
         placedOrderIds: Map<String, String>,
         isDemo: Boolean
     ): Result<Order?> {
-        val orders = _ordersFlow.value.filter { order ->
-            placedOrderIds.values.contains(order.id)
-        }
-        return Result.success(orders.firstOrNull())
+        val own = BuyerOrderSelection.ownOrders(_ordersFlow.value, placedOrderIds, isDemo)
+        return Result.success(BuyerOrderSelection.upcoming(own, nowMillis()))
     }
+
+    /** The clock the selection runs against; tests may pin it. */
+    var nowMillis: () -> Long = { kotlin.time.Clock.System.now().toEpochMilliseconds() }
 
     override suspend fun deleteOldDemoOrders(sellerId: String): Result<Int> {
         return Result.success(0)

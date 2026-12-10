@@ -176,7 +176,9 @@ Component tokens are derived from semantic in code and added with each kit compo
 - Phase 2 done, apart from the open Impressum question.
 - 0b step 6 done (2026-12-10): `fault=area:kind` at launch (`Faults`, decorators in `FaultyRepositories.kt` for articles, orders, profile, markets, brand). Verified: seller `orders:denied` shows its error with Retry; buyer `articles:offline` shows the catalogue's error.
 - **Finding from fault injection, for Phase 3 (`StateView`):** the buyer's catalogue error is the raw exception text ("Client is offline …") with no Retry, while the seller's orders screen has a message and Retry. Error states differ per screen; the kit's `StateView` should make them one.
-- Next: Phase 0b step 3 (fixture import), then Phase 3.
+- 0b step 3 done (2026-12-10): order and profile parsing moved out of the repositories into `OrderNodes` and `ProfileNodes` (pure, unchanged); `RawJson` reads export text as snapshot values; `SnapshotImport` seeds the fakes; `snapshot`/`user` launch arguments on both platforms. `SnapshotImportTest` replays all three fixtures with their own counts. A `/humus` replay matched the live apps on both devices once the fake order repository shared the real selection rules (`BuyerOrderSelection`): it had returned every order to the buyer and taken the first as the open one, which was the "known fake-mode gap" of the sample scenario.
+- Phase 0b done apart from Maestro flows that start in fake mode (step 8); taken up with Phase 3's kit tags.
+- Next: Phase 3, the component kit.
 
 **Tenant (build time):**
 - `TenantConfig`: tenant id, seller id per Firebase project, and the bundled default brand. It is generated from a single Gradle source into BuildKonfig.

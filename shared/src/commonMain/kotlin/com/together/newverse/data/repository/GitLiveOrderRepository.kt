@@ -1,5 +1,6 @@
 package com.together.newverse.data.repository
 
+import com.together.newverse.domain.model.BuyerOrderSelection
 import com.together.newverse.domain.model.BuyerProfile
 import com.together.newverse.domain.model.DemoTransitionResult
 import com.together.newverse.domain.model.DeliveryAddress
@@ -20,6 +21,7 @@ import com.together.newverse.domain.repository.ProfileRepository
 import com.together.newverse.data.firebase.setValueAt
 import com.together.newverse.data.firebase.updateChildrenAt
 import dev.gitlive.firebase.Firebase
+import com.together.newverse.data.firebase.OrderNodes
 import dev.gitlive.firebase.database.DataSnapshot
 import dev.gitlive.firebase.database.database
 import kotlinx.coroutines.CancellationException
@@ -538,9 +540,7 @@ class GitLiveOrderRepository(
             val now = Clock.System.now().toEpochMilliseconds()
 
             // Find most recent editable order (must be editable AND pickup date in future)
-            val editableOrder = orders
-                .filter { it.pickUpDate > now && it.canEdit() }
-                .maxByOrNull { it.createdDate }
+            val editableOrder = BuyerOrderSelection.openEditable(orders, now)
 
             if (editableOrder != null) {
                 Log.d(TAG) { "getOpenEditableOrder: Found editable order ${editableOrder.id}" }
@@ -583,9 +583,7 @@ class GitLiveOrderRepository(
             val now = Clock.System.now().toEpochMilliseconds()
 
             // Find most recent upcoming order (pickup date in the future)
-            val upcomingOrder = orders
-                .filter { it.pickUpDate > now }
-                .maxByOrNull { it.pickUpDate }
+            val upcomingOrder = BuyerOrderSelection.upcoming(orders, now)
 
             if (upcomingOrder != null) {
                 Log.d(TAG) { "getUpcomingOrder: Found upcoming order ${upcomingOrder.id}" }
@@ -615,113 +613,11 @@ class GitLiveOrderRepository(
         return "${localDateTime.year}${localDateTime.month.number.toString().padStart(2, '0')}${localDateTime.day.toString().padStart(2, '0')}"
     }
 
-    /**
-     * Map a DataSnapshot to an Order domain model.
-     */
+    /** The order at [snapshot], or null when it is no order ([OrderNodes.orderFromMap]). */
     private fun mapSnapshotToOrder(snapshot: DataSnapshot): Order? {
         val orderId = snapshot.key ?: return null
-        return when (val value = snapshot.value) {
-            is Map<*, *> -> {
-                try {
-                    // Map articles
-                    val articlesData = value["articles"] as? List<*> ?: emptyList<Any>()
-                    val articles = articlesData.mapNotNull { articleData ->
-                        when (articleData) {
-                            is Map<*, *> -> OrderedProduct(
-                                id = articleData["id"] as? String ?: "",
-                                productId = articleData["productId"] as? String ?: "",
-                                productName = articleData["productName"] as? String ?: "",
-                                unit = articleData["unit"] as? String ?: "",
-                                price = (articleData["price"] as? Number)?.toDouble() ?: 0.0,
-                                // Absent on every order written before per-market
-                                // pricing. Left at 0.0 so OrderedProduct.basePriceOrPrice
-                                // reads it back as unadjusted rather than as free.
-                                basePrice = (articleData["basePrice"] as? Number)?.toDouble() ?: 0.0,
-                                priceComponents = storedPriceComponents(articleData["priceComponents"]),
-                                amount = articleData["amount"] as? String ?: "",
-                                amountCount = (articleData["amountCount"] as? Number)?.toDouble() ?: 0.0,
-                                piecesCount = (articleData["piecesCount"] as? Number)?.toInt() ?: -1
-                            )
-                            else -> null
-                        }
-                    }
-
-                    Order(
-                        id = orderId,
-                        buyerProfile = BuyerProfile(
-                            id = value["buyerId"] as? String ?: "",
-                            displayName = value["buyerName"] as? String ?: "",
-                            emailAddress = value["buyerEmail"] as? String ?: ""
-                        ),
-                        createdDate = (value["createdDate"] as? Number)?.toLong() ?: 0L,
-                        sellerId = value["sellerId"] as? String ?: "",
-                        marketId = value["marketId"] as? String ?: "",
-                        // Absent on every order written before delivery existed, which
-                        // reads as PICKUP — those orders were all collected at a stall.
-                        fulfilment = Fulfilment.stored(value["fulfilment"] as? String),
-                        deliveryAddress = storedDeliveryAddress(value["deliveryAddress"]),
-                        // Absent on every order placed before the time was asked for
-                        // at checkout, and on every order whose buyer named none.
-                        pickupTime = value["pickupTime"] as? String ?: "",
-                        pickupName = value["pickupName"] as? String ?: "",
-                        pickupPhone = value["pickupPhone"] as? String ?: "",
-                        pricingRevision = (value["pricingRevision"] as? Number)?.toLong() ?: 0L,
-                        pickUpDate = (value["pickUpDate"] as? Number)?.toLong() ?: 0L,
-                        message = value["message"] as? String ?: "",
-                        notFavourite = value["notFavourite"] as? Boolean != false,
-                        articles = articles,
-                        status = storedOrderStatus(value["status"] as? String),
-                        hiddenBySeller = value["hiddenBySeller"] as? Boolean == true,
-                        hiddenByBuyer = value["hiddenByBuyer"] as? Boolean == true,
-                        origin = storedOrderOrigin(
-                            raw = value["origin"] as? String,
-                            legacyIsDemoOrder = value["isDemoOrder"] as? Boolean,
-                            legacyStatus = value["status"] as? String
-                        )
-                    )
-                } catch (e: Exception) {
-                    e.rethrowIfCancellation()
-                    Log.e(TAG) { "Error mapping order snapshot: ${e.message}" }
-                    null
-                }
-            }
-            else -> null
-        }
-    }
-
-    /** Read back a delivery address; absent or unreadable gives [DeliveryAddress.NONE]. */
-    private fun storedDeliveryAddress(raw: Any?): DeliveryAddress {
-        val data = raw as? Map<*, *> ?: return DeliveryAddress.NONE
-        return DeliveryAddress(
-            street = data["street"] as? String ?: "",
-            houseNumber = data["houseNumber"] as? String ?: "",
-            zipCode = data["zipCode"] as? String ?: "",
-            city = data["city"] as? String ?: "",
-            note = data["note"] as? String ?: ""
-        )
-    }
-
-    /**
-     * Read back a stored price breakdown.
-     *
-     * A component whose cause is not one this build knows is dropped rather than
-     * guessed at: the enum may gain entries, and an older app reading a newer order
-     * must not invent a cause. The gross price is stored in its own right, so a
-     * dropped component costs the explanation, never the total.
-     */
-    private fun storedPriceComponents(raw: Any?): List<PriceComponent> {
-        val list = raw as? List<*> ?: return emptyList()
-        return list.mapNotNull { entry ->
-            val data = entry as? Map<*, *> ?: return@mapNotNull null
-            val cause = (data["cause"] as? String)
-                ?.let { name -> PriceCause.entries.firstOrNull { it.name == name } }
-                ?: return@mapNotNull null
-            PriceComponent(
-                cause = cause,
-                amount = (data["amount"] as? Number)?.toDouble() ?: 0.0,
-                note = data["note"] as? String ?: ""
-            )
-        }
+        val value = snapshot.value as? Map<*, *> ?: return null
+        return OrderNodes.orderFromMap(orderId, value)
     }
 
     /**
