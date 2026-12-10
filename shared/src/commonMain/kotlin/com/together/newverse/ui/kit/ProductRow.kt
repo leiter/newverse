@@ -1,5 +1,8 @@
 package com.together.newverse.ui.kit
 
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -93,13 +96,16 @@ fun ProductRow(
     }
     val enabled = state == KitState.Ready
 
+    val interaction = remember { MutableInteractionSource() }
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .focusRing(RoundedCornerShape(d.radius.m))
+                .focusRing(RoundedCornerShape(d.radius.m), interaction)
                 .kitTag(PRODUCT_ROW, spec.id)
                 .combinedClickable(
+                    interactionSource = interaction,
+                    indication = LocalIndication.current,
                     enabled = enabled,
                     onClick = { onAction(KitAction.Invoke(spec.id, PART_OPEN)) },
                     onLongClick = { onAction(KitAction.Invoke(spec.id, PART_HOLD)) },

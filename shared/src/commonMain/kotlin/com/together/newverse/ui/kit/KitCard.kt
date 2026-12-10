@@ -1,5 +1,8 @@
 package com.together.newverse.ui.kit
 
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
@@ -120,15 +123,18 @@ fun KitCard(
     val enabled = state == KitState.Ready
     val inner = spec.padding.dp()
     val description = spec.description
+    val interaction = remember { MutableInteractionSource() }
     val m = modifier
         .fillMaxWidth()
-        .focusRing(RoundedCornerShape(d.radius.l))
+        .focusRing(RoundedCornerShape(d.radius.l), interaction)
         .kitTag(KIT_CARD, spec.id)
         .then(
             if (spec.clickLabel != null && spec.fold == null) {
                 val isOption = spec.selected != null
                 Modifier
                     .clickable(
+                        interactionSource = interaction,
+                        indication = LocalIndication.current,
                         enabled = enabled,
                         onClickLabel = spec.clickLabel,
                         role = if (isOption) Role.RadioButton else Role.Button

@@ -1,5 +1,7 @@
 package com.together.newverse.ui.kit
 
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
@@ -75,8 +77,9 @@ fun ActionButton(
         !enabled && spec.disabledReason != null -> "$name, ${spec.disabledReason}"
         else -> spec.spokenLabel
     }
+    val interaction = remember { MutableInteractionSource() }
     val m = modifier
-        .focusRing(if (spec.variant == ButtonVariant.Text) ButtonDefaults.textShape else ButtonDefaults.shape)
+        .focusRing(if (spec.variant == ButtonVariant.Text) ButtonDefaults.textShape else ButtonDefaults.shape, interaction)
         .kitTag(ACTION_BUTTON, spec.id)
         .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
     val onClick = { onAction(KitAction.Invoke(spec.id, PART_PRESS)) }
@@ -85,19 +88,19 @@ fun ActionButton(
     val content: @Composable RowScope.() -> Unit = { ButtonContent(spec, loading, silent = description != null) }
     val error = MaterialTheme.colorScheme.error
     when (spec.variant) {
-        ButtonVariant.Primary -> Button(onClick, m, enabled, content = content)
+        ButtonVariant.Primary -> Button(onClick, m, enabled, interactionSource = interaction, content = content)
         ButtonVariant.Negative -> Button(
-            onClick, m, enabled,
+            onClick, m, enabled, interactionSource = interaction,
             colors = ButtonDefaults.buttonColors(containerColor = error, contentColor = MaterialTheme.colorScheme.onError),
             content = content,
         )
-        ButtonVariant.Secondary -> OutlinedButton(onClick, m, enabled, content = content)
+        ButtonVariant.Secondary -> OutlinedButton(onClick, m, enabled, interactionSource = interaction, content = content)
         ButtonVariant.NegativeSecondary -> OutlinedButton(
-            onClick, m, enabled,
+            onClick, m, enabled, interactionSource = interaction,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = error),
             content = content,
         )
-        ButtonVariant.Text -> TextButton(onClick, m, enabled, content = content)
+        ButtonVariant.Text -> TextButton(onClick, m, enabled, interactionSource = interaction, content = content)
     }
 }
 
