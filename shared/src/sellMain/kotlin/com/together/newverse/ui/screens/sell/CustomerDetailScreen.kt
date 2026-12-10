@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -155,12 +158,11 @@ private fun CustomerDetailContent(
                             value = OrderDateUtils.formatDisplayDate(Instant.fromEpochMilliseconds(lastOrderDate))
                         )
                     }
-                    OutlinedButton(
-                        onClick = onViewOrders,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(Res.string.customer_detail_view_orders))
-                    }
+                    ActionButton(
+                        ActionButtonSpec("customer-detail-view-orders", stringResource(Res.string.customer_detail_view_orders), ButtonVariant.Secondary),
+                        { onViewOrders() },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
         }

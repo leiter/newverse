@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.KitTone
 import com.together.newverse.ui.kit.IconRef
 import com.together.newverse.ui.kit.IconActionSpec
@@ -19,14 +22,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -132,10 +133,10 @@ fun PriceConditionEditor(
             if (index != conditions.lastIndex) HorizontalDivider()
         }
 
-        TextButton(onClick = { onConditionsChange(conditions + PriceCondition()) }) {
-            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(stringResource(Res.string.price_condition_add))
-        }
+        ActionButton(
+            ActionButtonSpec("add-condition", stringResource(Res.string.price_condition_add), ButtonVariant.Text, IconRef("add")),
+            { onConditionsChange(conditions + PriceCondition()) },
+        )
 
         if (belowCost.isNotEmpty()) {
             BelowCostWarning(belowCost)

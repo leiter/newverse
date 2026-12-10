@@ -1,12 +1,15 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -52,20 +55,17 @@ fun ImportPreviewScreen(
                 },
                 actions = {
                     // Select All / Deselect All toggle
-                    TextButton(
-                        onClick = {
-                            selectedProducts = if (selectedProducts.size == products.size) {
-                                emptySet()
-                            } else {
-                                products.toSet()
-                            }
-                        }
-                    ) {
-                        Text(
+                    ActionButton(
+                        ActionButtonSpec(
+                            "select-all",
                             if (selectedProducts.size == products.size) stringResource(Res.string.import_select_none)
-                            else stringResource(Res.string.import_select_all)
-                        )
-                    }
+                            else stringResource(Res.string.import_select_all),
+                            ButtonVariant.Text,
+                        ),
+                        {
+                            selectedProducts = if (selectedProducts.size == products.size) emptySet() else products.toSet()
+                        },
+                    )
                 }
             )
         },
@@ -79,34 +79,22 @@ fun ImportPreviewScreen(
                         .padding(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    OutlinedButton(
-                        onClick = onCancel,
+                    ActionButton(
+                        ActionButtonSpec("cancel-import", stringResource(Res.string.button_cancel), ButtonVariant.Secondary),
+                        { onCancel() },
                         modifier = Modifier.weight(1f),
-                        enabled = !isImporting
-                    ) {
-                        Text(stringResource(Res.string.button_cancel))
-                    }
-                    Button(
-                        onClick = { onImportSelected(selectedProducts.toList()) },
+                        state = if (isImporting) KitState.Disabled else KitState.Ready,
+                    )
+                    ActionButton(
+                        ActionButtonSpec("import", stringResource(Res.string.import_count_button, selectedProducts.size), icon = IconRef("check")),
+                        { onImportSelected(selectedProducts.toList()) },
                         modifier = Modifier.weight(1f),
-                        enabled = selectedProducts.isNotEmpty() && !isImporting
-                    ) {
-                        if (isImporting) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.onPrimary
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Default.Check,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(Res.string.import_count_button, selectedProducts.size))
-                        }
-                    }
+                        state = when {
+                            isImporting -> KitState.Loading
+                            selectedProducts.isEmpty() -> KitState.Disabled
+                            else -> KitState.Ready
+                        },
+                    )
                 }
             }
         }

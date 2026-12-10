@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.common
 
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.InputField
 import com.together.newverse.ui.kit.InputFieldSpec
 import com.together.newverse.ui.kit.InputIme
@@ -30,7 +33,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -209,17 +211,16 @@ fun LoginScreen(
         )
 
         // Forgot Password Link
-        TextButton(
-            onClick = {
+        ActionButton(
+            ActionButtonSpec("login-forgot-password", stringResource(Res.string.login_forgot_password), ButtonVariant.Text),
+            {
                 onShowPasswordResetDialog()
             },
             modifier = Modifier
-                .align(Alignment.End)
-                .padding(top = 8.dp),
-            enabled = !authState.isLoading
-        ) {
-            Text(stringResource(Res.string.login_forgot_password))
-        }
+                        .align(Alignment.End)
+                        .padding(top = 8.dp),
+            state = if (authState.isLoading) KitState.Disabled else KitState.Ready,
+        )
 
         Spacer(modifier = Modifier.height(24.dp))
 
@@ -374,12 +375,11 @@ fun LoginScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            TextButton(
-                onClick = onNavigateToRegister,
-                enabled = !authState.isLoading
-            ) {
-                Text(stringResource(Res.string.login_sign_up_link))
-            }
+            ActionButton(
+                ActionButtonSpec("login-sign-up-link", stringResource(Res.string.login_sign_up_link), ButtonVariant.Text),
+                { onNavigateToRegister() },
+                state = if (authState.isLoading) KitState.Disabled else KitState.Ready,
+            )
         }
 
         // Success Message (if needed)

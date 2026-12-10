@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.buy.components
 
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.CardTone
 import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.KitCardSpec
@@ -19,9 +23,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -154,16 +156,12 @@ private fun GuestStatus(
     // Account linking is deliberately absent for now. The link dialogs and the
     // actions behind them are still wired up in CustomerProfileScreenModern, so
     // restoring the buttons here is all it takes to bring the option back.
-    OutlinedButton(
-        onClick = onDeleteGuestAccount,
-        enabled = !isLinkingAccount,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(
-            text = stringResource(Res.string.action_delete_account),
-            color = MaterialTheme.colorScheme.error
-        )
-    }
+    ActionButton(
+        ActionButtonSpec("delete-guest", stringResource(Res.string.action_delete_account), ButtonVariant.NegativeSecondary),
+        { onDeleteGuestAccount() },
+        modifier = Modifier.fillMaxWidth(),
+        state = if (isLinkingAccount) KitState.Disabled else KitState.Ready,
+    )
 }
 
 @Composable
@@ -217,9 +215,10 @@ private fun AuthenticatedStatus(
     // and crowding three buttons into one SpaceBetween row reads as if it were.
     // Only shown for an account that actually has a password.
     if (authProviders.contains(AuthProvider.EMAIL)) {
-        TextButton(onClick = onChangePassword) {
-            Text(stringResource(Res.string.action_change_password))
-        }
+        ActionButton(
+            ActionButtonSpec("action-change-password", stringResource(Res.string.action_change_password), ButtonVariant.Text),
+            { onChangePassword() },
+        )
     }
 
     // Action buttons
@@ -227,15 +226,14 @@ private fun AuthenticatedStatus(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        TextButton(onClick = onLogout) {
-            Text(stringResource(Res.string.action_logout))
-        }
+        ActionButton(
+            ActionButtonSpec("action-logout", stringResource(Res.string.action_logout), ButtonVariant.Text),
+            { onLogout() },
+        )
 
-        TextButton(onClick = onDeleteAccount) {
-            Text(
-                text = stringResource(Res.string.action_delete_account),
-                color = MaterialTheme.colorScheme.error
-            )
-        }
+        ActionButton(
+            ActionButtonSpec("delete-account", stringResource(Res.string.action_delete_account), ButtonVariant.NegativeText),
+            { onDeleteAccount() },
+        )
     }
 }

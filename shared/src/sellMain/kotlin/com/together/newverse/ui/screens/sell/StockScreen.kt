@@ -1,5 +1,7 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.ActionButton
 import newverse.shared.generated.resources.a11y_reason_write_message
 import com.together.newverse.ui.kit.PART_DISMISS
 import com.together.newverse.ui.kit.KitState
@@ -41,7 +43,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -306,9 +307,10 @@ private fun ShortfallCard(shortfall: OrderShortfall, onMessageBuyer: (String) ->
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
-            TextButton(onClick = { onMessageBuyer(shortfall.orderId) }) {
-                Text(stringResource(Res.string.stock_message_buyer))
-            }
+            ActionButton(
+                ActionButtonSpec("stock-message-buyer", stringResource(Res.string.stock_message_buyer), ButtonVariant.Text),
+                { onMessageBuyer(shortfall.orderId) },
+            )
         }
     }
 }
@@ -543,17 +545,16 @@ private fun BookingDialog(
 
             // Only offered where a scale could actually be connected.
             if (state.scaleStatus.isPossibleHere) {
-                TextButton(onClick = onFillFromScale, enabled = state.canWeigh) {
-                    Icon(Icons.Default.Scale, contentDescription = null)
-                    Text(
-                        text = if (state.canWeigh) {
-                            stringResource(Res.string.stock_from_scale)
-                        } else {
-                            stringResource(Res.string.stock_scale_unavailable)
-                        },
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
-                }
+                ActionButton(
+                    ActionButtonSpec(
+                        "from-scale",
+                        if (state.canWeigh) stringResource(Res.string.stock_from_scale) else stringResource(Res.string.stock_scale_unavailable),
+                        ButtonVariant.Text,
+                        IconRef("scale"),
+                    ),
+                    { onFillFromScale() },
+                    state = if (state.canWeigh) KitState.Ready else KitState.Disabled,
+                )
             }
 
             InputField(

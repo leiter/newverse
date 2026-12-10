@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.common
 
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.IconRef
 import com.together.newverse.ui.kit.InputField
 import com.together.newverse.ui.kit.InputFieldSpec
@@ -45,7 +48,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -276,15 +278,14 @@ fun ForcedLoginScreen(
                     )
 
                     // Forgot Password Link
-                    TextButton(
-                        onClick = {
+                    ActionButton(
+                        ActionButtonSpec("login-forgot-password", stringResource(Res.string.login_forgot_password), ButtonVariant.Text),
+                        {
                             onShowPasswordResetDialog()
                         },
                         modifier = Modifier.align(Alignment.End),
-                        enabled = !isLoading
-                    ) {
-                        Text(stringResource(Res.string.login_forgot_password))
-                    }
+                        state = if (isLoading) KitState.Disabled else KitState.Ready,
+                    )
 
                     Spacer(modifier = Modifier.height(16.dp))
 

@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.KitTone
 import com.together.newverse.ui.kit.IconRef
 import com.together.newverse.ui.kit.IconActionSpec
@@ -18,10 +22,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -30,7 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -207,20 +208,14 @@ fun UiActionListEditor(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             if (slotsWithRoom.isNotEmpty()) {
-                TextButton(
-                    onClick = {
+                ActionButton(
+                    ActionButtonSpec("add-action", stringResource(Res.string.seller_actions_add), ButtonVariant.Text, IconRef("add")),
+                    {
                         val slot = slotsWithRoom.first()
                         rows = rows + SellerUiAction(location = slot, kind = slot.kind)
                             .withBlanksForKind()
-                    }
-                ) {
-                    Icon(
-                        Icons.Default.Add,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(stringResource(Res.string.seller_actions_add))
-                }
+                    },
+                )
             } else {
                 Text(
                     text = stringResource(Res.string.seller_actions_full),
@@ -229,14 +224,17 @@ fun UiActionListEditor(
                 )
             }
 
-            Button(
-                // Shaped the way it will be stored before being handed over, so the
-                // announcement rows carry the derived label the rules require.
-                onClick = { rows.filter { it.isComplete }.forEach { onSave(it.readyToStore()) } },
-                enabled = !isSaving && edited && !incomplete
-            ) {
-                Text(stringResource(Res.string.button_save))
-            }
+            // Shaped the way it will be stored before being handed over, so the announcement
+            // rows carry the derived label the rules require.
+            ActionButton(
+                ActionButtonSpec("save-actions", stringResource(Res.string.button_save)),
+                { rows.filter { it.isComplete }.forEach { onSave(it.readyToStore()) } },
+                state = when {
+                    isSaving -> KitState.Loading
+                    !edited || incomplete -> KitState.Disabled
+                    else -> KitState.Ready
+                },
+            )
         }
 
         // A refusal from the database, said out loud. The common one is a ruleset
@@ -497,14 +495,10 @@ private fun ChoiceOptionsEditor(
         }
 
         if (action.options.size < SellerUiAction.MAX_OPTIONS) {
-            TextButton(onClick = { onChange(action.copy(options = action.options + "")) }) {
-                Icon(
-                    Icons.Default.Add,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(stringResource(Res.string.seller_actions_option_add))
-            }
+            ActionButton(
+                ActionButtonSpec("add-option", stringResource(Res.string.seller_actions_option_add), ButtonVariant.Text, IconRef("add")),
+                { onChange(action.copy(options = action.options + "")) },
+            )
         }
 
         // Said here rather than only by the save button being dead, because a dead

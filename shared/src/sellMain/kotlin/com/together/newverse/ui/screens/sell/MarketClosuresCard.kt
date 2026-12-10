@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.KitTone
 import com.together.newverse.ui.kit.IconActionSpec
 import com.together.newverse.ui.kit.IconAction
@@ -15,16 +19,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -198,48 +197,47 @@ fun MarketClosuresCard(
             )
         }
 
-        TextButton(onClick = {
-            when (
-                val outcome = resolveClosureAddition(
-                    fromInput = dateInput,
-                    untilInput = untilInput,
-                    markets = markets,
-                    marketId = marketInput,
-                    pickupDay = pickupDay,
-                    ordersByCycle = ordersByCycle
-                )
-            ) {
-                ClosureAddition.InvalidDate -> error = invalidDate
-                ClosureAddition.Backwards -> error = rangeBackwards
-                ClosureAddition.NoMarketDay -> error = rangeEmpty
-                is ClosureAddition.HasOrders ->
-                    error = formatString(ordersBlocked, outcome.orderCount)
-                is ClosureAddition.Days -> {
-                    // Replacing rather than appending keeps one entry per day and
-                    // scope, so entering the same day twice is a correction.
-                    draft = draft.filterNot { existing ->
-                        existing.marketId == marketInput && existing.date in outcome.keys
-                    } + outcome.keys.map {
-                        MarketClosure(date = it, marketId = marketInput, reason = reasonInput.trim())
+        ActionButton(
+            ActionButtonSpec("add-closure", stringResource(Res.string.closures_add), ButtonVariant.Text, IconRef("add")),
+            {
+                when (
+                    val outcome = resolveClosureAddition(
+                        fromInput = dateInput,
+                        untilInput = untilInput,
+                        markets = markets,
+                        marketId = marketInput,
+                        pickupDay = pickupDay,
+                        ordersByCycle = ordersByCycle
+                    )
+                ) {
+                    ClosureAddition.InvalidDate -> error = invalidDate
+                    ClosureAddition.Backwards -> error = rangeBackwards
+                    ClosureAddition.NoMarketDay -> error = rangeEmpty
+                    is ClosureAddition.HasOrders ->
+                        error = formatString(ordersBlocked, outcome.orderCount)
+                    is ClosureAddition.Days -> {
+                        // Replacing rather than appending keeps one entry per day and
+                        // scope, so entering the same day twice is a correction.
+                        draft = draft.filterNot { existing ->
+                            existing.marketId == marketInput && existing.date in outcome.keys
+                        } + outcome.keys.map {
+                            MarketClosure(date = it, marketId = marketInput, reason = reasonInput.trim())
+                        }
+                        dateInput = ""
+                        untilInput = ""
+                        reasonInput = ""
+                        error = null
                     }
-                    dateInput = ""
-                    untilInput = ""
-                    reasonInput = ""
-                    error = null
                 }
-            }
-        }) {
-            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(stringResource(Res.string.closures_add))
-        }
+            },
+        )
 
-        Button(
-            onClick = { onSave(draft) },
-            enabled = !isSaving && draft.toSet() != closures.toSet(),
-            modifier = Modifier.align(Alignment.End)
-        ) {
-            Text(stringResource(Res.string.button_save))
-        }
+        ActionButton(
+            ActionButtonSpec("button-save", stringResource(Res.string.button_save)),
+            { onSave(draft) },
+            modifier = Modifier.align(Alignment.End),
+            state = if (!isSaving && draft.toSet() != closures.toSet()) KitState.Ready else KitState.Disabled,
+        )
     }
 }
 

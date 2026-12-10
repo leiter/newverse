@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.buy.components
 
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,12 +12,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -100,22 +101,20 @@ fun PendingInvitationsCard(
                         ) {
                             val rejectLabel = stringResource(Res.string.a11y_invitation_reject_from, sellerName)
                             val acceptLabel = stringResource(Res.string.a11y_invitation_accept_from, sellerName)
-                            OutlinedButton(
-                                onClick = { onReject(invitation.id) },
+                            ActionButton(
+                                ActionButtonSpec("invitation-reject", stringResource(Res.string.invitation_reject), ButtonVariant.Secondary),
+                                { onReject(invitation.id) },
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .semantics { contentDescription = rejectLabel }
-                            ) {
-                                Text(stringResource(Res.string.invitation_reject))
-                            }
-                            Button(
-                                onClick = { onAccept(invitation.id) },
+                                                                .weight(1f)
+                                                                .semantics { contentDescription = rejectLabel },
+                            )
+                            ActionButton(
+                                ActionButtonSpec("invitation-accept", stringResource(Res.string.invitation_accept)),
+                                { onAccept(invitation.id) },
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .semantics { contentDescription = acceptLabel }
-                            ) {
-                                Text(stringResource(Res.string.invitation_accept))
-                            }
+                                                                .weight(1f)
+                                                                .semantics { contentDescription = acceptLabel },
+                            )
                         }
                     }
                 }

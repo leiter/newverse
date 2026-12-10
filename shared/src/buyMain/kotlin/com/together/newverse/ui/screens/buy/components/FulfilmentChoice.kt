@@ -2,6 +2,9 @@
 
 package com.together.newverse.ui.screens.buy.components
 
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.KitAction
 import com.together.newverse.ui.kit.InputKind
 import com.together.newverse.ui.kit.InputFieldSpec
@@ -14,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -144,8 +146,9 @@ internal fun FulfilmentChoice(
                     profileAddress.houseNumber != deliveryAddress.houseNumber)
 
             if (canFillFromProfile) {
-                TextButton(
-                    onClick = {
+                ActionButton(
+                    ActionButtonSpec("fulfilment-use-profile-address", stringResource(Res.string.fulfilment_use_profile_address), ButtonVariant.Text),
+                    {
                         // Street and number only: the profile holds no postcode or
                         // town, and the note belongs to this order.
                         onDeliveryAddressChange(
@@ -154,14 +157,13 @@ internal fun FulfilmentChoice(
                                 houseNumber = profileAddress.houseNumber
                             )
                         )
-                    }
-                ) {
-                    Text(stringResource(Res.string.fulfilment_use_profile_address))
-                }
+                    },
+                )
             } else if (canSaveToProfile) {
-                TextButton(onClick = onSaveAddressToProfile) {
-                    Text(stringResource(Res.string.fulfilment_save_to_profile))
-                }
+                ActionButton(
+                    ActionButtonSpec("fulfilment-save-to-profile", stringResource(Res.string.fulfilment_save_to_profile), ButtonVariant.Text),
+                    { onSaveAddressToProfile() },
+                )
             }
 
             // Said before the tap, not after it: a disabled button with no reason
@@ -249,13 +251,15 @@ private fun PickupTimeField(
         profilePickupTime != pickupTime
 
     if (canFillFromProfile) {
-        TextButton(onClick = { onChange(profilePickupTime) }) {
-            Text(stringResource(Res.string.fulfilment_use_profile_time))
-        }
+        ActionButton(
+            ActionButtonSpec("fulfilment-use-profile-time", stringResource(Res.string.fulfilment_use_profile_time), ButtonVariant.Text),
+            { onChange(profilePickupTime) },
+        )
     } else if (canSaveToProfile) {
-        TextButton(onClick = onSaveToProfile) {
-            Text(stringResource(Res.string.fulfilment_save_time_to_profile))
-        }
+        ActionButton(
+            ActionButtonSpec("fulfilment-save-time-to-profile", stringResource(Res.string.fulfilment_save_time_to_profile), ButtonVariant.Text),
+            { onSaveToProfile() },
+        )
     }
 }
 

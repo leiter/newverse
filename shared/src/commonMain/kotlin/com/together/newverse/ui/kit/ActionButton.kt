@@ -33,10 +33,11 @@ import org.jetbrains.compose.resources.stringResource
  * Primary: the one thing to do here, filled. Secondary: an alternative, outlined.
  * Text: a quiet way out (cancel, dismiss). Negative: something that cannot be undone,
  * filled in the error role. NegativeSecondary: offered beside a primary, outlined in
- * the error role.
+ * the error role. NegativeText: a quiet destructive way out, in the error role ("delete
+ * account" under a sign-out).
  */
 @Serializable
-enum class ButtonVariant { Primary, Secondary, Text, Negative, NegativeSecondary }
+enum class ButtonVariant { Primary, Secondary, Text, Negative, NegativeSecondary, NegativeText }
 
 @Serializable
 data class ActionButtonSpec(
@@ -82,7 +83,7 @@ fun ActionButton(
     }
     val interaction = remember { MutableInteractionSource() }
     val m = modifier
-        .focusRing(if (spec.variant == ButtonVariant.Text) ButtonDefaults.textShape else ButtonDefaults.shape, interaction)
+        .focusRing(if (spec.variant == ButtonVariant.Text || spec.variant == ButtonVariant.NegativeText) ButtonDefaults.textShape else ButtonDefaults.shape, interaction)
         .kitTag(ACTION_BUTTON, spec.id)
         .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
         // Polite while busy, so the change to "…, loading" is heard without moving to it.
@@ -106,6 +107,11 @@ fun ActionButton(
             content = content,
         )
         ButtonVariant.Text -> TextButton(onClick, m, enabled, interactionSource = interaction, content = content)
+        ButtonVariant.NegativeText -> TextButton(
+            onClick, m, enabled, interactionSource = interaction,
+            colors = ButtonDefaults.textButtonColors(contentColor = error),
+            content = content,
+        )
     }
 }
 

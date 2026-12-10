@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -71,13 +74,12 @@ fun PickDayScreen() {
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Button(
-            onClick = { /* TODO: Save delivery days */ },
+        ActionButton(
+            ActionButtonSpec("pick-day-save", stringResource(Res.string.pick_day_save)),
+            { /* TODO: Save delivery days */ },
             modifier = Modifier.fillMaxWidth(),
-            enabled = selectedDays.isNotEmpty()
-        ) {
-            Text(stringResource(Res.string.pick_day_save))
-        }
+            state = if (selectedDays.isNotEmpty()) KitState.Ready else KitState.Disabled,
+        )
     }
 }
 

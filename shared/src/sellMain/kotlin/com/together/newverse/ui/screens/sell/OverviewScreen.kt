@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.IconRef
 import com.together.newverse.ui.kit.IconActionSpec
 import com.together.newverse.ui.kit.IconAction
@@ -200,24 +201,16 @@ fun OverviewScreen(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // "Verfügbar" button
-                Button(
-                    onClick = { showAvailableDialog = true },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary
-                    )
-                ) {
-                    Text(stringResource(Res.string.overview_available))
-                }
+                ActionButton(
+                    ActionButtonSpec("set-available", stringResource(Res.string.overview_available)),
+                    { showAvailableDialog = true },
+                )
 
                 // "Nicht vorhanden" button
-                Button(
-                    onClick = { showUnavailableDialog = true },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error
-                    )
-                ) {
-                    Text(stringResource(Res.string.overview_not_available))
-                }
+                ActionButton(
+                    ActionButtonSpec("set-unavailable", stringResource(Res.string.overview_not_available), ButtonVariant.Negative),
+                    { showUnavailableDialog = true },
+                )
             }
         }
 
@@ -396,9 +389,10 @@ private fun ErrorContent(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
             )
-            Button(onClick = onRetry) {
-                Text(stringResource(Res.string.button_retry))
-            }
+            ActionButton(
+                ActionButtonSpec("button-retry", stringResource(Res.string.button_retry)),
+                { onRetry() },
+            )
         }
     }
 }
@@ -652,14 +646,16 @@ private fun SuccessContent(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
-                        Button(onClick = { onFilterChange(ProductFilter.ALL) }) {
-                            Text(stringResource(Res.string.overview_show_all_products))
-                        }
+                        ActionButton(
+                            ActionButtonSpec("overview-show-all-products", stringResource(Res.string.overview_show_all_products)),
+                            { onFilterChange(ProductFilter.ALL) },
+                        )
                     }
                     if (isFiltered) {
-                        TextButton(onClick = onResetFilters) {
-                            Text(stringResource(Res.string.overview_reset_filters))
-                        }
+                        ActionButton(
+                            ActionButtonSpec("overview-reset-filters", stringResource(Res.string.overview_reset_filters), ButtonVariant.Text),
+                            { onResetFilters() },
+                        )
                     }
                 }
             }

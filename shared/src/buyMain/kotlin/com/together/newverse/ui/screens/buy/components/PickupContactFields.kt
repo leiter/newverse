@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.buy.components
 
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.KitAction
 import com.together.newverse.ui.kit.InputKind
 import com.together.newverse.ui.kit.InputFieldSpec
@@ -9,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -118,13 +120,15 @@ internal fun PickupContactFields(
             pickupPhone.isNotBlank() && phoneUsable && profilePhone != pickupPhone
 
         if (canFillFromProfile) {
-            TextButton(onClick = { onPhoneChange(profilePhone) }) {
-                Text(stringResource(Res.string.pickup_contact_use_profile_phone))
-            }
+            ActionButton(
+                ActionButtonSpec("pickup-contact-use-profile-phone", stringResource(Res.string.pickup_contact_use_profile_phone), ButtonVariant.Text),
+                { onPhoneChange(profilePhone) },
+            )
         } else if (canSaveToProfile) {
-            TextButton(onClick = onSavePhoneToProfile) {
-                Text(stringResource(Res.string.pickup_contact_save_phone))
-            }
+            ActionButton(
+                ActionButtonSpec("pickup-contact-save-phone", stringResource(Res.string.pickup_contact_save_phone), ButtonVariant.Text),
+                { onSavePhoneToProfile() },
+            )
         }
     }
 }

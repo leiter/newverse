@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.KitAction
 import com.together.newverse.ui.kit.InputFieldSpec
 import com.together.newverse.ui.kit.InputField
@@ -18,12 +22,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -123,14 +125,17 @@ fun BrandEditorContent(state: BrandEditorState, onAction: (BrandEditorAction) ->
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Button(
-                onClick = { onAction(BrandEditorAction.Save) },
-                enabled = draft.canSave && !state.saving,
-            ) { Text(stringResource(Res.string.brand_editor_save)) }
+            ActionButton(
+                ActionButtonSpec("brand-editor-save", stringResource(Res.string.brand_editor_save)),
+                { onAction(BrandEditorAction.Save) },
+                state = if (draft.canSave && !state.saving) KitState.Ready else KitState.Disabled,
+            )
             if (state.stored) {
-                TextButton(onClick = { onAction(BrandEditorAction.ResetToBundled) }, enabled = !state.saving) {
-                    Text(stringResource(Res.string.brand_editor_reset))
-                }
+                ActionButton(
+                    ActionButtonSpec("brand-editor-reset", stringResource(Res.string.brand_editor_reset), ButtonVariant.Text),
+                    { onAction(BrandEditorAction.ResetToBundled) },
+                    state = if (state.saving) KitState.Disabled else KitState.Ready,
+                )
             }
             if (state.saving) CircularProgressIndicator(Modifier.size(24.dp))
         }

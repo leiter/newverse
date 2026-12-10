@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.IconRef
 import com.together.newverse.ui.kit.IconActionSpec
 import com.together.newverse.ui.kit.IconAction
@@ -17,8 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -156,10 +157,15 @@ private fun WalkInSaleContent(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }
             )
-            Button(onClick = onBook, enabled = !state.isSaving && state.lines.isNotEmpty()) {
-                if (state.isSaving) CircularProgressIndicator(modifier = Modifier.width(18.dp), strokeWidth = 2.dp)
-                else Text(stringResource(Res.string.walkin_book))
-            }
+            ActionButton(
+                ActionButtonSpec("walkin-book", stringResource(Res.string.walkin_book)),
+                { onBook() },
+                state = when {
+                    state.isSaving -> KitState.Loading
+                    state.lines.isEmpty() -> KitState.Disabled
+                    else -> KitState.Ready
+                },
+            )
         }
 
         state.message?.let { message ->

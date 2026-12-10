@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.common
 
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.IconRef
 import com.together.newverse.ui.kit.IconActionSpec
 import com.together.newverse.ui.kit.IconAction
@@ -351,12 +354,11 @@ fun RegisterScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            TextButton(
-                onClick = onNavigateToLogin,
-                enabled = !authState.isLoading
-            ) {
-                Text(stringResource(Res.string.register_sign_in_link))
-            }
+            ActionButton(
+                ActionButtonSpec("register-sign-in-link", stringResource(Res.string.register_sign_in_link), ButtonVariant.Text),
+                { onNavigateToLogin() },
+                state = if (authState.isLoading) KitState.Disabled else KitState.Ready,
+            )
         }
 
         // Error Message Display

@@ -952,7 +952,6 @@
     <string name="a11y_invitation_reject_from">Decline invitation from %1$s</string>
     <!-- Access status card -->
     <string name="a11y_access_id">Access ID: %1$s</string>
-    <string name="a11y_sending">sending</string>
     <!-- Spoken progress while an account dialog action is running -->
     <string name="a11y_deleting_account">Deleting account</string>
     <!-- Spoken progress on the sign-in / sign-up buttons -->

@@ -1,5 +1,8 @@
 package com.together.newverse.ui.components
 
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.KitTone
 import com.together.newverse.ui.kit.IconRef
 import com.together.newverse.ui.kit.IconActionSpec
@@ -20,7 +23,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -294,8 +296,9 @@ fun ChoicePickerPanel(
                             strokeWidth = 2.dp
                         )
                     } else {
-                        Button(
-                            onClick = {
+                        ActionButton(
+                            ActionButtonSpec("choice-send", stringResource(Res.string.choice_send)),
+                            {
                                 // Sent in the seller's own order, not in tap order:
                                 // the seller reading a column of answers should see
                                 // them lined up the way they wrote the question.
@@ -303,10 +306,8 @@ fun ChoicePickerPanel(
                                     onSend(options.filter { it in selected })
                                 }
                             },
-                            enabled = selected.isNotEmpty()
-                        ) {
-                            Text(stringResource(Res.string.choice_send))
-                        }
+                            state = if (selected.isNotEmpty()) KitState.Ready else KitState.Disabled,
+                        )
                     }
                 }
             }

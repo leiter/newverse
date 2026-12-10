@@ -1,5 +1,7 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.PriceRow
 import com.together.newverse.ui.state.toPriceRowSpec
 import com.together.newverse.ui.state.OrderStanding
@@ -18,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -133,9 +134,10 @@ fun OrderDetailScreen(
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
-                Button(onClick = onNavigateBack) {
-                    Text(stringResource(Res.string.back))
-                }
+                ActionButton(
+                    ActionButtonSpec("back", stringResource(Res.string.back)),
+                    { onNavigateBack() },
+                )
             }
         }
     }
@@ -298,17 +300,14 @@ private fun OrderDetailContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                else -> Button(
-                    onClick = onReuse,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = stringResource(
-                            if (isUpcoming) Res.string.order_history_action_edit
-                            else Res.string.order_history_action_reorder
+                else -> ActionButton(
+                            ActionButtonSpec("order-history-action-edit", stringResource(
+                                                    if (isUpcoming) Res.string.order_history_action_edit
+                                                    else Res.string.order_history_action_reorder
+                                                )),
+                            { onReuse() },
+                            modifier = Modifier.fillMaxWidth(),
                         )
-                    )
-                }
             }
         }
     }

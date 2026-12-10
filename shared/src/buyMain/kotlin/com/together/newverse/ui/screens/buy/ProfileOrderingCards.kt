@@ -33,22 +33,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -493,9 +489,16 @@ internal fun OrderReminderCard(
                         color = if (controlsEnabled) MaterialTheme.colorScheme.onSurface
                         else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                     )
-                    TextButton(onClick = { showTimePicker = true }, enabled = controlsEnabled) {
-                        Text(time, style = MaterialTheme.typography.bodyLarge)
-                    }
+                    ActionButton(
+                        ActionButtonSpec(
+                            "pick-time",
+                            time,
+                            ButtonVariant.Text,
+                            spokenLabel = "${stringResource(Res.string.order_reminder_time)}, $time",
+                        ),
+                        { showTimePicker = true },
+                        state = if (controlsEnabled) KitState.Ready else KitState.Disabled,
+                    )
                 }
 
                 Row(

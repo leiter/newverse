@@ -20,13 +20,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,12 +79,16 @@ fun PickupSection(
                 PickupStatus.Open -> {
                     Text(stringResource(Res.string.pickup_open_hint), style = MaterialTheme.typography.bodyMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = onStartConfirm, enabled = !state.isSaving) {
-                            Text(stringResource(Res.string.pickup_confirm))
-                        }
-                        OutlinedButton(onClick = onMarkNotPickedUp, enabled = !state.isSaving) {
-                            Text(stringResource(Res.string.pickup_mark_not_picked_up))
-                        }
+                        ActionButton(
+                            ActionButtonSpec("pickup-confirm", stringResource(Res.string.pickup_confirm)),
+                            { onStartConfirm() },
+                            state = if (state.isSaving) KitState.Disabled else KitState.Ready,
+                        )
+                        ActionButton(
+                            ActionButtonSpec("pickup-mark-not-picked-up", stringResource(Res.string.pickup_mark_not_picked_up), ButtonVariant.Secondary),
+                            { onMarkNotPickedUp() },
+                            state = if (state.isSaving) KitState.Disabled else KitState.Ready,
+                        )
                     }
                 }
 
@@ -100,16 +101,19 @@ fun PickupSection(
                         ),
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    OutlinedButton(onClick = { confirmCancel = true }, enabled = !state.isSaving) {
-                        Text(stringResource(Res.string.pickup_cancel_booking))
-                    }
+                    ActionButton(
+                        ActionButtonSpec("pickup-cancel-booking", stringResource(Res.string.pickup_cancel_booking), ButtonVariant.Secondary),
+                        { confirmCancel = true },
+                        state = if (state.isSaving) KitState.Disabled else KitState.Ready,
+                    )
                 }
 
                 PickupStatus.NotPickedUp -> {
                     Text(stringResource(Res.string.pickup_not_picked_up_info), style = MaterialTheme.typography.bodyMedium)
-                    TextButton(onClick = onUndoNotPickedUp) {
-                        Text(stringResource(Res.string.pickup_undo))
-                    }
+                    ActionButton(
+                        ActionButtonSpec("pickup-undo", stringResource(Res.string.pickup_undo), ButtonVariant.Text),
+                        { onUndoNotPickedUp() },
+                    )
                 }
 
                 PickupStatus.Unknown -> Text(

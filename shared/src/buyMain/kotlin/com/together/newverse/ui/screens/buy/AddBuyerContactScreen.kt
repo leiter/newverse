@@ -1,5 +1,10 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.ButtonVariant
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.KitAction
 import com.together.newverse.ui.kit.InputKind
 import com.together.newverse.ui.kit.InputFieldSpec
@@ -14,14 +19,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -107,15 +107,10 @@ fun AddBuyerContactScreen(
 
                     Spacer(Modifier.height(8.dp))
 
-                    OutlinedButton(
-                        onClick = {
-                            onPlatformAction(PlatformAction.ShareText(deepLink))
-                        }
-                    ) {
-                        Icon(Icons.Default.Share, contentDescription = null)
-                        Spacer(Modifier.padding(4.dp))
-                        Text(stringResource(Res.string.contacts_share))
-                    }
+                    ActionButton(
+                        ActionButtonSpec("share-link", stringResource(Res.string.contacts_share), ButtonVariant.Secondary, IconRef("share")),
+                        { onPlatformAction(PlatformAction.ShareText(deepLink)) },
+                    )
                 }
             }
 
@@ -148,18 +143,17 @@ fun AddBuyerContactScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
 
-                    Button(
-                        onClick = {
+                    ActionButton(
+                        ActionButtonSpec("contacts-add", stringResource(Res.string.contacts_add)),
+                        {
                             if (contactIdInput.isNotBlank()) {
                                 viewModel.addContact(contactIdInput.trim(), contactNameInput.trim())
                                 onNavigateBack()
                             }
                         },
-                        enabled = contactIdInput.isNotBlank(),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(Res.string.contacts_add))
-                    }
+                        modifier = Modifier.fillMaxWidth(),
+                        state = if (contactIdInput.isNotBlank()) KitState.Ready else KitState.Disabled,
+                    )
                 }
             }
         }

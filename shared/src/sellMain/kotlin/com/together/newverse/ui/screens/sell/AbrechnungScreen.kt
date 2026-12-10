@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.KitState
 import com.together.newverse.ui.kit.IconRef
 import com.together.newverse.ui.kit.IconActionSpec
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -38,7 +38,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -301,14 +300,11 @@ private fun PeriodView(
     Column(modifier = Modifier.fillMaxWidth()) {
         PeriodTypeRow(period, onPeriodTypeSelected)
         PeriodNavigator(period, canGoNext, onPreviousPeriod, onNextPeriod)
-        OutlinedButton(
-            onClick = onRecordWalkIn,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
-        ) {
-            Icon(Icons.Default.Add, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(Res.string.walkin_button))
-        }
+        ActionButton(
+            ActionButtonSpec("walkin", stringResource(Res.string.walkin_button), ButtonVariant.Secondary, IconRef("add")),
+            { onRecordWalkIn() },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        )
 
         when (periodSummary) {
             AsyncState.Initial, AsyncState.Loading -> LoadingBox()
@@ -396,9 +392,10 @@ private fun BookingRow(sale: Sale, isCancelled: Boolean, onCancelWalkIn: (Sale) 
             Column(horizontalAlignment = Alignment.End) {
                 Text("${Money.formatCents(sale.grossCents)} €", fontWeight = FontWeight.SemiBold)
                 if (sale.isWalkIn && !sale.isReversal && !isCancelled) {
-                    TextButton(onClick = { confirmCancel = true }) {
-                        Text(stringResource(Res.string.booking_cancel))
-                    }
+                    ActionButton(
+                        ActionButtonSpec("booking-cancel", stringResource(Res.string.booking_cancel), ButtonVariant.Text),
+                        { confirmCancel = true },
+                    )
                 }
             }
         }

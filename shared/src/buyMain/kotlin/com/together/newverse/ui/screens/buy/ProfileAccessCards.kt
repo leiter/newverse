@@ -1,5 +1,7 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.ButtonVariant
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.KitDialogSpec
@@ -25,10 +27,8 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -57,7 +57,6 @@ import com.together.newverse.util.formatString
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.a11y_access_id
 import newverse.shared.generated.resources.a11y_current_mode
-import newverse.shared.generated.resources.a11y_sending
 import newverse.shared.generated.resources.access_request_button
 import newverse.shared.generated.resources.access_status_approved
 import newverse.shared.generated.resources.access_status_blocked
@@ -245,26 +244,12 @@ internal fun AccessStatusCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     if (accessStatus == AccessStatus.NONE) {
-                        val sendingLabel = stringResource(Res.string.a11y_sending)
-                        Button(
-                            onClick = onRequestAccess,
-                            enabled = !isRequestingAccess,
-                            modifier = Modifier
-                                .weight(1f)
-                                .semantics {
-                                    if (isRequestingAccess) stateDescription = sendingLabel
-                                }
-                        ) {
-                            if (isRequestingAccess) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp,
-                                    color = MaterialTheme.colorScheme.onPrimary
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                            }
-                            Text(stringResource(Res.string.access_request_button))
-                        }
+                        ActionButton(
+                            ActionButtonSpec("request-access", stringResource(Res.string.access_request_button)),
+                            { onRequestAccess() },
+                            modifier = Modifier.weight(1f),
+                            state = if (isRequestingAccess) KitState.Loading else KitState.Ready,
+                        )
                     }
                     OutlinedButton(
                         onClick = onScanQrCode

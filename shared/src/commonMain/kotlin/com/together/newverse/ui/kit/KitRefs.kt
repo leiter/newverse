@@ -1,5 +1,7 @@
 package com.together.newverse.ui.kit
 
+import androidx.compose.material.icons.filled.Scale
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -85,6 +87,8 @@ object KitIcons {
             "list" to Icons.AutoMirrored.Filled.List,
             "favorite" to Icons.Default.Favorite,
             "favorite-border" to Icons.Default.FavoriteBorder,
+            "share" to Icons.Default.Share,
+            "scale" to Icons.Default.Scale,
         )
     }
 

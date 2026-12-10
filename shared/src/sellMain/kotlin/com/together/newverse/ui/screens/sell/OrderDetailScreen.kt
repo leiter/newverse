@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.PART_DISMISS
 import com.together.newverse.ui.kit.KitState
 import com.together.newverse.ui.kit.ButtonVariant
@@ -120,9 +121,10 @@ fun OrderDetailScreen(
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                     )
-                    Button(onClick = onNavigateBack) {
-                        Text(stringResource(Res.string.back))
-                    }
+                    ActionButton(
+                        ActionButtonSpec("back", stringResource(Res.string.back)),
+                        { onNavigateBack() },
+                    )
                 }
             }
         } else {

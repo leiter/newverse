@@ -1,5 +1,7 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.IconRef
 import com.together.newverse.ui.kit.IconActionSpec
 import com.together.newverse.ui.kit.IconAction
@@ -38,17 +40,14 @@ import coil3.compose.AsyncImage
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
@@ -472,31 +471,22 @@ fun CreateProductScreen(
             }
 
             // Action Buttons
-            Button(
-                onClick = { viewModel.saveProduct() },
+            ActionButton(
+                ActionButtonSpec(
+                    "save-product",
+                    if (articleId != null) stringResource(Res.string.button_update) else stringResource(Res.string.button_save),
+                ),
+                { viewModel.saveProduct() },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !isSubmitting
-            ) {
-                if (isSubmitting) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                    Spacer(Modifier.width(8.dp))
-                }
-                Text(
-                    if (articleId != null) stringResource(Res.string.button_update)
-                    else stringResource(Res.string.button_save)
-                )
-            }
+                state = if (isSubmitting) KitState.Loading else KitState.Ready,
+            )
 
-            OutlinedButton(
-                onClick = onNavigateBack,
+            ActionButton(
+                ActionButtonSpec("button-cancel", stringResource(Res.string.button_cancel), ButtonVariant.Secondary),
+                { onNavigateBack() },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !isSubmitting
-            ) {
-                Text(stringResource(Res.string.button_cancel))
-            }
+                state = if (isSubmitting) KitState.Disabled else KitState.Ready,
+            )
 
             // Only in edit mode -- a product being created has nothing to delete.
             //

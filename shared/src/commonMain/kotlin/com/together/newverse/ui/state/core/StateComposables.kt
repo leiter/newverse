@@ -1,5 +1,7 @@
 package com.together.newverse.ui.state.core
 
+import com.together.newverse.ui.kit.ActionButtonSpec
+import com.together.newverse.ui.kit.ActionButton
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -7,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -239,9 +240,10 @@ private fun DefaultErrorContent(
             )
             if (retryable && onRetry != null) {
                 Spacer(modifier = Modifier.height(16.dp))
-                Button(onClick = onRetry) {
-                    Text("Retry")
-                }
+                ActionButton(
+                    ActionButtonSpec("retry", "Retry"),
+                    { onRetry() },
+                )
             }
         }
     }
@@ -263,9 +265,10 @@ private fun DefaultAuthRequiredContent(onLogin: () -> Unit) {
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(16.dp))
-            Button(onClick = onLogin) {
-                Text("Log In")
-            }
+            ActionButton(
+                ActionButtonSpec("log-in", "Log In"),
+                { onLogin() },
+            )
         }
     }
 }
@@ -304,9 +307,10 @@ private fun DefaultErrorBanner(
                 color = MaterialTheme.colorScheme.error
             )
             if (retryable && onRetry != null) {
-                Button(onClick = onRetry) {
-                    Text("Retry")
-                }
+                ActionButton(
+                    ActionButtonSpec("retry-2", "Retry"),
+                    { onRetry() },
+                )
             }
         }
     }
