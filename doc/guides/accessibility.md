@@ -87,8 +87,11 @@ iOS reads differently from Android in two places, and both are handled once:
   (`ui/a11y`) for a summary whose children are only text; it clears them. Kit buttons
   silence their own label when they have a description (`spokenLabel`,
   `disabledReason`, loading).
-- **A filled text field.** VoiceOver loses the floating label and says only the value.
-  `fieldName(label, value)` names it, on iOS only; `InputField` does it itself.
+- **A text field's name.** VoiceOver takes a Material field's floating label only
+  sometimes: a filled field that was never focused says just its value, a focused one
+  says the label too. `fieldName(label)` on the field and `fieldLabel()` on its label
+  text give one name either way. Both are iOS only; on Android they do nothing.
+  `InputField` does this itself.
 
 Focus: `ActionButton`, a clickable `KitCard` and `ProductRow` draw a ring in the
 primary colour while they hold focus (`Modifier.focusRing`), so a keyboard, switch or
