@@ -9,6 +9,7 @@ at any time on the two test devices (CLAUDE.md, "Test Devices and Accounts").
 |------|-----|---------------|
 | `buy/home.yaml` | buy, iOS simulator | market question, hero, filter chips, search and clear, a grid tile into the hero |
 | `buy/order.yaml` | buy, iOS simulator | an amount into the basket, pickup date, up to the order confirmation (not placed) |
+| `buy/seller-frame.yaml` | buy, iOS simulator | the seller's rows in the bar (`published` scenario): announcement closed to an icon and back, the message box under it, the choice panel, two links in a menu |
 | `sell/stock.yaml` | sell, Android emulator | overview figures, stock filter chips, the intake dialog (cancelled) |
 
 ```bash

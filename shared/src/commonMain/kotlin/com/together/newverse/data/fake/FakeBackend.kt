@@ -1,5 +1,8 @@
 package com.together.newverse.data.fake
 
+import com.together.newverse.domain.model.ActionLocation
+import com.together.newverse.domain.model.ActionKind
+import com.together.newverse.domain.model.SellerUiAction
 import com.together.newverse.domain.model.AccessStatus
 import com.together.newverse.domain.model.SellerArticle
 import com.together.newverse.domain.repository.StoredDocument
@@ -33,6 +36,14 @@ enum class FakeScenario(val key: String) {
      * to Firebase.
      */
     THEMED("themed"),
+
+    /**
+     * [SAMPLE] with the seller's published rows in the buyer's bar
+     * ([FakeBackend.PUBLISHED_ROWS]): a home announcement, a home message box under
+     * it, a choice picker and two links (so they fold into a menu). Shows the bar's
+     * frame (`TopBarFrame`) without publishing anything to Firebase.
+     */
+    PUBLISHED("published"),
 
     /**
      * Seeded from an RTDB export instead of [TestData] ([SnapshotImport]): a
@@ -91,6 +102,24 @@ class FakeBackend private constructor(val scenario: FakeScenario) {
         /** The [FakeScenario.THEMED] brand name. */
         const val THEMED_NAME = "Probehof"
 
+        /** What [FakeScenario.PUBLISHED] has the seller publish. */
+        val PUBLISHED_ROWS: List<SellerUiAction> = listOf(
+            SellerUiAction(
+                id = "fake-announcement", kind = ActionKind.ANNOUNCE,
+                value = "Diese Woche: erster Spargel vom Hof", location = ActionLocation.TOPBAR_HOME_TITLE,
+            ),
+            SellerUiAction(
+                id = "fake-wishbox", kind = ActionKind.QUICK_MESSAGE,
+                value = "Was soll nächste Woche dabei sein?", location = ActionLocation.TOPBAR_HOME_INPUT,
+            ),
+            SellerUiAction(
+                id = "fake-choice", kind = ActionKind.CHOICE, value = "Welche Äpfel magst du?",
+                location = ActionLocation.TOPBAR_HOME_CHOICE, options = listOf("Elstar", "Boskoop", "Topaz"),
+            ),
+            SellerUiAction(id = "fake-link-1", label = "Wünsche", value = "example.org/wuensche", location = ActionLocation.TOPBAR_HOME),
+            SellerUiAction(id = "fake-link-2", label = "Rezepte", value = "example.org/rezepte", location = ActionLocation.TOPBAR_HOME),
+        )
+
         /**
          * @param sellerId the seller this build is bound to, so the buy app finds
          *   the scenario's catalogue where it looks for it.
@@ -136,6 +165,8 @@ class FakeBackend private constructor(val scenario: FakeScenario) {
         }
 
         if (scenario == FakeScenario.COLD_START) return
+
+        if (scenario == FakeScenario.PUBLISHED) uiActions.seed(sellerId, *PUBLISHED_ROWS.toTypedArray())
 
         val orders = TestData.sampleOrders.map { order ->
             order.copy(

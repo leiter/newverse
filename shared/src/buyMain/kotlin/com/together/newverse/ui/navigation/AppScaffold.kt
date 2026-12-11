@@ -66,6 +66,10 @@ import androidx.navigation.compose.rememberNavController
 import com.together.newverse.domain.model.ActionLocation
 import com.together.newverse.domain.model.SellerContact
 import com.together.newverse.domain.model.SellerUiAction
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.IntentKind
+import com.together.newverse.ui.navigation.frame.topBarFrame
+import com.together.newverse.ui.navigation.frame.TopBarFrameActions
 import com.together.newverse.domain.repository.BasketRepository
 import com.together.newverse.ui.adaptive.LocalWindowWidthClass
 import com.together.newverse.ui.adaptive.ProvideWindowWidthClass
@@ -436,28 +440,34 @@ private fun AppScaffoldContent(
         baseTitle
     } ?: defaultAppName
 
-    // The seller's published announcement for the home title, if there is one this
-    // buyer has not already closed. Resolved here rather than in the title slot so
-    // the check reads beside the title it replaces.
-    val homeAnnouncement = if (currentRoute == NavRoutes.Home.route) {
-        appState.homeTitleAnnouncement
-    } else {
-        null
-    }
-
-    // The seller's message box for this screen, if there is one this buyer has not
-    // closed. Resolved beside the announcement because the two compete for the same
-    // slot on the home screen, and the tie has to be broken somewhere visible:
-    // **the announcement wins.** A sentence the seller is telling every buyer is
-    // worth more than a question only some will answer, and the box comes back the
-    // moment the announcement is read and closed.
-    val titlePrompt = when (currentRoute) {
-        NavRoutes.Home.route ->
-            if (homeAnnouncement != null) null
-            else appState.titlePromptFor(ActionLocation.TOPBAR_HOME_INPUT)
-        NavRoutes.Buy.Profile.route ->
-            appState.titlePromptFor(ActionLocation.TOPBAR_PROFILE_INPUT)
-        else -> null
+    // What the seller fills in the bar on this screen, and which row wins the title:
+    // `topBarFrame` holds those rules, tested (TopBarFrameTest).
+    val frame = appState.topBarFrame(currentRoute, isBasketScreen, displayTitle)
+    val uriHandler = LocalUriHandler.current
+    val onFrameAction: (KitAction) -> Unit = { action ->
+        when (val intent = frame.intentFor(action)) {
+            null -> Unit
+            else -> when (intent.kind) {
+                IntentKind.OPEN_URL -> {
+                    intent.toUri()?.let(uriHandler::openUri)
+                    // Every tap is reported; only a row the seller marked hide-on-action
+                    // actually goes.
+                    appState.sellerUiActions.firstOrNull { it.id == action.id }?.let {
+                        viewModel.dispatch(BuyUiAction.NotePublishedActionUsed(it))
+                    }
+                }
+                IntentKind.EXPAND -> ActionLocation.fromStored(intent.value)?.let {
+                    viewModel.dispatch(BuyUiAction.ExpandRow(it))
+                }
+                IntentKind.DISMISS -> ActionLocation.fromStored(intent.value)?.let { slot ->
+                    // Captured before the dispatch: once the row is hidden the slot
+                    // resolves to nothing, and the undo needs the key.
+                    pendingRowUndo = appState.collapsedRowFor(slot)?.dismissalKey
+                    viewModel.dispatch(BuyUiAction.DismissRow(slot))
+                }
+                IntentKind.OPEN_PANEL -> openChoice = ActionLocation.fromStored(intent.value)
+            }
+        }
     }
 
     // Answers ticked but not sent, parked outside the panel that opens and closes
@@ -591,21 +601,10 @@ private fun AppScaffoldContent(
                 title = {
                     // Which of the four things the slot is showing. Computed as a
                     // value so AnimatedContent can tell one from another; the bodies
-                    // below read it rather than the outer `titlePrompt` and
-                    // `homeAnnouncement`, so the outgoing half of a transition keeps
-                    // drawing what it was drawing instead of the thing replacing it.
-                    val titleSlot: TopBarTitleSlot = when {
-                        isBasketScreen -> TopBarTitleSlot.Basket
-                        titlePrompt != null ->
-                            TopBarTitleSlot.Prompt(
-                                location = titlePrompt.location,
-                                question = titlePrompt.value,
-                                draftKey = titlePrompt.dismissalKey
-                            )
-                        homeAnnouncement != null ->
-                            TopBarTitleSlot.Announcement(homeAnnouncement.value)
-                        else -> TopBarTitleSlot.Plain(displayTitle)
-                    }
+                    // below read the slot rather than the current frame, so the outgoing
+                    // half of a transition keeps drawing what it was drawing instead of
+                    // the thing replacing it.
+                    val titleSlot: TopBarTitleSlot = frame.title
 
                     AnimatedContent(
                         targetState = titleSlot,
@@ -732,172 +731,11 @@ private fun AppScaffoldContent(
                             { navController.navigate(NavRoutes.Buy.BuyerContacts.route) { launchSingleTop = true } },
                         )
                     }
-                    // Rows this buyer has collapsed, as the icons they left behind.
-                    //
-                    // The reason closing is worth having at all now: it used to be
-                    // permanent, so a × caught by accident lost that announcement
-                    // until the seller reworded it. The icon is the way back.
-                    //
-                    // Drawn for the slots this screen owns, which on home is both the
-                    // announcement and the wishbox -- they contend for one title, so
-                    // collapsing the announcement is also how a buyer reaches the
-                    // question underneath it.
-                    val collapsibleSlots = when (currentRoute) {
-                        NavRoutes.Home.route -> listOf(
-                            ActionLocation.TOPBAR_HOME_TITLE,
-                            ActionLocation.TOPBAR_HOME_INPUT
-                        )
-                        NavRoutes.Buy.Profile.route -> listOf(ActionLocation.TOPBAR_PROFILE_INPUT)
-                        else -> emptyList()
-                    }
-                    collapsibleSlots.forEach { slot ->
-                        val collapsed = appState.collapsedRowFor(slot)
-                        if (collapsed != null) {
-                            val expandLabel = stringResource(Res.string.collapsed_row_expand)
-                            val dismissLabel = stringResource(Res.string.collapsed_row_hint)
-                            // A Box with combinedClickable rather than an IconButton,
-                            // which has no long-press. Sized and shaped to match the
-                            // bar's other icons so the odd one out is not the one with
-                            // the extra gesture.
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
-                                    .combinedClickable(
-                                        onClick = {
-                                            viewModel.dispatch(BuyUiAction.ExpandRow(slot))
-                                        },
-                                        onLongClick = {
-                                            // Captured before the dispatch: once the
-                                            // row is hidden the slot resolves to
-                                            // nothing, and the undo needs the key.
-                                            pendingRowUndo = collapsed.dismissalKey
-                                            viewModel.dispatch(BuyUiAction.DismissRow(slot))
-                                        },
-                                        // Both gestures named, because an icon with a
-                                        // second meaning a reader cannot hear has one
-                                        // meaning.
-                                        onClickLabel = expandLabel,
-                                        onLongClickLabel = dismissLabel
-                                    )
-                                    .semantics {
-                                        contentDescription = expandLabel
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = collapsed.effectiveIcon.vector(),
-                                    // What tapping it does, not what it depicts: the
-                                    // seller may have chosen the drawing, and a
-                                    // reader needs the behaviour.
-                                    contentDescription = null,
-                                    tint = topBarColors.content
-                                )
-                            }
-                        }
-                    }
-
-                    // The seller's choice picker for this screen: a question mark
-                    // that opens a panel over the content.
-                    //
-                    // An icon rather than the title slot, which is what lets a picker
-                    // and an announcement both be published -- they are not competing
-                    // for the same row. Drawn inboard of the app's own icons for the
-                    // reason the published buttons below are.
-                    val choiceSlot = when (currentRoute) {
-                        NavRoutes.Home.route -> ActionLocation.TOPBAR_HOME_CHOICE
-                        NavRoutes.Buy.Profile.route -> ActionLocation.TOPBAR_PROFILE_CHOICE
-                        else -> null
-                    }
-                    val choicePicker = choiceSlot?.let { appState.choicePickerFor(it) }
-                    if (choiceSlot != null && choicePicker != null) {
-                        ChoicePickerIcon(
-                            onClick = { openChoice = choiceSlot },
-                            // The seller's icon, or the kind's. An icon this version
-                            // does not know has already become the default by here,
-                            // rather than taking the picker away.
-                            icon = choicePicker.effectiveIcon.vector()
-                        )
-                    }
-
-                    // Buttons the seller published for this screen.
-                    //
-                    // Drawn before the fixed actions so the app's own affordances keep
-                    // the outer edge: a seller adding a link must not shift the icons a
-                    // buyer has learned the position of.
-                    //
-                    // A single action is its own labelled button, because the label is
-                    // the whole point — "Wünsche" says what an icon could not. More
-                    // than one collapses into a menu rather than eating the title.
-                    // `doc/guides/seller-ui-actions.md`.
-                    val publishedActions = when (currentRoute) {
-                        NavRoutes.Home.route -> appState.topBarActionsFor(ActionLocation.TOPBAR_HOME)
-                        NavRoutes.Buy.Profile.route -> appState.topBarActionsFor(ActionLocation.TOPBAR_PROFILE)
-                        else -> emptyList()
-                    }
-                    // Animated rather than simply present: a seller publishes while
-                    // the buyer is looking at the screen, and a button that blinks into
-                    // existence under a moving finger is a tap on something that was not
-                    // there. The empty case is a state of its own so withdrawal animates
-                    // too -- the list the body reads is the one that state carries, so
-                    // the outgoing half keeps drawing the button being taken away.
-                    val actionUriHandler = LocalUriHandler.current
-                    AnimatedContent(
-                        targetState = publishedActions,
-                        transitionSpec = { topBarActionTransition() },
-                        label = "publishedActions"
-                    ) { actions ->
-                        when {
-                            // Nothing published, or the last row withdrawn: an empty
-                            // body so the outgoing button still has something to
-                            // animate out of.
-                            actions.isEmpty() -> Unit
-
-                            actions.size == 1 -> {
-                                val action = actions.first()
-                                TextButton(onClick = {
-                                    actionUriHandler.openUri(action.toUri())
-                                    // Every tap is reported; only a row the seller marked
-                                    // hide-on-action actually goes.
-                                    viewModel.dispatch(
-                                        BuyUiAction.NotePublishedActionUsed(action)
-                                    )
-                                }) {
-                                    Text(
-                                        text = action.label,
-                                        color = topBarColors.content
-                                    )
-                                }
-                            }
-
-                            else -> {
-                                var showActionMenu by remember { mutableStateOf(false) }
-                                Box {
-                                    IconAction(
-                                        IconActionSpec("seller-actions", IconRef("more"), stringResource(Res.string.a11y_seller_actions)),
-                                        { showActionMenu = true },
-                                    )
-                                    DropdownMenu(
-                                        expanded = showActionMenu,
-                                        onDismissRequest = { showActionMenu = false }
-                                    ) {
-                                        actions.forEach { action ->
-                                            DropdownMenuItem(
-                                                text = { Text(action.label) },
-                                                onClick = {
-                                                    actionUriHandler.openUri(action.toUri())
-                                                    viewModel.dispatch(
-                                                        BuyUiAction.NotePublishedActionUsed(action)
-                                                    )
-                                                    showActionMenu = false
-                                                }
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    // The seller's items: collapsed rows, the choice icon, published
+                    // buttons. Drawn before the brand seat so the app's own affordances
+                    // keep the outer edge.
+                    TopBarFrameActions(frame, onFrameAction)
+                    val actionUriHandler = uriHandler
 
                     // The seller's own contact channels used to sit here as a second
                     // icon — a person glyph beside the brand mark, both of them meaning

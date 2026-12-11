@@ -114,7 +114,20 @@ before any seller publishes anything — rather than
 carrying a free-form surface and screen pair. A typo in `"topbar,profileScreen"`
 either renders nowhere and looks like data loss, or renders everywhere; an unknown
 enum name is skipped and the row is simply not shown. The enum→route mapping lives in
-`AppScaffold`, not in the model: a domain type has no business knowing `NavRoutes`.
+the app frame (`ui/navigation/frame/TopBarFrame.kt`, buy flavor), not in the model: a
+domain type has no business knowing `NavRoutes`.
+
+Since 2026-12-11 the bar is drawn from a `TopBarFrame`: `BuyAppState.topBarFrame(route,
+…)` projects the published rows onto the slots the route owns (the title, the
+collapsed-row icons, the choice icon, the published buttons), and every rule about
+which row wins a slot is there and tested (`TopBarFrameTest`). `TopBarFrameActions`
+only draws the frame and reports taps as `KitAction`s; each carries a closed
+`KitIntent` (`OPEN_URL`, `EXPAND`, `DISMISS`, `OPEN_PANEL`), and `AppScaffold` maps
+them to `BuyUiAction`s in one `when`. A button's address is the intent's value without
+a scheme; `KitIntent.toUri()` adds the scheme from the kind. The fake scenario
+`published` puts one of everything in the bar, and `maestro/buy/seller-frame.yaml`
+walks it. Tags: `FrameItem/{row id}`, `FrameItem/collapsed-{slot}`,
+`FrameItem/choice-{slot}`.
 
 In the top bar itself:
 

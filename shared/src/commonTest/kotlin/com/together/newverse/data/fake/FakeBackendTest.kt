@@ -66,4 +66,11 @@ class FakeBackendTest {
         assertEquals(FakeBackend.THEMED_NAME, identity.value.displayName)
         assertEquals(FakeBackend.BUYER_ID, backend.auth.getCurrentUserId())
     }
+
+    @Test
+    fun publishedScenarioPutsTheSellerRowsInTheBar() = kotlinx.coroutines.test.runTest {
+        val backend = FakeBackend.build(FakeScenario.PUBLISHED, seller, asSeller = false)
+        assertEquals(FakeBackend.PUBLISHED_ROWS, backend.uiActions.observeActions(seller).first())
+        assertEquals(FakeScenario.PUBLISHED, FakeScenario.of("published"))
+    }
 }

@@ -105,6 +105,7 @@ carries a red **FAKE · scenario** label (`ui/debug/FakeBackendFrame.kt`, test t
 | `sample` (default) | `TestData` catalogue and markets under the build's seller; the buy app signed in as an approved buyer with past orders, the sell app as the seller |
 | `cold-start` | Catalogue and markets only; nobody signed in |
 | `themed` | `sample` under a second brand: the theme's green turned blue, the name "Probehof" |
+| `published` | `sample` with the seller's rows in the buyer's bar: an announcement, a message box, a choice picker, two links |
 | *(snapshot)* | Not a scenario key: `snapshot <file>` replays an RTDB export; see below |
 
 ```bash

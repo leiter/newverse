@@ -1,0 +1,62 @@
+# The seller's published rows in the buyer's bar (the app frame, TopBarFrame), in
+# the fake "published" scenario: an announcement, a message box under it, a choice
+# picker and two links folded into a menu. Writes nothing anywhere.
+#   maestro --device <sim-udid> test maestro/buy/seller-frame.yaml
+appId: com.together.buy
+---
+- launchApp:
+    stopApp: true
+    arguments:
+      "-backend": fake
+      "-scenario": published
+- extendedWaitUntil:
+    visible:
+      id: "KitDialog/market-choice"
+    timeout: 20000
+    optional: true
+- tapOn:
+    id: "ActionButton/choose"
+    optional: true
+
+# The announcement holds the title; closing it collapses it to an icon and lets the
+# message box under it take the title.
+- extendedWaitUntil:
+    visible:
+      id: "IconAction/announcement-dismiss"
+    timeout: 20000
+- tapOn:
+    id: "IconAction/announcement-dismiss"
+- extendedWaitUntil:
+    visible:
+      id: "FrameItem/collapsed-TOPBAR_HOME_TITLE"
+    timeout: 5000
+- assertVisible:
+    id: "IconAction/quick-message-dismiss"
+
+# The icon brings the announcement back.
+- tapOn:
+    id: "FrameItem/collapsed-TOPBAR_HOME_TITLE"
+- extendedWaitUntil:
+    visible:
+      id: "IconAction/announcement-dismiss"
+    timeout: 5000
+- assertNotVisible:
+    id: "FrameItem/collapsed-TOPBAR_HOME_TITLE"
+
+# The choice picker opens its panel and closes again.
+- tapOn:
+    id: "FrameItem/choice-TOPBAR_HOME_CHOICE"
+- extendedWaitUntil:
+    visible:
+      id: "IconAction/choice-close"
+    timeout: 5000
+- tapOn:
+    id: "IconAction/choice-close"
+
+# Two links fold into a menu, each item tagged with its row id.
+- tapOn:
+    id: "IconAction/seller-actions"
+- assertVisible:
+    id: "FrameItem/fake-link-1"
+- assertVisible:
+    id: "FrameItem/fake-link-2"
