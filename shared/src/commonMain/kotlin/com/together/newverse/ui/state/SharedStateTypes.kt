@@ -1,5 +1,9 @@
 package com.together.newverse.ui.state
 
+import com.together.newverse.domain.model.orBundled
+import com.together.newverse.domain.model.SectionKind
+import com.together.newverse.domain.model.FeedSection
+import com.together.newverse.domain.model.ScreenSpec
 import com.together.newverse.domain.model.Article
 import com.together.newverse.domain.model.MarketPricing
 import com.together.newverse.domain.model.ResolvedPrice
@@ -763,8 +767,27 @@ data class MainScreenState(
      * `activePricing` on the way to the screen, so none of the many writers that
      * `copy()` this state can leave it behind.
      */
-    val pricing: MarketPricing = MarketPricing.NONE
+    val pricing: MarketPricing = MarketPricing.NONE,
+    /** The seller's composed home (`ScreenSpec`), or null for the bundled one. Derived like [pricing]. */
+    val homeSpec: ScreenSpec? = null,
+    /** Who is looking, for sections the seller narrowed to an audience. Derived like [pricing]. */
+    val isApproved: Boolean = false,
+    val isDemo: Boolean = false,
 ) : ScreenState {
+
+    /** Whether the buyer is narrowing the catalogue: then the feed is the catalogue alone. */
+    val isNarrowing: Boolean get() = searchQuery.isNotBlank() || !filterState.isUnfiltered
+
+    /**
+     * The feed's sections for this buyer, in the seller's order: the composed home, or
+     * [bundled] when there is none or it cannot be drawn. While the buyer narrows the
+     * catalogue, the catalogue alone: that is where their search lands, and a row of
+     * picks above it would not obey it.
+     */
+    fun feedSections(bundled: ScreenSpec): List<FeedSection> =
+        homeSpec.orBundled(bundled)
+            .sectionsFor(isApproved, isDemo)
+            .filter { !isNarrowing || it.sectionKind == SectionKind.CATALOGUE }
 
     /**
      * What [article] costs here, and why.

@@ -63,7 +63,8 @@ val appModule = module {
             marketRepository = getOrNull(),
             sellerUiActionRepository = getOrNull(),
             announcementDismissalStorage = getOrNull(),
-            sellerInboxRepository = getOrNull()
+            sellerInboxRepository = getOrNull(),
+            homeScreenSource = getOrNull()
         )
     }
 

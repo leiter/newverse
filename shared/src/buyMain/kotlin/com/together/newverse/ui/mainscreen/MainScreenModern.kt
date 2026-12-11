@@ -1,5 +1,16 @@
 package com.together.newverse.ui.mainscreen
 
+import androidx.compose.ui.semantics.heading
+import com.together.newverse.ui.theme.AppTheme
+import com.together.newverse.ui.kit.CardTone
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.KitCard
+import com.together.newverse.domain.model.Article
+import com.together.newverse.domain.model.products
+import com.together.newverse.domain.model.orBundled
+import com.together.newverse.domain.model.FeedSection
+import com.together.newverse.domain.model.SectionKind
+import com.together.newverse.domain.model.ScreenSpec
 import com.together.newverse.ui.kit.SectionHeader
 import com.together.newverse.ui.kit.SectionHeaderSpec
 import com.together.newverse.ui.kit.StateKind
@@ -133,6 +144,26 @@ private fun MainScreenModernContent(
     // Nor can the two fight once both run: folding moves the field *up*, which only makes
     // the pan's hiddenToPart more negative, so it stays at zero.
 
+    // The seller's home, or today's when they composed none or it cannot be drawn.
+    // While the buyer searches or filters, the feed is the catalogue alone: that is
+    // where their narrowing lands, and a "Neu im Sortiment" row above it would not obey it.
+    val bundledHome = ScreenSpec.bundledHome(
+        stringResource(Res.string.main_section_fresh_title),
+        stringResource(Res.string.main_section_fresh_subtitle),
+    )
+    val home = state.homeSpec.orBundled(bundledHome)
+    val sections = state.feedSections(bundledHome)
+
+    // Picking a card loads it into the hero, which is folded away while the field holds
+    // focus -- in either layout. So the field has to let go first, or the card the buyer
+    // just chose stays hidden; and the fold is ended here rather than left to the blur,
+    // since on a tablet the field may keep focus through this.
+    val onPick: (Article) -> Unit = { product ->
+        focusManager.clearFocus()
+        isSearching = false
+        onAction(BuyMainScreenAction.SelectArticle(product))
+    }
+
     val widthClass = LocalWindowWidthClass.current
 
     // Two product columns on phones, three on tablets (feed width is capped below)
@@ -220,7 +251,7 @@ private fun MainScreenModernContent(
                                 verticalAlignment = Alignment.Top,
                             ) {
                                 AnimatedVisibility(
-                                    visible = !isSearching,
+                                    visible = !isSearching && home.showHero,
                                     enter = expandHorizontally() + fadeIn(),
                                     exit = shrinkHorizontally() + fadeOut(),
                                 ) {
@@ -247,7 +278,7 @@ private fun MainScreenModernContent(
                         }
                     } else {
                         AnimatedVisibility(
-                            visible = !isSearching,
+                            visible = !isSearching && home.showHero,
                             enter = expandVertically() + fadeIn(),
                             exit = shrinkVertically() + fadeOut(),
                         ) {
@@ -283,88 +314,76 @@ private fun MainScreenModernContent(
                     ),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Section Header
-                    item {
-                        SectionHeader(
-                            SectionHeaderSpec(
-                                id = "fresh",
-                                title = stringResource(Res.string.main_section_fresh_title),
-                                subtitle = stringResource(Res.string.main_section_fresh_subtitle),
-                            )
-                        )
-                    }
+                    // The feed, in the seller's order (ScreenSpec). The catalogue keeps
+                    // everything it had: loading, error, no results, the whole grid.
+                    // No item keys: with keys, sections arriving above the catalogue (the
+                    // composed home landing after the first frame) were inserted above
+                    // the keyed header the list held on to, out of view.
+                    sections.forEach { section ->
+                        when (section.sectionKind) {
+                            SectionKind.CATALOGUE -> {
+                                item {
+                                    SectionHeader(SectionHeaderSpec(id = section.id, title = section.title, subtitle = section.subtitle.ifBlank { null }))
+                                }
 
-                    // Show loading skeleton
-                    if (state.isLoading && products.isEmpty()) {
-                        // Show skeleton product grid (3 rows)
-                        items(3) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                repeat(productColumns) {
-                                    ProductCardSkeleton(modifier = Modifier.weight(1f))
+                                // Show loading skeleton
+                                if (state.isLoading && products.isEmpty()) {
+                                    items(3) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                        ) {
+                                            repeat(productColumns) {
+                                                ProductCardSkeleton(modifier = Modifier.weight(1f))
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if (state.error != null) {
+                                    item {
+                                        StateView(
+                                            spec = state.error.toStateViewSpec("catalogue"),
+                                            onAction = { onAction(BuyMainScreenAction.Refresh) },
+                                        )
+                                    }
+                                }
+
+                                // No results state when search query returns empty
+                                if (!state.isLoading && products.isEmpty() && state.searchQuery.isNotEmpty()) {
+                                    item {
+                                        StateView(
+                                            spec = StateViewSpec(
+                                                id = "search",
+                                                kind = StateKind.Empty,
+                                                title = stringResource(Res.string.products_search_no_results),
+                                            ),
+                                            onAction = {},
+                                        )
+                                    }
+                                }
+
+                                items(products.chunked(productColumns)) { productRow ->
+                                    ProductGridRow(productRow, productColumns, state, onPick, onNavigateToProductDetail)
                                 }
                             }
-                        }
-                    }
 
-                    if (state.error != null) {
-                        item {
-                            StateView(
-                                spec = state.error.toStateViewSpec("catalogue"),
-                                onAction = { onAction(BuyMainScreenAction.Refresh) },
-                            )
-                        }
-                    }
-
-                    // No results state when search query returns empty
-                    if (!state.isLoading && products.isEmpty() && state.searchQuery.isNotEmpty()) {
-                        item {
-                            StateView(
-                                spec = StateViewSpec(
-                                    id = "search",
-                                    kind = StateKind.Empty,
-                                    title = stringResource(Res.string.products_search_no_results),
-                                ),
-                                onAction = {},
-                            )
-                        }
-                    }
-
-                    // Product Grid
-                    items(products.chunked(productColumns)) { productRow ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            productRow.forEach { product ->
-                                ModernProductCard(
-                                    product = product,
-                                    price = state.priceOf(product),
-                                    modifier = Modifier.weight(1f),
-                                    onClick = {
-                                        // Picking a card loads it into the hero, which
-                                        // is folded away while the field holds focus --
-                                        // in either layout. So the field has to let go
-                                        // first, or the card the buyer just chose stays
-                                        // hidden.
-                                        focusManager.clearFocus()
-                                        // Not left to the blur: on a tablet the field
-                                        // may keep focus through this, and the card the
-                                        // buyer just picked has to be on screen.
-                                        isSearching = false
-                                        onAction(BuyMainScreenAction.SelectArticle(product))
-                                    },
-                                    onNavigateToDetail = {
-                                        onNavigateToProductDetail(product.id)
-                                    },
-                                )
+                            SectionKind.PRODUCTS -> {
+                                // A section with nothing on sale is not drawn at all.
+                                val picks = section.products(state.articles, state.favouriteArticles)
+                                if (picks.isNotEmpty()) {
+                                    item {
+                                        SectionHeader(SectionHeaderSpec(id = section.id, title = section.title, subtitle = section.subtitle.ifBlank { null }))
+                                    }
+                                    items(picks.chunked(productColumns)) { productRow ->
+                                        ProductGridRow(productRow, productColumns, state, onPick, onNavigateToProductDetail)
+                                    }
+                                }
                             }
-                            // Fill the last row with empty boxes so cards keep their width
-                            repeat(productColumns - productRow.size) {
-                                Box(modifier = Modifier.weight(1f))
-                            }
+
+                            SectionKind.NOTICE -> item { NoticeCard(section) }
+
+                            null -> Unit
                         }
                     }
                 }
@@ -376,6 +395,47 @@ private fun MainScreenModernContent(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter)
         )
+    }
+}
+
+/** One row of the product grid; the last row is filled with empty boxes so cards keep their width. */
+@Composable
+private fun ProductGridRow(
+    productRow: List<Article>,
+    columns: Int,
+    state: MainScreenState,
+    onPick: (Article) -> Unit,
+    onNavigateToProductDetail: (String) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.spacing.m)
+    ) {
+        productRow.forEach { product ->
+            ModernProductCard(
+                product = product,
+                price = state.priceOf(product),
+                modifier = Modifier.weight(1f),
+                onClick = { onPick(product) },
+                onNavigateToDetail = { onNavigateToProductDetail(product.id) },
+            )
+        }
+        repeat(columns - productRow.size) {
+            Box(modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+/** A seller's note in the feed: its heading, then the sentences. */
+@Composable
+private fun NoticeCard(section: FeedSection) {
+    KitCard(KitCardSpec("notice-${section.id}", tone = CardTone.Highlight), {}) {
+        Text(
+            text = section.title,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(text = section.body, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

@@ -1,0 +1,38 @@
+# The home the seller composed (ScreenSpec, the FEED template), in the fake
+# "published" scenario: a note, "Jetzt in Saison" from the SEASON badge, then the
+# catalogue. A search narrows the feed to the catalogue; clearing it brings the
+# seller's sections back. Writes nothing anywhere.
+#   maestro --device <sim-udid> test maestro/buy/home-feed.yaml
+appId: com.together.buy
+---
+- launchApp:
+    stopApp: true
+    arguments:
+      "-backend": fake
+      "-scenario": published
+- tapOn:
+    id: "ActionButton/choose"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "KitCard/notice-note"
+    timeout: 20000
+- assertVisible:
+    id: "SectionHeader/season"
+
+# Searching: the catalogue alone.
+- tapOn:
+    id: "InputField/product-search"
+- inputText: "Erd"
+- assertNotVisible:
+    id: "KitCard/notice-note"
+- assertNotVisible:
+    id: "SectionHeader/season"
+- assertVisible:
+    id: "SectionHeader/catalogue"
+- tapOn:
+    id: "IconAction/product-search-clear"
+- extendedWaitUntil:
+    visible:
+      id: "KitCard/notice-note"
+    timeout: 5000

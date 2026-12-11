@@ -139,7 +139,9 @@ class BuyAppViewModel(
      * means a box the seller published cannot be sent from, which the field says
      * rather than failing silently.
      */
-    internal val sellerInboxRepository: SellerInboxRepository? = null
+    internal val sellerInboxRepository: SellerInboxRepository? = null,
+    /** The home the seller composed (Phase 5). Absent: the bundled home. */
+    internal val homeScreenSource: com.together.newverse.data.ui.HomeScreenSource? = null
 ) : BaseAppViewModel<BuyAppState, BuyAction>(authRepository) {
 
     /**
@@ -185,6 +187,19 @@ class BuyAppViewModel(
 
         // Observe Apple Sign-In completion to force-refresh auth state on iOS
         observeAppleSignInCompletion()
+
+        // The seller's home, live: a reordered or hidden section shows while the
+        // buyer looks, as a published button does.
+        if (homeScreenSource == null) Log.w(TAG) { "no HomeScreenSource: the bundled home only" }
+        homeScreenSource?.let { source ->
+            source.start()
+            viewModelScope.launch {
+                source.spec.collect { spec ->
+                    Log.d(TAG) { "homeSpec: ${spec?.sections?.size ?: "bundled"}" }
+                    _state.update { it.copy(homeSpec = spec) }
+                }
+            }
+        }
 
         // Keep the seller's contact channels current for as long as the app runs.
         // Keyed off the connected seller, so it needs no prompting on connect.

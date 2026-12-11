@@ -1,5 +1,8 @@
 package com.together.newverse.data.fake
 
+import com.together.newverse.domain.model.SectionKind
+import com.together.newverse.domain.model.FeedSection
+import com.together.newverse.domain.model.ScreenSpec
 import com.together.newverse.domain.model.ActionLocation
 import com.together.newverse.domain.model.ActionKind
 import com.together.newverse.domain.model.SellerUiAction
@@ -40,8 +43,9 @@ enum class FakeScenario(val key: String) {
     /**
      * [SAMPLE] with the seller's published rows in the buyer's bar
      * ([FakeBackend.PUBLISHED_ROWS]): a home announcement, a home message box under
-     * it, a choice picker and two links (so they fold into a menu). Shows the bar's
-     * frame (`TopBarFrame`) without publishing anything to Firebase.
+     * it, a choice picker and two links (so they fold into a menu), and a composed
+     * home ([FakeBackend.PUBLISHED_HOME]). Shows the bar's frame (`TopBarFrame`) and
+     * the feed (`ScreenSpec`) without publishing anything to Firebase.
      */
     PUBLISHED("published"),
 
@@ -102,6 +106,15 @@ class FakeBackend private constructor(val scenario: FakeScenario) {
 
         /** The [FakeScenario.THEMED] brand name. */
         const val THEMED_NAME = "Probehof"
+
+        /** The home [FakeScenario.PUBLISHED] has the seller compose: a note, the season's products, the catalogue. */
+        val PUBLISHED_HOME = ScreenSpec(
+            sections = listOf(
+                FeedSection(id = "note", kind = SectionKind.NOTICE.name, title = "Hofladen am Samstag zu", body = "Diese Woche gibt es alles nur am Marktstand."),
+                FeedSection(id = "season", kind = SectionKind.PRODUCTS.name, title = "Jetzt in Saison", source = "badge:SEASON", limit = 4),
+                FeedSection(id = ScreenSpec.CATALOGUE_ID, kind = SectionKind.CATALOGUE.name),
+            ),
+        )
 
         /** What [FakeScenario.PUBLISHED] has the seller publish. */
         val PUBLISHED_ROWS: List<SellerUiAction> = listOf(
@@ -167,7 +180,10 @@ class FakeBackend private constructor(val scenario: FakeScenario) {
 
         if (scenario == FakeScenario.COLD_START) return
 
-        if (scenario == FakeScenario.PUBLISHED) uiActions.seed(sellerId, *PUBLISHED_ROWS.toTypedArray())
+        if (scenario == FakeScenario.PUBLISHED) {
+            uiActions.seed(sellerId, *PUBLISHED_ROWS.toTypedArray())
+            screens.screens.value = mapOf(ScreenSpec.HOME to StoredDocument.Found(PUBLISHED_HOME))
+        }
 
         val orders = TestData.sampleOrders.map { order ->
             order.copy(

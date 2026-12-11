@@ -77,6 +77,8 @@ data class BuyAppState(
      * this, which applies the per-slot ordering and cap.
      */
     val sellerUiActions: List<SellerUiAction> = emptyList(),
+    /** The home the seller composed, if usable; null draws the bundled home. */
+    val homeSpec: com.together.newverse.domain.model.ScreenSpec? = null,
     /**
      * Keys of published rows this device has been told to stop showing, read once at
      * startup from [com.together.newverse.data.config.AnnouncementDismissalStorage].
@@ -258,7 +260,8 @@ data class BuyAppState(
      * the chosen one. Derived here instead, so there is exactly one writer and it
      * cannot be forgotten.
      */
-    val mainScreenState: MainScreenState get() = mainScreen.copy(pricing = activePricing)
+    val mainScreenState: MainScreenState
+        get() = mainScreen.copy(pricing = activePricing, homeSpec = homeSpec, isApproved = isApproved, isDemo = isDemoMode)
 
     /**
      * The market the buyer said they collect at, if it is still one they may use.

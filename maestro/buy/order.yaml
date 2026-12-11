@@ -25,7 +25,7 @@ appId: com.together.buy
     id: "QuantityStepper/.*/amount"
 - inputText: "2"
 - tapOn:
-    id: "SectionHeader/fresh"
+    id: "SectionHeader/catalogue"
 - tapOn:
     id: "ProductHero/.*/add"
 - tapOn: "(Warenkorb|Basket).*"
