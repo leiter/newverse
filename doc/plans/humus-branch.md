@@ -341,6 +341,8 @@ Phase 3 builds a11y into the components; this phase proves it and fills the gaps
 
 ## Phase 6: bringing it home
 - **Data migration script** (`firebase/scripts/`): from the root shapes to the new ones (`brand`, `ui`, any reshaped nodes). Dry-run against a dev copy first, then the user runs it against prod with `!`.
+  - Written 2026-12-11: `firebase/scripts/bring-home-migration.py` prints one update for `/` and writes nothing. The only reshaped data is the article badge (`REGIONAL` wherever none is set); `--theme <sellerId>` adds the bundled theme document where none is stored (optional: the bundled theme is the same value). `ui` needs nothing: no stored home is today's home. Rules go first (`database.rules.json` accepts `badge`, `brand`, `ui`).
+  - Dry run 2026-12-11, read-only against the dev root: 21 articles would get `REGIONAL`, plus one theme document. Not applied: the root tree serves `main` until the branch merges. Prod is the user's to run with `!`.
 - **Retire the sandbox:**
   - `DB_ROOT` returns to `""`.
   - `firebase.json` points back at `database.rules.json`, or keeps the generator if a sandbox stays useful.
