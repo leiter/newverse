@@ -8,8 +8,10 @@ import com.together.newverse.ui.kit.KitTone
 import com.together.newverse.ui.kit.IconRef
 import com.together.newverse.ui.kit.IconActionSpec
 import com.together.newverse.ui.kit.IconAction
-import com.together.newverse.ui.components.MenuField
 import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.SelectField
+import com.together.newverse.ui.kit.SelectFieldSpec
+import com.together.newverse.ui.kit.SelectOption
 import com.together.newverse.ui.kit.InputKind
 import com.together.newverse.ui.kit.InputFieldSpec
 import com.together.newverse.ui.kit.InputField
@@ -24,8 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -266,7 +266,6 @@ private fun UiActionRow(
     onChange: (SellerUiAction) -> Unit,
     onRemove: () -> Unit,
 ) {
-    var locationMenuOpen by remember { mutableStateOf(false) }
     val activeDescription = stringResource(Res.string.seller_actions_active)
 
     val isAnnouncement = action.kind == ActionKind.ANNOUNCE
@@ -288,31 +287,25 @@ private fun UiActionRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                MenuField(stringResource(Res.string.seller_actions_location), action.location.displayName(), onOpen = { locationMenuOpen = true })
-                DropdownMenu(
-                    expanded = locationMenuOpen,
-                    onDismissRequest = { locationMenuOpen = false }
-                ) {
-                    ActionLocation.entries.forEach { location ->
-                        DropdownMenuItem(
-                            text = { Text(location.displayName()) },
-                            onClick = {
-                                // The slot decides the kind, so switching slot
-                                // re-kinds the row. Otherwise an announcement moved
-                                // to a button slot would keep ANNOUNCE and be
-                                // refused by the rules on save, with nothing on
-                                // screen to say why.
-                                onChange(
-                                    action.copy(location = location, kind = location.kind)
-                                        .withBlanksForKind()
-                                )
-                                locationMenuOpen = false
-                            }
-                        )
+            SelectField(
+                SelectFieldSpec(
+                    id = "action-location",
+                    label = stringResource(Res.string.seller_actions_location),
+                    options = ActionLocation.entries.map { SelectOption(it.name, it.displayName()) },
+                    selected = action.location.name,
+                ),
+                onAction = { a ->
+                    if (a is KitAction.Select) {
+                        // The slot decides the kind, so switching slot re-kinds the
+                        // row. Otherwise an announcement moved to a button slot would
+                        // keep ANNOUNCE and be refused by the rules on save, with
+                        // nothing on screen to say why.
+                        val location = ActionLocation.valueOf(a.part)
+                        onChange(action.copy(location = location, kind = location.kind).withBlanksForKind())
                     }
-                }
-            }
+                },
+                modifier = Modifier.weight(1f),
+            )
 
             // Off, not gone. A seller parking the wishbox over winter should not have
             // to retype the question in spring, and a buyer with the app open sees it
@@ -333,47 +326,29 @@ private fun UiActionRow(
 
         // Who sees it. Beside the slot rather than below the address, because the two
         // together are the one question the seller is answering: where, and for whom.
-        var audienceMenuOpen by remember { mutableStateOf(false) }
-        Column {
-            MenuField(stringResource(Res.string.seller_actions_audience), action.audience.displayName(), onOpen = { audienceMenuOpen = true })
-            DropdownMenu(
-                expanded = audienceMenuOpen,
-                onDismissRequest = { audienceMenuOpen = false }
-            ) {
-                ActionAudience.entries.forEach { audience ->
-                    DropdownMenuItem(
-                        text = { Text(audience.displayName()) },
-                        onClick = {
-                            onChange(action.copy(audience = audience))
-                            audienceMenuOpen = false
-                        }
-                    )
-                }
-            }
-        }
+        SelectField(
+            SelectFieldSpec(
+                id = "action-audience",
+                label = stringResource(Res.string.seller_actions_audience),
+                options = ActionAudience.entries.map { SelectOption(it.name, it.displayName()) },
+                selected = action.audience.name,
+            ),
+            onAction = { a -> if (a is KitAction.Select) onChange(action.copy(audience = ActionAudience.valueOf(a.part))) },
+        )
 
         // What makes it go away for one buyer. Not offered for an announcement, which
         // has no action to hide on — see ActionKind.hasAction — so the only honest
         // answer there is the default, and asking would invite the wrong one.
         if (action.kind.hasAction) {
-            var persistenceMenuOpen by remember { mutableStateOf(false) }
-            Column {
-                MenuField(stringResource(Res.string.seller_actions_persistence), action.persistence.displayName(), onOpen = { persistenceMenuOpen = true })
-                DropdownMenu(
-                    expanded = persistenceMenuOpen,
-                    onDismissRequest = { persistenceMenuOpen = false }
-                ) {
-                    ActionPersistence.entries.forEach { persistence ->
-                        DropdownMenuItem(
-                            text = { Text(persistence.displayName()) },
-                            onClick = {
-                                onChange(action.copy(persistence = persistence))
-                                persistenceMenuOpen = false
-                            }
-                        )
-                    }
-                }
-            }
+            SelectField(
+                SelectFieldSpec(
+                    id = "action-persistence",
+                    label = stringResource(Res.string.seller_actions_persistence),
+                    options = ActionPersistence.entries.map { SelectOption(it.name, it.displayName()) },
+                    selected = action.persistence.name,
+                ),
+                onAction = { a -> if (a is KitAction.Select) onChange(action.copy(persistence = ActionPersistence.valueOf(a.part))) },
+            )
         }
 
         // An announcement and a message box have no button to label, so the seller is
@@ -449,7 +424,6 @@ private fun ChoiceOptionsEditor(
     action: SellerUiAction,
     onChange: (SellerUiAction) -> Unit,
 ) {
-    var modeMenuOpen by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
@@ -549,23 +523,15 @@ private fun ChoiceOptionsEditor(
             }
         }
 
-        Column {
-            MenuField(stringResource(Res.string.seller_actions_selection_mode), action.selectionMode.displayName(), onOpen = { modeMenuOpen = true })
-            DropdownMenu(
-                expanded = modeMenuOpen,
-                onDismissRequest = { modeMenuOpen = false }
-            ) {
-                SelectionMode.entries.forEach { mode ->
-                    DropdownMenuItem(
-                        text = { Text(mode.displayName()) },
-                        onClick = {
-                            onChange(action.copy(selectionMode = mode))
-                            modeMenuOpen = false
-                        }
-                    )
-                }
-            }
-        }
+        SelectField(
+            SelectFieldSpec(
+                id = "action-selection-mode",
+                label = stringResource(Res.string.seller_actions_selection_mode),
+                options = SelectionMode.entries.map { SelectOption(it.name, it.displayName()) },
+                selected = action.selectionMode.name,
+            ),
+            onAction = { a -> if (a is KitAction.Select) onChange(action.copy(selectionMode = SelectionMode.valueOf(a.part))) },
+        )
     }
 }
 

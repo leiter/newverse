@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
@@ -89,6 +90,7 @@ object KitIcons {
             "favorite-border" to Icons.Default.FavoriteBorder,
             "share" to Icons.Default.Share,
             "scale" to Icons.Default.Scale,
+            "dropdown" to Icons.Default.ArrowDropDown,
         )
     }
 

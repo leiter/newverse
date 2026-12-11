@@ -13,7 +13,6 @@ import com.together.newverse.ui.kit.KitDialogSpec
 import com.together.newverse.ui.kit.KitDialog
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
-import com.together.newverse.ui.components.MenuField
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.together.newverse.ui.kit.CardPadding
 import com.together.newverse.ui.kit.CardTone
@@ -27,6 +26,9 @@ import com.together.newverse.ui.kit.InputFieldSpec
 import com.together.newverse.ui.kit.InputIme
 import com.together.newverse.ui.kit.InputKind
 import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.SelectField
+import com.together.newverse.ui.kit.SelectFieldSpec
+import com.together.newverse.ui.kit.SelectOption
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -122,7 +124,6 @@ internal fun MarketEditDialog(
     var dayIndex by remember { mutableIntStateOf(market?.dayIndex ?: -1) }
     var begin by remember { mutableStateOf(market?.begin ?: "") }
     var end by remember { mutableStateOf(market?.end ?: "") }
-    var showDayPicker by remember { mutableStateOf(false) }
     var allowsDelivery by remember { mutableStateOf(market?.allowsDelivery ?: true) }
     var contacts by remember { mutableStateOf(market?.contacts ?: emptyList()) }
     var priceConditions by remember { mutableStateOf(market?.priceConditions ?: emptyList()) }
@@ -257,38 +258,22 @@ internal fun MarketEditDialog(
                 onAction = { if (it is KitAction.TextChange) city = it.text },
             )
 
-            // Day picker
-            MenuField(stringResource(Res.string.market_day), dayOfWeek, onOpen = { showDayPicker = true })
-
-            // Day selection chips
-            if (showDayPicker) {
-                Column {
-                    days.forEach { (day, index) ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    dayOfWeek = day
-                                    dayIndex = index
-                                    showDayPicker = false
-                                }
-                                .padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = dayIndex == index,
-                                onClick = {
-                                    dayOfWeek = day
-                                    dayIndex = index
-                                    showDayPicker = false
-                                }
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(day)
+            SelectField(
+                SelectFieldSpec(
+                    id = "market-day",
+                    label = stringResource(Res.string.market_day),
+                    options = days.map { (day, index) -> SelectOption(index.toString(), day) },
+                    selected = dayIndex.takeIf { it >= 0 }?.toString(),
+                ),
+                onAction = { a ->
+                    if (a is KitAction.Select) {
+                        days.firstOrNull { it.second.toString() == a.part }?.let { (day, index) ->
+                            dayOfWeek = day
+                            dayIndex = index
                         }
                     }
-                }
-            }
+                },
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

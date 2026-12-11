@@ -53,6 +53,9 @@ sealed interface KitAction {
     /** Something with an on and an off was switched to [on]. */
     data class Toggle(override val id: String, override val part: String, val on: Boolean) : KitAction
 
+    /** One option of a list was picked; [part] is the option's id. */
+    data class Select(override val id: String, override val part: String) : KitAction
+
     /** An input gained or lost focus. */
     data class Focus(override val id: String, override val part: String, val focused: Boolean) : KitAction
 }

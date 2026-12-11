@@ -63,6 +63,9 @@ import com.together.newverse.ui.kit.InputField
 import com.together.newverse.ui.kit.InputFieldSpec
 import com.together.newverse.ui.kit.InputKind
 import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.SelectField
+import com.together.newverse.ui.kit.SelectFieldSpec
+import com.together.newverse.ui.kit.SelectOption
 import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.KitCardSpec
 import com.together.newverse.ui.kit.KitDialog
@@ -129,6 +132,7 @@ fun KitCatalogueScreen(onBack: () -> Unit) {
                         Pills()
                         IconActions()
                         Chips()
+                        Selects()
                         Avatars()
                         Headers()
                         States()
@@ -323,6 +327,17 @@ private fun Chips() = Section("ChipRow") {
     ChipRow(ChipRowSpec("minus", listOf(ChipSpec("fav", "Without favourites", true, IconRef("close")))), {})
     Caption("Disabled")
     ChipRow(ChipRowSpec("off", listOf(ChipSpec("x", "Off", true), ChipSpec("y", "Off", false))), {}, state = KitState.Disabled)
+}
+
+@Composable
+private fun Selects() = Section("SelectField") {
+    var unit by remember { mutableStateOf<String?>("kg") }
+    val units = listOf("kg", "Stück", "Bund").map { SelectOption(it, it) }
+    SelectField(SelectFieldSpec("unit", "Unit", units, unit), { a -> if (a is KitAction.Select) unit = a.part })
+    Caption("Nothing picked yet")
+    SelectField(SelectFieldSpec("empty", "Category", units, supporting = "Pick one"), {})
+    Caption("Disabled")
+    SelectField(SelectFieldSpec("off", "Unit", units, "kg"), {}, state = KitState.Disabled)
 }
 
 @Composable

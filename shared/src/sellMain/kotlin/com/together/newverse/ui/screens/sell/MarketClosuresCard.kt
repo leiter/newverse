@@ -11,7 +11,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import com.together.newverse.ui.kit.InputFieldSpec
 import com.together.newverse.ui.kit.InputField
-import com.together.newverse.ui.components.MenuField
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,8 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +42,9 @@ import com.together.newverse.ui.kit.CardFold
 import com.together.newverse.ui.kit.CardHeaderAction
 import com.together.newverse.ui.kit.IconRef
 import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.SelectField
+import com.together.newverse.ui.kit.SelectFieldSpec
+import com.together.newverse.ui.kit.SelectOption
 import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.KitCardSpec
 import com.together.newverse.ui.kit.PART_HEADER_ACTION
@@ -90,7 +90,6 @@ fun MarketClosuresCard(
     var untilInput by remember { mutableStateOf("") }
     var reasonInput by remember { mutableStateOf("") }
     var marketInput by remember { mutableStateOf("") }
-    var marketMenuOpen by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
     val invalidDate = stringResource(Res.string.closures_invalid_date)
@@ -162,28 +161,16 @@ fun MarketClosuresCard(
         )
 
         if (markets.isNotEmpty()) {
-            Column {
-                MenuField(
-                    stringResource(Res.string.closures_market),
-                    markets.firstOrNull { it.id == marketInput }?.name ?: allMarkets,
-                    onOpen = { marketMenuOpen = true },
-                )
-                DropdownMenu(
-                    expanded = marketMenuOpen,
-                    onDismissRequest = { marketMenuOpen = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(allMarkets) },
-                        onClick = { marketInput = ""; marketMenuOpen = false }
-                    )
-                    markets.forEach { market ->
-                        DropdownMenuItem(
-                            text = { Text(market.name) },
-                            onClick = { marketInput = market.id; marketMenuOpen = false }
-                        )
-                    }
-                }
-            }
+            // "" is every market, the stored meaning of a closure without one.
+            SelectField(
+                SelectFieldSpec(
+                    id = "closure-market",
+                    label = stringResource(Res.string.closures_market),
+                    options = listOf(SelectOption("", allMarkets)) + markets.map { SelectOption(it.id, it.name) },
+                    selected = marketInput,
+                ),
+                onAction = { if (it is KitAction.Select) marketInput = it.part },
+            )
         }
 
         // About the whole entry, not one field, so it sits below them all; announced

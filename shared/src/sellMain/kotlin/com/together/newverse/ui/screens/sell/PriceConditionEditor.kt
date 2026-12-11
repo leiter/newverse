@@ -9,10 +9,12 @@ import com.together.newverse.ui.kit.IconActionSpec
 import com.together.newverse.ui.kit.IconAction
 import newverse.shared.generated.resources.price_condition_scope_required
 import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.SelectField
+import com.together.newverse.ui.kit.SelectFieldSpec
+import com.together.newverse.ui.kit.SelectOption
 import com.together.newverse.ui.kit.InputKind
 import com.together.newverse.ui.kit.InputFieldSpec
 import com.together.newverse.ui.kit.InputField
-import com.together.newverse.ui.components.MenuField
 import com.together.newverse.ui.kit.PriceRow
 import com.together.newverse.ui.state.toPriceRowSpec
 import androidx.compose.foundation.clickable
@@ -22,8 +24,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -241,7 +241,6 @@ private fun PricePreview(
         mutableStateOf(mostAffected?.article?.id.orEmpty())
     }
     val selected = articles.firstOrNull { it.article.id == selectedId } ?: return
-    var pickerOpen by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
@@ -250,20 +249,16 @@ private fun PricePreview(
             modifier = Modifier.semantics { heading() }
         )
 
-        Picker(
-            label = stringResource(Res.string.price_preview_article),
-            value = selected.article.productName,
-            open = pickerOpen,
-            onOpenChange = { pickerOpen = it },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            articles.forEach { seller ->
-                DropdownMenuItem(
-                    text = { Text(seller.article.productName) },
-                    onClick = { selectedId = seller.article.id; pickerOpen = false }
-                )
-            }
-        }
+        SelectField(
+            SelectFieldSpec(
+                id = "preview-article",
+                label = stringResource(Res.string.price_preview_article),
+                options = articles.map { SelectOption(it.article.id, it.article.productName) },
+                selected = selected.article.id,
+            ),
+            onAction = { if (it is KitAction.Select) selectedId = it.part },
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         val resolved = resolvePrice(selected.article, pricing)
         if (resolved.isAdjusted) {
@@ -286,24 +281,6 @@ private fun ConditionRow(
     onChange: (PriceCondition) -> Unit,
     onRemove: () -> Unit,
 ) {
-    var causeOpen by remember { mutableStateOf(false) }
-    var effectOpen by remember { mutableStateOf(false) }
-    var scopeOpen by remember { mutableStateOf(false) }
-
-    val effectLabel = stringResource(
-        when (condition.effect) {
-            is PriceEffect.Factor -> Res.string.price_effect_factor
-            is PriceEffect.Surcharge -> Res.string.price_effect_surcharge
-            is PriceEffect.Discount -> Res.string.price_effect_discount
-        }
-    )
-    val scopeLabel = stringResource(
-        when (condition.scope) {
-            PriceScope.AllArticles -> Res.string.price_scope_all
-            is PriceScope.Category -> Res.string.price_scope_category
-            is PriceScope.SingleArticle -> Res.string.price_scope_article
-        }
-    )
     // What the seller sees and types: a percentage for a factor, euros otherwise.
     // The option is labelled "Prozentual", so "3" has to mean +3 % (factor 1.03).
     // Taking the typed number as the factor itself made "3" a factor of 3.0 —
@@ -325,20 +302,18 @@ private fun ConditionRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Picker(
-                label = stringResource(Res.string.price_condition_cause),
-                value = condition.cause.displayName(),
-                open = causeOpen,
-                onOpenChange = { causeOpen = it },
-                modifier = Modifier.weight(1f)
-            ) {
-                PriceCause.entries.forEach { cause ->
-                    DropdownMenuItem(
-                        text = { Text(cause.displayName()) },
-                        onClick = { onChange(condition.copy(cause = cause)); causeOpen = false }
-                    )
-                }
-            }
+            SelectField(
+                SelectFieldSpec(
+                    id = "condition-cause",
+                    label = stringResource(Res.string.price_condition_cause),
+                    options = PriceCause.entries.map { SelectOption(it.name, it.displayName()) },
+                    selected = condition.cause.name,
+                ),
+                onAction = { a ->
+                    if (a is KitAction.Select) onChange(condition.copy(cause = PriceCause.valueOf(a.part)))
+                },
+                modifier = Modifier.weight(1f),
+            )
 
             IconAction(
                 IconActionSpec("price-condition-remove", IconRef("delete"), stringResource(Res.string.price_condition_remove), tone = KitTone.Negative),
@@ -350,24 +325,31 @@ private fun ConditionRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Picker(
-                label = stringResource(Res.string.price_condition_effect),
-                value = effectLabel,
-                open = effectOpen,
-                onOpenChange = { effectOpen = it },
-                modifier = Modifier.weight(1f)
-            ) {
-                listOf(
-                    Res.string.price_effect_factor to PriceEffect.Factor(ProductPricing.percentToFactor(amount)),
-                    Res.string.price_effect_surcharge to PriceEffect.Surcharge(amount),
-                    Res.string.price_effect_discount to PriceEffect.Discount(amount)
-                ).forEach { (label, effect) ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(label)) },
-                        onClick = { onChange(condition.copy(effect = effect)); effectOpen = false }
-                    )
-                }
-            }
+            val effects = mapOf(
+                "factor" to PriceEffect.Factor(ProductPricing.percentToFactor(amount)),
+                "surcharge" to PriceEffect.Surcharge(amount),
+                "discount" to PriceEffect.Discount(amount),
+            )
+            SelectField(
+                SelectFieldSpec(
+                    id = "condition-effect",
+                    label = stringResource(Res.string.price_condition_effect),
+                    options = listOf(
+                        SelectOption("factor", stringResource(Res.string.price_effect_factor)),
+                        SelectOption("surcharge", stringResource(Res.string.price_effect_surcharge)),
+                        SelectOption("discount", stringResource(Res.string.price_effect_discount)),
+                    ),
+                    selected = when (condition.effect) {
+                        is PriceEffect.Factor -> "factor"
+                        is PriceEffect.Surcharge -> "surcharge"
+                        is PriceEffect.Discount -> "discount"
+                    },
+                ),
+                onAction = { a ->
+                    if (a is KitAction.Select) effects[a.part]?.let { onChange(condition.copy(effect = it)) }
+                },
+                modifier = Modifier.weight(1f),
+            )
 
             InputField(
                 InputFieldSpec(
@@ -399,30 +381,34 @@ private fun ConditionRow(
             )
         }
 
-        Picker(
-            label = stringResource(Res.string.price_condition_scope),
-            value = when (val s = condition.scope) {
-                PriceScope.AllArticles -> scopeLabel
-                is PriceScope.Category -> "$scopeLabel: ${s.name}"
-                is PriceScope.SingleArticle -> "$scopeLabel: ${s.articleId}"
+        // The field names the kind of scope; what it narrows to is the field below.
+        SelectField(
+            SelectFieldSpec(
+                id = "condition-scope-kind",
+                label = stringResource(Res.string.price_condition_scope),
+                options = listOf(
+                    SelectOption("all", stringResource(Res.string.price_scope_all)),
+                    SelectOption("category", stringResource(Res.string.price_scope_category)),
+                    SelectOption("article", stringResource(Res.string.price_scope_article)),
+                ),
+                selected = when (condition.scope) {
+                    PriceScope.AllArticles -> "all"
+                    is PriceScope.Category -> "category"
+                    is PriceScope.SingleArticle -> "article"
+                },
+            ),
+            onAction = { a ->
+                if (a is KitAction.Select) {
+                    val scope = when (a.part) {
+                        "category" -> condition.scope as? PriceScope.Category ?: PriceScope.Category("")
+                        "article" -> condition.scope as? PriceScope.SingleArticle ?: PriceScope.SingleArticle("")
+                        else -> PriceScope.AllArticles
+                    }
+                    onChange(condition.copy(scope = scope))
+                }
             },
-            open = scopeOpen,
-            onOpenChange = { scopeOpen = it },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.price_scope_all)) },
-                onClick = { onChange(condition.copy(scope = PriceScope.AllArticles)); scopeOpen = false }
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.price_scope_category)) },
-                onClick = { onChange(condition.copy(scope = PriceScope.Category(""))); scopeOpen = false }
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.price_scope_article)) },
-                onClick = { onChange(condition.copy(scope = PriceScope.SingleArticle(""))); scopeOpen = false }
-            )
-        }
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         // A scope has to name what it narrows to, or it would silently apply to
         // nothing — which reads to the seller as the condition not working.
@@ -456,21 +442,6 @@ private fun ScopeValueField(value: String, onValueChange: (String) -> Unit) {
         onAction = { if (it is KitAction.TextChange) onValueChange(it.text) },
         modifier = Modifier.fillMaxWidth(),
     )
-}
-
-@Composable
-private fun Picker(
-    label: String,
-    value: String,
-    open: Boolean,
-    onOpenChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    items: @Composable () -> Unit,
-) {
-    Column(modifier = modifier) {
-        MenuField(label, value, onOpen = { onOpenChange(true) })
-        DropdownMenu(expanded = open, onDismissRequest = { onOpenChange(false) }) { items() }
-    }
 }
 
 /** Drop conditions the seller left incomplete, so nothing silently applies to nothing. */

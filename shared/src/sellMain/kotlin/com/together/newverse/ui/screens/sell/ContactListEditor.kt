@@ -10,18 +10,18 @@ import com.together.newverse.ui.kit.IconAction
 import com.together.newverse.ui.a11y.fieldLabel
 import com.together.newverse.ui.a11y.fieldName
 import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.SelectField
+import com.together.newverse.ui.kit.SelectFieldSpec
+import com.together.newverse.ui.kit.SelectOption
 import com.together.newverse.ui.kit.InputKind
 import com.together.newverse.ui.kit.InputFieldSpec
 import com.together.newverse.ui.kit.InputField
-import com.together.newverse.ui.components.MenuField
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -114,7 +114,6 @@ private fun ContactRow(
     onChange: (SellerContact) -> Unit,
     onRemove: () -> Unit,
 ) {
-    var channelMenuOpen by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
@@ -122,31 +121,24 @@ private fun ContactRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                MenuField(stringResource(Res.string.contact_channel), contact.channel.displayName(), onOpen = { channelMenuOpen = true })
-                DropdownMenu(
-                    expanded = channelMenuOpen,
-                    onDismissRequest = { channelMenuOpen = false }
-                ) {
-                    // SMS is no longer offered, but a row that already is one keeps
-                    // its own entry in the list -- otherwise the picker would show a
-                    // blank for the channel the row actually has, and the seller
-                    // could not even see what they are editing. Rows stored before
-                    // IN_APP_MESSAGE existed go on working until the seller changes
-                    // them; nothing here rewrites them.
-                    ContactChannel.entries
+            SelectField(
+                SelectFieldSpec(
+                    id = "contact-channel",
+                    label = stringResource(Res.string.contact_channel),
+                    // SMS is no longer offered, but a row that already is one keeps its
+                    // own entry in the list -- otherwise the picker would show a blank
+                    // for the channel the row actually has, and the seller could not
+                    // even see what they are editing. Rows stored before IN_APP_MESSAGE
+                    // existed go on working until the seller changes them; nothing here
+                    // rewrites them.
+                    options = ContactChannel.entries
                         .filter { it != ContactChannel.SMS || contact.channel == ContactChannel.SMS }
-                        .forEach { channel ->
-                        DropdownMenuItem(
-                            text = { Text(channel.displayName()) },
-                            onClick = {
-                                onChange(contact.copy(channel = channel))
-                                channelMenuOpen = false
-                            }
-                        )
-                    }
-                }
-            }
+                        .map { SelectOption(it.name, it.displayName()) },
+                    selected = contact.channel.name,
+                ),
+                onAction = { a -> if (a is KitAction.Select) onChange(contact.copy(channel = ContactChannel.valueOf(a.part))) },
+                modifier = Modifier.weight(1f),
+            )
 
             IconAction(
                 IconActionSpec("contact-remove", IconRef("delete"), stringResource(Res.string.contact_remove), tone = KitTone.Negative),

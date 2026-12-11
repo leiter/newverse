@@ -59,7 +59,7 @@ class KitCatalogueA11yTest {
         listOf(
             "ActionButton", "KitCard", "InputField", "KitDialog", "StatusPill", "SectionHeader",
             "StateView", "QuantityStepper", "PriceRow", "ProductRow, ProductTile and ProductHero",
-            "IconAction", "ChipRow", "Avatar",
+            "IconAction", "ChipRow", "SelectField", "Avatar",
         ).forEach { composeRule.onAllNodesWithTag("KitCatalogue/$it").fetchSemanticsNodes().let { n -> assertTrue(n.size == 1, it) } }
     }
 

@@ -4,6 +4,9 @@ import com.together.newverse.ui.kit.ChipChoice
 import com.together.newverse.ui.kit.ChipSpec
 import com.together.newverse.ui.kit.ChipRowSpec
 import com.together.newverse.ui.kit.ChipRow
+import com.together.newverse.ui.kit.SelectField
+import com.together.newverse.ui.kit.SelectFieldSpec
+import com.together.newverse.ui.kit.SelectOption
 import com.together.newverse.ui.kit.KitState
 import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.ui.kit.IconRef
@@ -40,17 +43,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
@@ -299,10 +298,12 @@ fun CreateProductScreen(
                 }
 
                 // Unit Selector
-                UnitSelector(
-                    selectedUnit = unit,
-                    onUnitSelected = viewModel::onUnitChange,
-                    units = viewModel.availableUnits,
+                NameSelector(
+                    id = "unit",
+                    label = stringResource(Res.string.create_product_unit_required),
+                    selected = unit,
+                    names = viewModel.availableUnits,
+                    onSelected = viewModel::onUnitChange,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -390,10 +391,12 @@ fun CreateProductScreen(
             }
 
             // Category Selector (required)
-            CategorySelector(
-                selectedCategory = category,
-                onCategorySelected = viewModel::onCategoryChange,
-                categories = viewModel.availableCategories,
+            NameSelector(
+                id = "category",
+                label = stringResource(Res.string.create_product_category_required),
+                selected = category,
+                names = viewModel.availableCategories,
+                onSelected = viewModel::onCategoryChange,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -621,7 +624,7 @@ private fun ImageSection(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Reports the picked rate by its enum name. */
 @Composable
 private fun TaxRateSelector(
     selectedTaxRate: TaxRate,
@@ -629,135 +632,33 @@ private fun TaxRateSelector(
     taxRates: List<TaxRate>,
     modifier: Modifier = Modifier
 ) {
-    var expanded by remember { mutableStateOf(false) }
-
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = it },
-        modifier = modifier
-    ) {
-        OutlinedTextField(
-            value = selectedTaxRate.displayName,
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(stringResource(Res.string.create_product_tax_rate), modifier = Modifier.fieldLabel()) },
-            trailingIcon = {
-                // Decorative — the read-only field already exposes label, value and the expand action.
-                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .menuAnchor()
-                .fieldName(stringResource(Res.string.create_product_tax_rate))
-        )
-
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            taxRates.forEach { rate ->
-                DropdownMenuItem(
-                    text = { Text(rate.displayName) },
-                    onClick = {
-                        onTaxRateSelected(rate)
-                        expanded = false
-                    }
-                )
-            }
-        }
-    }
+    SelectField(
+        SelectFieldSpec(
+            id = "tax-rate",
+            label = stringResource(Res.string.create_product_tax_rate),
+            options = taxRates.map { SelectOption(it.name, it.displayName) },
+            selected = selectedTaxRate.name,
+        ),
+        onAction = { a -> if (a is KitAction.Select) taxRates.firstOrNull { it.name == a.part }?.let(onTaxRateSelected) },
+        modifier = modifier,
+    )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** A plain list of names, each its own id; a stored name no longer offered still shows. */
 @Composable
-private fun CategorySelector(
-    selectedCategory: String,
-    onCategorySelected: (String) -> Unit,
-    categories: List<String>,
-    modifier: Modifier = Modifier
+private fun NameSelector(
+    id: String,
+    label: String,
+    selected: String,
+    names: List<String>,
+    onSelected: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    var expanded by remember { mutableStateOf(false) }
-
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = it },
-        modifier = modifier
-    ) {
-        OutlinedTextField(
-            value = selectedCategory,
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(stringResource(Res.string.create_product_category_required), modifier = Modifier.fieldLabel()) },
-            trailingIcon = {
-                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .menuAnchor()
-                .fieldName(stringResource(Res.string.create_product_category_required))
-        )
-
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            categories.forEach { cat ->
-                DropdownMenuItem(
-                    text = { Text(cat) },
-                    onClick = {
-                        onCategorySelected(cat)
-                        expanded = false
-                    }
-                )
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun UnitSelector(
-    selectedUnit: String,
-    onUnitSelected: (String) -> Unit,
-    units: List<String>,
-    modifier: Modifier = Modifier
-) {
-    var expanded by remember { mutableStateOf(false) }
-
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = it },
-        modifier = modifier
-    ) {
-        OutlinedTextField(
-            value = selectedUnit,
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(stringResource(Res.string.create_product_unit_required), modifier = Modifier.fieldLabel()) },
-            trailingIcon = {
-                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .menuAnchor()
-                .fieldName(stringResource(Res.string.create_product_unit_required))
-        )
-
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            units.forEach { u ->
-                DropdownMenuItem(
-                    text = { Text(u) },
-                    onClick = {
-                        onUnitSelected(u)
-                        expanded = false
-                    }
-                )
-            }
-        }
-    }
+    SelectField(
+        SelectFieldSpec(id, label, names.map { SelectOption(it, it) }, selected.ifBlank { null }),
+        onAction = { if (it is KitAction.Select) onSelected(it.part) },
+        modifier = modifier,
+    )
 }
 
 /** The article's label for buyers: none, or one of the closed [BadgeKey]s. */
