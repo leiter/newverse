@@ -1,6 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
 import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.theme.AppTheme
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import com.together.newverse.ui.kit.CardTone
 import com.together.newverse.ui.kit.KitCardSpec
 import com.together.newverse.ui.kit.KitCard
@@ -33,13 +36,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Scale
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -466,26 +463,29 @@ private fun StandingRow(need: RefillNeed, onBook: (String, StockMovementKind) ->
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BookingActions(articleId: String, articleName: String, onBook: (String, StockMovementKind) -> Unit) {
-    // Every article has the same three chips, so each says whose it is: "Intake,
-    // Erdbeeren", not "Intake" three rows down a list. The chip carries that; its
-    // visible label is silent, or VoiceOver would read it again.
+    // Every article has the same three buttons, so each says whose it is: "Intake,
+    // Erdbeeren", not "Intake" three rows down a list. Buttons rather than chips:
+    // each opens the booking dialog, it picks nothing. They wrap when the words are long.
     @Composable
-    fun Chip(kind: StockMovementKind, label: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
-        val spoken = "$label, $articleName"
-        AssistChip(
-            onClick = { onBook(articleId, kind) },
-            label = { Text(label, modifier = Modifier.clearAndSetSemantics { }) },
-            leadingIcon = { Icon(icon, contentDescription = null) },
-            modifier = Modifier.semantics { contentDescription = spoken },
+    fun Book(kind: StockMovementKind, label: String, icon: String) {
+        ActionButton(
+            ActionButtonSpec(
+                "${kind.name.lowercase()}-$articleId",
+                label,
+                ButtonVariant.Secondary,
+                icon = IconRef(icon),
+                spokenLabel = "$label, $articleName",
+            ),
+            { onBook(articleId, kind) },
         )
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Chip(StockMovementKind.INTAKE, stringResource(Res.string.stock_intake), Icons.Default.Add)
-        Chip(StockMovementKind.STOCKTAKE, stringResource(Res.string.stock_stocktake), Icons.Default.Scale)
-        Chip(StockMovementKind.LOSS, stringResource(Res.string.stock_loss), Icons.Default.Delete)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.spacing.s)) {
+        Book(StockMovementKind.INTAKE, stringResource(Res.string.stock_intake), "add")
+        Book(StockMovementKind.STOCKTAKE, stringResource(Res.string.stock_stocktake), "scale")
+        Book(StockMovementKind.LOSS, stringResource(Res.string.stock_loss), "delete")
     }
 }
 
