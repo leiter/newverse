@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.buy
 
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.ToggleRowSpec
+import com.together.newverse.ui.kit.ToggleRow
 import com.together.newverse.ui.kit.ChipChoice
 import com.together.newverse.ui.kit.ChipSpec
 import com.together.newverse.ui.kit.ChipRowSpec
@@ -422,20 +425,10 @@ internal fun OrderReminderCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            // The row is the switch: its text names it, and the whole row takes the tap.
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .toggleable(value = settings.enabled, role = Role.Switch, onValueChange = onEnabledChange),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(Res.string.order_reminder_enabled),
-                    style = MaterialTheme.typography.bodyLarge
-                )
-                Switch(checked = settings.enabled, onCheckedChange = null)
-            }
+            ToggleRow(
+                ToggleRowSpec("reminder-enabled", stringResource(Res.string.order_reminder_enabled), settings.enabled),
+                { if (it is KitAction.Toggle) onEnabledChange(it.on) },
+            )
 
             if (notificationsBlocked && settings.enabled) {
                 Text(
@@ -502,24 +495,16 @@ internal fun OrderReminderCard(
                     )
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(Res.string.order_reminder_only_when_not_ordered),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
-                        color = if (controlsEnabled) MaterialTheme.colorScheme.onSurface
-                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                    )
-                    Switch(
-                        checked = settings.onlyWhenNotOrdered,
-                        onCheckedChange = onOnlyWhenNotOrderedChange,
-                        enabled = controlsEnabled
-                    )
-                }
+                // A row of its own like the switch above: one stop that names it.
+                ToggleRow(
+                    ToggleRowSpec(
+                        "reminder-only-when-not-ordered",
+                        stringResource(Res.string.order_reminder_only_when_not_ordered),
+                        settings.onlyWhenNotOrdered,
+                    ),
+                    { if (it is KitAction.Toggle) onOnlyWhenNotOrderedChange(it.on) },
+                    state = if (controlsEnabled) KitState.Ready else KitState.Disabled,
+                )
             }
         }
     }

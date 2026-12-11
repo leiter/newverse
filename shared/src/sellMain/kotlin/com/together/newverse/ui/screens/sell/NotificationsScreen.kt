@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.IconRef
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.ToggleRowSpec
+import com.together.newverse.ui.kit.ToggleRow
 import com.together.newverse.ui.kit.CardPadding
 import com.together.newverse.ui.kit.CardTone
 import com.together.newverse.ui.kit.KitCardSpec
@@ -56,6 +60,7 @@ fun NotificationsScreen(
         // Order Notifications Card
         NotificationCard(id = "orders", title = stringResource(Res.string.seller_notif_section_orders)) {
             NotificationToggleItem(
+                id = "new-orders",
                 title = stringResource(Res.string.seller_notif_new_orders),
                 description = stringResource(Res.string.seller_notif_new_orders_desc),
                 checked = notificationSettings.newOrderNotifications,
@@ -65,6 +70,7 @@ fun NotificationsScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             NotificationToggleItem(
+                id = "order-updates",
                 title = stringResource(Res.string.seller_notif_order_updates),
                 description = stringResource(Res.string.seller_notif_order_updates_desc),
                 checked = notificationSettings.orderUpdateNotifications,
@@ -75,6 +81,7 @@ fun NotificationsScreen(
         // Inventory Notifications Card
         NotificationCard(id = "stock", title = stringResource(Res.string.seller_notif_section_stock)) {
             NotificationToggleItem(
+                id = "low-stock",
                 title = stringResource(Res.string.seller_notif_low_stock),
                 description = stringResource(Res.string.seller_notif_low_stock_desc),
                 checked = notificationSettings.lowStockNotifications,
@@ -85,6 +92,7 @@ fun NotificationsScreen(
         // Marketing Notifications Card
         NotificationCard(id = "marketing", title = stringResource(Res.string.seller_notif_section_marketing)) {
             NotificationToggleItem(
+                id = "marketing",
                 title = stringResource(Res.string.seller_notif_marketing),
                 description = stringResource(Res.string.seller_notif_marketing_desc),
                 checked = notificationSettings.marketingNotifications,
@@ -99,20 +107,22 @@ fun NotificationsScreen(
             tone = CardTone.Primary,
         ) {
             NotificationToggleItem(
+                id = "email",
                 title = stringResource(Res.string.seller_notif_email),
                 description = stringResource(Res.string.seller_notif_email_desc),
                 checked = notificationSettings.emailNotifications,
-                icon = Icons.Default.Email,
+                icon = IconRef("email"),
                 onCheckedChange = { onAction(NotificationAction.ToggleEmail(it)) }
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
             NotificationToggleItem(
+                id = "push",
                 title = stringResource(Res.string.seller_notif_push),
                 description = stringResource(Res.string.seller_notif_push_desc),
                 checked = notificationSettings.pushNotifications,
-                icon = Icons.Default.Notifications,
+                icon = IconRef("notifications"),
                 onCheckedChange = { onAction(NotificationAction.TogglePush(it)) }
             )
         }
@@ -147,59 +157,18 @@ private fun NotificationCard(
     }
 }
 
+/** One setting: the whole row is the switch, label and description read with its state. */
 @Composable
 private fun NotificationToggleItem(
+    id: String,
     title: String,
     description: String,
     checked: Boolean,
-    icon: ImageVector = Icons.Default.Notifications,
+    icon: IconRef = IconRef("notifications"),
     onCheckedChange: (Boolean) -> Unit
 ) {
-    // The whole row is one switch so a screen reader hears the label, the
-    // description and the on/off state in a single stop.
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(
-                value = checked,
-                role = Role.Switch,
-                onValueChange = onCheckedChange
-            ),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                modifier = Modifier.size(24.dp)
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = MaterialTheme.colorScheme.surface,
-                checkedTrackColor = MaterialTheme.colorScheme.primary
-            ),
-            modifier = Modifier.clearAndSetSemantics { }
-        )
-    }
+    ToggleRow(
+        ToggleRowSpec(id, title, checked, description = description, icon = icon),
+        { if (it is KitAction.Toggle) onCheckedChange(it.on) },
+    )
 }

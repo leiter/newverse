@@ -1,5 +1,8 @@
 package com.together.newverse.ui.screens.common
 
+import com.together.newverse.ui.kit.ToggleStyle
+import com.together.newverse.ui.kit.ToggleRowSpec
+import com.together.newverse.ui.kit.ToggleRow
 import com.together.newverse.ui.kit.CardPadding
 import com.together.newverse.ui.kit.CardTone
 import com.together.newverse.ui.kit.KitCardSpec
@@ -254,32 +257,21 @@ fun RegisterScreen(
         // Terms and Conditions Checkbox — one toggle node so the label and the
         // checked state are announced together.
         Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .toggleable(
-                        value = acceptTerms,
-                        enabled = !authState.isLoading,
-                        role = Role.Checkbox,
-                        onValueChange = {
-                            acceptTerms = it
-                            termsError = null
-                        }
-                    ),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Checkbox(
-                    checked = acceptTerms,
-                    onCheckedChange = null,
-                    enabled = !authState.isLoading,
-                    modifier = Modifier.clearAndSetSemantics { }
-                )
-                Text(
-                    text = stringResource(Res.string.register_terms_agreement),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            ToggleRow(
+                ToggleRowSpec(
+                    "accept-terms",
+                    stringResource(Res.string.register_terms_agreement),
+                    acceptTerms,
+                    style = ToggleStyle.Checkbox,
+                ),
+                {
+                    if (it is KitAction.Toggle) {
+                        acceptTerms = it.on
+                        termsError = null
+                    }
+                },
+                state = if (authState.isLoading) KitState.Disabled else KitState.Ready,
+            )
             if (termsError != null) {
                 Text(
                     text = termsError!!,

@@ -64,6 +64,9 @@ import com.together.newverse.ui.kit.InputFieldSpec
 import com.together.newverse.ui.kit.InputKind
 import com.together.newverse.ui.kit.KitAction
 import com.together.newverse.ui.kit.SelectField
+import com.together.newverse.ui.kit.ToggleRow
+import com.together.newverse.ui.kit.ToggleRowSpec
+import com.together.newverse.ui.kit.ToggleStyle
 import com.together.newverse.ui.kit.SelectFieldSpec
 import com.together.newverse.ui.kit.SelectOption
 import com.together.newverse.ui.kit.KitCard
@@ -133,6 +136,7 @@ fun KitCatalogueScreen(onBack: () -> Unit) {
                         IconActions()
                         Chips()
                         Selects()
+                        Toggles()
                         Avatars()
                         Headers()
                         States()
@@ -338,6 +342,22 @@ private fun Selects() = Section("SelectField") {
     SelectField(SelectFieldSpec("empty", "Category", units, supporting = "Pick one"), {})
     Caption("Disabled")
     SelectField(SelectFieldSpec("off", "Unit", units, "kg"), {}, state = KitState.Disabled)
+}
+
+@Composable
+private fun Toggles() = Section("ToggleRow") {
+    var push by remember { mutableStateOf(true) }
+    var terms by remember { mutableStateOf(false) }
+    ToggleRow(
+        ToggleRowSpec("push", "Push notifications", push, description = "On this device", icon = IconRef("notifications")),
+        { a -> if (a is KitAction.Toggle) push = a.on },
+    )
+    ToggleRow(
+        ToggleRowSpec("terms", "I accept the terms", terms, style = ToggleStyle.Checkbox),
+        { a -> if (a is KitAction.Toggle) terms = a.on },
+    )
+    Caption("Disabled")
+    ToggleRow(ToggleRowSpec("off", "Only when not ordered", true), {}, state = KitState.Disabled)
 }
 
 @Composable

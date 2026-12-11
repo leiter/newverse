@@ -1,5 +1,7 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.ToggleRowSpec
+import com.together.newverse.ui.kit.ToggleRow
 import com.together.newverse.ui.kit.ChipChoice
 import com.together.newverse.ui.kit.ChipSpec
 import com.together.newverse.ui.kit.ChipRowSpec
@@ -415,53 +417,23 @@ fun CreateProductScreen(
 
             // Availability Switch — the whole row is one switch so a screen
             // reader hears the label together with the on/off state.
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .toggleable(
-                        value = available,
-                        role = Role.Switch,
-                        onValueChange = viewModel::onAvailableChange
-                    ),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(stringResource(Res.string.create_product_available))
-                Switch(
-                    checked = available,
-                    onCheckedChange = null,
-                    modifier = Modifier.clearAndSetSemantics { }
-                )
-            }
+            ToggleRow(
+                ToggleRowSpec("available", stringResource(Res.string.create_product_available), available),
+                { if (it is KitAction.Toggle) viewModel.onAvailableChange(it.on) },
+            )
 
             // Let the stock ledger close this article when it runs out. Off by
             // default: weighed goods where the seller brings what they bring should
             // not be gated at all. `StockAvailability.kt`
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .toggleable(
-                        value = stockGated,
-                        role = Role.Switch,
-                        onValueChange = viewModel::onStockGatedChange
-                    ),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(stringResource(Res.string.create_product_stock_gated))
-                Switch(
-                    checked = stockGated,
-                    onCheckedChange = null,
-                    modifier = Modifier.clearAndSetSemantics { }
-                )
-            }
-            if (stockGated) {
-                Text(
-                    text = stringResource(Res.string.create_product_stock_gated_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            ToggleRow(
+                ToggleRowSpec(
+                    "stock-gated",
+                    stringResource(Res.string.create_product_stock_gated),
+                    stockGated,
+                    description = if (stockGated) stringResource(Res.string.create_product_stock_gated_hint) else null,
+                ),
+                { if (it is KitAction.Toggle) viewModel.onStockGatedChange(it.on) },
+            )
 
             // Upload Progress
             if (isSubmitting && uploadProgress > 0f) {

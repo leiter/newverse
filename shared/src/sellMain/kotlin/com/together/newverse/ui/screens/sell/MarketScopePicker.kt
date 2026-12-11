@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.ToggleStyle
+import com.together.newverse.ui.kit.ToggleRowSpec
+import com.together.newverse.ui.kit.ToggleRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,6 +52,7 @@ fun MarketScopePicker(
         )
 
         ScopeRow(
+            id = "all",
             label = stringResource(Res.string.eligibility_all),
             checked = selected.isEmpty(),
             onCheckedChange = { everywhere -> if (everywhere) onSelectedChange(emptyList()) }
@@ -55,6 +60,7 @@ fun MarketScopePicker(
 
         markets.forEach { market ->
             ScopeRow(
+                id = market.id,
                 label = market.name,
                 checked = market.id in selected,
                 onCheckedChange = { include ->
@@ -66,14 +72,11 @@ fun MarketScopePicker(
     }
 }
 
+/** One market, a checkbox the whole row wide: one stop, named and with its state. */
 @Composable
-private fun ScopeRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Checkbox(checked = checked, onCheckedChange = onCheckedChange)
-        Text(label, style = MaterialTheme.typography.bodyMedium)
-    }
+private fun ScopeRow(id: String, label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    ToggleRow(
+        ToggleRowSpec("market-scope-$id", label, checked, style = ToggleStyle.Checkbox),
+        { if (it is KitAction.Toggle) onCheckedChange(it.on) },
+    )
 }

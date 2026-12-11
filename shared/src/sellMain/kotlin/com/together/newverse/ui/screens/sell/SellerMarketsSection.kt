@@ -1,5 +1,7 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.ToggleRowSpec
+import com.together.newverse.ui.kit.ToggleRow
 import com.together.newverse.ui.kit.KitTone
 import com.together.newverse.ui.kit.IconRef
 import com.together.newverse.ui.kit.IconActionSpec
@@ -306,30 +308,17 @@ internal fun MarketEditDialog(
             // Whether the round that goes with this market day exists at all. A
             // buyer at a stall with this off can only collect — see
             // `Fulfilment.forMarket`.
-            // The row is the switch: its text names it, and the whole row takes the tap.
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .toggleable(value = allowsDelivery, role = Role.Switch, onValueChange = { allowsDelivery = it }),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(Res.string.market_allows_delivery),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Text(
-                        text = stringResource(
-                            if (allowsDelivery) Res.string.market_delivery_allowed
-                            else Res.string.market_pickup_only
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Switch(checked = allowsDelivery, onCheckedChange = null)
-            }
+            ToggleRow(
+                ToggleRowSpec(
+                    "allows-delivery",
+                    stringResource(Res.string.market_allows_delivery),
+                    allowsDelivery,
+                    description = stringResource(
+                        if (allowsDelivery) Res.string.market_delivery_allowed else Res.string.market_pickup_only
+                    ),
+                ),
+                { if (it is KitAction.Toggle) allowsDelivery = it.on },
+            )
 
             HorizontalDivider()
 

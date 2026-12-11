@@ -1,5 +1,9 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.ToggleStyle
+import com.together.newverse.ui.kit.ToggleRowSpec
+import com.together.newverse.ui.kit.ToggleRow
 import com.together.newverse.ui.kit.CardPadding
 import com.together.newverse.ui.kit.CardTone
 import com.together.newverse.ui.kit.KitCardSpec
@@ -182,88 +186,26 @@ fun ImportPreviewScreen(
     }
 }
 
+/**
+ * One product of the import as a card that is one checkbox: name, then category,
+ * origin and price on the line under it, all read with the state in one stop.
+ */
 @Composable
 private fun ImportProductItem(
     product: Product,
     isSelected: Boolean,
     onToggle: () -> Unit
 ) {
-    val priceLabel = productPriceLabel(product.price, product.unit)
-    val selectedStateText =
-        if (isSelected) stringResource(Res.string.a11y_state_selected)
-        else stringResource(Res.string.a11y_state_unselected)
-    val rowDescription = buildString {
-        append(product.productName)
-        append(", "); append(product.category)
-        if (product.origin.isNotEmpty()) { append(", "); append(product.origin) }
-        append(", "); append(priceLabel)
-    }
-
-    // One stop, a checkbox read as the product: the toggle carries role and state,
-    // and the content is silent so VoiceOver does not read it after the description.
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(value = isSelected, role = Role.Checkbox, onValueChange = { onToggle() })
-            .clearAndSetSemantics {
-                contentDescription = rowDescription
-                stateDescription = selectedStateText
-            },
-        colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) {
-                MaterialTheme.colorScheme.secondaryContainer
-            } else {
-                MaterialTheme.colorScheme.surface
-            }
-        )
+    val details = listOf(product.category, product.origin, productPriceLabel(product.price, product.unit))
+        .filter { it.isNotEmpty() }
+        .joinToString(" · ")
+    KitCard(
+        KitCardSpec("import-${product.id.ifEmpty { product.productName }}", tone = if (isSelected) CardTone.Secondary else CardTone.Surface, padding = CardPadding.Compact),
+        {},
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Drawn only: the card is the checkbox.
-            Checkbox(checked = isSelected, onCheckedChange = null)
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = product.productName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = product.category,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    if (product.origin.isNotEmpty()) {
-                        Text(
-                            text = product.origin,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = "${product.price.formatPrice()}€",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text(
-                    text = "/${product.unit}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        ToggleRow(
+            ToggleRowSpec(product.id.ifEmpty { product.productName }, product.productName, isSelected, description = details, style = ToggleStyle.Checkbox),
+            { if (it is KitAction.Toggle) onToggle() },
+        )
     }
 }

@@ -1,5 +1,13 @@
 package com.together.newverse.ui.screens.sell
 
+import com.together.newverse.ui.kit.CardPadding
+import com.together.newverse.ui.kit.CardTone
+import com.together.newverse.ui.kit.KitCardSpec
+import com.together.newverse.ui.kit.KitCard
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.ToggleStyle
+import com.together.newverse.ui.kit.ToggleRowSpec
+import com.together.newverse.ui.kit.ToggleRow
 import com.together.newverse.ui.kit.KitState
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.ActionButton
@@ -83,51 +91,21 @@ fun PickDayScreen() {
     }
 }
 
+/** A day as a card that is one checkbox; picked, it takes the secondary tone. */
 @Composable
 private fun DayCard(
     day: String,
     isSelected: Boolean,
     onToggle: () -> Unit
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(
-                value = isSelected,
-                role = Role.Checkbox,
-                onValueChange = { onToggle() }
-            ),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) {
-                MaterialTheme.colorScheme.secondaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant
-            }
-        )
+    KitCard(
+        KitCardSpec("day-$day", tone = if (isSelected) CardTone.Secondary else CardTone.Muted, padding = CardPadding.Compact),
+        {},
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = day,
-                style = MaterialTheme.typography.titleMedium,
-                color = if (isSelected) {
-                    MaterialTheme.colorScheme.onSecondaryContainer
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                }
-            )
-
-            Checkbox(
-                checked = isSelected,
-                onCheckedChange = null,
-                modifier = Modifier.clearAndSetSemantics { }
-            )
-        }
+        ToggleRow(
+            ToggleRowSpec(day, day, isSelected, style = ToggleStyle.Checkbox),
+            { if (it is KitAction.Toggle) onToggle() },
+        )
     }
 }
 
