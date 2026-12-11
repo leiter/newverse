@@ -39,6 +39,7 @@ Current truth. Verified against `shared/src` on 2026-10-20 unless noted.
 | [image-loading.md](guides/image-loading.md) | Coil 3.3.0, caching, platform support |
 | [market-pricing-and-access-design.md](guides/market-pricing-and-access-design.md) | Markets as an entity, per-market pricing, eligibility, slots, closures (implemented 2026-10-19) |
 | [seller-contact-design.md](guides/seller-contact-design.md) | Seller contact channels, market scope, visibility (implemented 2026-10-19) |
+| [design-system.md](guides/design-system.md) | Tokens and the component kit (`ui/kit`): the component shape, the components, the guard tests, how to add one (branch `humus`, 2026-12-11) |
 | [server-driven-ui.md](guides/server-driven-ui.md) | The seller shapes the buy app from data: the top bar as an app frame, the home screen as a `ScreenSpec` (`ui/{sellerId}/home`) and its editor (branch `humus`, 2026-12-11) |
 | [seller-ui-actions.md](guides/seller-ui-actions.md) | Seller-published top-bar buttons: the `seller_ui_actions` node, why not `seller_events`, why the seller never picks a scheme (implemented 2026-10-21) |
 | [quick-message-wishbox.md](guides/quick-message-wishbox.md) | The seller's published message box and the `seller_inbox` it sends to; the `active` and `persistence` flags on every published row (implemented 2026-10-30, rules not yet deployed) |

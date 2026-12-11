@@ -233,6 +233,7 @@ Most-used:
 - `doc/guides/auth-and-accounts.md` - Startup auth, guest accounts, linking, deletion
 - `doc/guides/ordering-business-rules.md` - Order logic, per-market pickup, editing
 - `doc/guides/stock-driven-availability-design.md` - Stock vs. demand, derived `available`, refill reminder
+- `doc/guides/design-system.md` - Theme tokens and the component kit (`ui/kit`): the `Component(spec, onAction, modifier, state)` shape, tags, guard tests
 - `doc/guides/server-driven-ui.md` - The buyer's top bar and home screen drawn from seller data (`ScreenSpec` at `ui/{sellerId}/home`), and the seller's home editor
 - `doc/guides/seller-ui-actions.md` - Seller-published top-bar buttons and the home-title announcement; the scheme is never stored
 - `doc/guides/quick-message-wishbox.md` - The seller's published message box, the `seller_inbox` it sends to, and the `active`/`persistence` flags on every published row

@@ -79,6 +79,10 @@ and states.
 | `PriceRow` | The breakdown as one stop; nothing at all when nothing was adjusted. |
 | `ProductRow` | One stop: name, badge, price per unit; in selection mode, whether it is picked. |
 | `ProductHero` | One summary stop (name, badge, price, amount in the basket), then its own controls. |
+| `ProductTile` | Two stops: the tile as one summary (name, badge, price per unit) that opens the product, then its details button. |
+| `ChipRow` | Single choice: radio buttons in a group, one selected. Multi: checkboxes, each on or off. Each chip is named by its label (or `spokenLabel`). |
+| `SelectField` | One stop read as "label, value", with the drop-down list role; the menu's options say which one is selected. A stored value that is no longer an option still shows. |
+| `ToggleRow` | The whole row is one switch or checkbox, named by its label and read with its description; at least 48 dp tall. |
 
 Test tags come from the spec id (`Component/id[/part]`, `Modifier.kitTag`) and are
 also Android resource ids, so Maestro finds the same names on both platforms.

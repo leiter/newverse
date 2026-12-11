@@ -347,7 +347,7 @@ Phase 3 builds a11y into the components; this phase proves it and fills the gaps
   - `DB_ROOT` returns to `""`.
   - `firebase.json` points back at `database.rules.json`, or keeps the generator if a sandbox stays useful.
   - `/humus` is deleted from dev only after the user agrees.
-- **Docs:** new `doc/guides/design-system.md`, `whitelabel.md` and `server-driven-ui.md`; CLAUDE.md updated; `doc/plans/TODO.md` items closed.
+- **Docs:** new `doc/guides/design-system.md`, `whitelabel.md` and `server-driven-ui.md`; CLAUDE.md updated; `doc/plans/TODO.md` items closed. Done 2026-12-11 for the three guides and CLAUDE.md; `TODO.md` waits for the merge.
 - **Release gate:** `doc/plans/pre-release-checklist.md` plus the screen-reader passes.
 
 ---
