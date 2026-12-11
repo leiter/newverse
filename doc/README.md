@@ -39,6 +39,7 @@ Current truth. Verified against `shared/src` on 2026-10-20 unless noted.
 | [image-loading.md](guides/image-loading.md) | Coil 3.3.0, caching, platform support |
 | [market-pricing-and-access-design.md](guides/market-pricing-and-access-design.md) | Markets as an entity, per-market pricing, eligibility, slots, closures (implemented 2026-10-19) |
 | [seller-contact-design.md](guides/seller-contact-design.md) | Seller contact channels, market scope, visibility (implemented 2026-10-19) |
+| [server-driven-ui.md](guides/server-driven-ui.md) | The seller shapes the buy app from data: the top bar as an app frame, the home screen as a `ScreenSpec` (`ui/{sellerId}/home`) and its editor (branch `humus`, 2026-12-11) |
 | [seller-ui-actions.md](guides/seller-ui-actions.md) | Seller-published top-bar buttons: the `seller_ui_actions` node, why not `seller_events`, why the seller never picks a scheme (implemented 2026-10-21) |
 | [quick-message-wishbox.md](guides/quick-message-wishbox.md) | The seller's published message box and the `seller_inbox` it sends to; the `active` and `persistence` flags on every published row (implemented 2026-10-30, rules not yet deployed) |
 | [stock-driven-availability-design.md](guides/stock-driven-availability-design.md) | Committed demand, refill list, derived `available`, the placement gate, the refill reminder, the scarcity band (implemented 2026-10-20) |
@@ -71,7 +72,7 @@ Proposed. Nothing in here is built unless its banner says which part is.
 | Doc | State |
 |-----|-------|
 | [TODO.md](plans/TODO.md) | Feature status and roadmap — the per-item detail |
-| [humus-branch.md](plans/humus-branch.md) | The long-lived `humus` branch: whitelabel, theme tokens, component kit, a11y; server-driven screens on hold. Phases 0 and 1 done, fake backend (0b) in use |
+| [humus-branch.md](plans/humus-branch.md) | The long-lived `humus` branch: whitelabel, theme tokens, component kit, a11y; server-driven top bar and home done. Phases 0 and 1 done, fake backend (0b) in use |
 | [pre-release-checklist.md](plans/pre-release-checklist.md) | The release gate list, in order |
 | [build-identity-and-firebase-wiring.md](plans/build-identity-and-firebase-wiring.md) | Which backend a build talks to — decided, not yet done |
 | [agp-9-migration-prep.md](plans/agp-9-migration-prep.md) | Groundwork; do not start during a launch |
