@@ -1497,4 +1497,29 @@
     <string name="state_error_denied_message">Dafür fehlt gerade die Berechtigung. Versuche es später noch einmal.</string>
     <string name="state_error_general_title">Etwas ist schiefgegangen</string>
     <string name="state_error_general_message">Bitte versuche es noch einmal.</string>
+    <!-- The seller's home-screen editor (ScreenSpec, Phase 5) -->
+    <string name="home_editor_title">Startseite</string>
+    <string name="home_editor_intro">Was Kunden auf der Startseite unter Suche und Filtern sehen, in dieser Reihenfolge. Änderungen erscheinen sofort, ohne Update. Sucht ein Kunde oder filtert er, sieht er nur „Alle Produkte“.</string>
+    <string name="home_editor_show_hero">Produktkarte oben zeigen</string>
+    <string name="home_editor_catalogue">Alle Produkte</string>
+    <string name="home_editor_products">Produktreihe</string>
+    <string name="home_editor_notice">Notiz</string>
+    <string name="home_editor_heading">Überschrift</string>
+    <string name="home_editor_heading_standard">Überschrift (leer: Standard)</string>
+    <string name="home_editor_subheading">Unterzeile</string>
+    <string name="home_editor_body">Text</string>
+    <string name="home_editor_source">Welche Produkte</string>
+    <string name="home_editor_source_favourites">Favoriten des Kunden</string>
+    <string name="home_editor_source_category">Kategorie %1$s</string>
+    <string name="home_editor_source_badge">Kennzeichnung %1$s</string>
+    <string name="home_editor_limit">Höchstens</string>
+    <string name="home_editor_active">Anzeigen</string>
+    <string name="home_editor_move_up">%1$s nach oben</string>
+    <string name="home_editor_move_down">%1$s nach unten</string>
+    <string name="home_editor_remove">%1$s entfernen</string>
+    <string name="home_editor_add_notice">Notiz hinzufügen</string>
+    <string name="home_editor_add_products">Produktreihe hinzufügen</string>
+    <string name="home_editor_problem">Überschrift oder Inhalt fehlt oder ist zu lang</string>
+    <string name="home_editor_saved">Gespeichert. Die Kunden-App zeigt die Startseite jetzt so.</string>
+    <string name="home_editor_reset_done">Zurückgesetzt. Die Kunden-App zeigt wieder die Standard-Startseite.</string>
 </resources>

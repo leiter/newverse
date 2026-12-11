@@ -70,6 +70,7 @@ import com.together.newverse.ui.components.QrCodeImage
 import com.together.newverse.ui.state.ChangePasswordState
 import com.together.newverse.ui.state.core.AsyncState
 import newverse.shared.generated.resources.brand_editor_title
+import newverse.shared.generated.resources.home_editor_title
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.button_save
 import newverse.shared.generated.resources.contact_section_market
@@ -100,6 +101,7 @@ fun SellerProfileScreen(
     onNotificationSettingsClick: () -> Unit = {},
     /** Opens the brand editor: name, texts and colour the buy app shows. */
     onBrandClick: () -> Unit = {},
+    onHomeEditorClick: () -> Unit = {},
     /** Opens what customers have sent through a published message box. */
     onOpenInbox: () -> Unit = {},
     /**
@@ -402,6 +404,8 @@ fun SellerProfileScreen(
 
                     // The brand the buy app shows: name, texts, colour.
                     LinkCard("brand", stringResource(Res.string.brand_editor_title), onBrandClick)
+                    // The buyer's home screen: its sections and their order.
+                    LinkCard("home-editor", stringResource(Res.string.home_editor_title), onHomeEditorClick)
                     LinkCard("notifications", stringResource(Res.string.nav_notification_settings), onNotificationSettingsClick)
                     onOpenKitCatalogue?.let { LinkCard("kit-catalogue", stringResource(Res.string.nav_kit_catalogue), it) }
 

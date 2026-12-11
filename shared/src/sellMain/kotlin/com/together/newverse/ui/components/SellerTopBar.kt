@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.together.newverse.ui.navigation.NavRoutes
 import newverse.shared.generated.resources.brand_editor_title
+import newverse.shared.generated.resources.home_editor_title
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -79,6 +80,7 @@ fun SellerTopBar(
     val sellerTitle = stringResource(Res.string.topbar_seller)
     val customerDetailTitle = stringResource(Res.string.customer_detail_title)
     val brandTitle = stringResource(Res.string.brand_editor_title)
+    val homeEditorTitle = stringResource(Res.string.home_editor_title)
     val selectDeleteTitle = stringResource(Res.string.topbar_select_delete)
     val changeAvailabilityTitle = stringResource(Res.string.topbar_change_availability)
     val importProductsTitle = stringResource(Res.string.topbar_import_products)
@@ -100,7 +102,9 @@ fun SellerTopBar(
                 text = if (isInSelectionMode) {
                     if (isSelectionMode) selectDeleteTitle else changeAvailabilityTitle
                 } else {
-                    if (currentRoute == NavRoutes.Sell.Brand.route) brandTitle else getRouteTitle(
+                    if (currentRoute == NavRoutes.Sell.Brand.route) brandTitle
+                    else if (currentRoute == NavRoutes.Sell.HomeEditor.route) homeEditorTitle
+                    else getRouteTitle(
                         currentRoute,
                         sortimentTitle,
                         ordersTitle,

@@ -1485,4 +1485,29 @@
     <string name="state_error_denied_message">You are not allowed to see this right now. Please try again later.</string>
     <string name="state_error_general_title">Something went wrong</string>
     <string name="state_error_general_message">Please try again.</string>
+    <!-- The seller's home-screen editor (ScreenSpec, Phase 5) -->
+    <string name="home_editor_title">Home screen</string>
+    <string name="home_editor_intro">What customers see on the home screen below search and filters, in this order. Changes show at once, without an update. A customer who searches or filters sees "All products" only.</string>
+    <string name="home_editor_show_hero">Show the product card at the top</string>
+    <string name="home_editor_catalogue">All products</string>
+    <string name="home_editor_products">Product row</string>
+    <string name="home_editor_notice">Note</string>
+    <string name="home_editor_heading">Heading</string>
+    <string name="home_editor_heading_standard">Heading (empty: standard)</string>
+    <string name="home_editor_subheading">Subheading</string>
+    <string name="home_editor_body">Text</string>
+    <string name="home_editor_source">Which products</string>
+    <string name="home_editor_source_favourites">The customer's favourites</string>
+    <string name="home_editor_source_category">Category %1$s</string>
+    <string name="home_editor_source_badge">Label %1$s</string>
+    <string name="home_editor_limit">At most</string>
+    <string name="home_editor_active">Show</string>
+    <string name="home_editor_move_up">Move %1$s up</string>
+    <string name="home_editor_move_down">Move %1$s down</string>
+    <string name="home_editor_remove">Remove %1$s</string>
+    <string name="home_editor_add_notice">Add a note</string>
+    <string name="home_editor_add_products">Add a product row</string>
+    <string name="home_editor_problem">Heading or content missing or too long</string>
+    <string name="home_editor_saved">Saved. The customer app shows the home screen like this now.</string>
+    <string name="home_editor_reset_done">Reset. The customer app shows the standard home screen again.</string>
 </resources>

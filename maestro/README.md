@@ -11,6 +11,7 @@ at any time on the two test devices (CLAUDE.md, "Test Devices and Accounts").
 | `buy/order.yaml` | buy, iOS simulator | an amount into the basket, pickup date, up to the order confirmation (not placed) |
 | `buy/seller-frame.yaml` | buy, iOS simulator | the seller's rows in the bar (`published` scenario): announcement closed to an icon and back, the message box under it, the choice panel, two links in a menu |
 | `buy/home-feed.yaml` | buy, iOS simulator | the home the seller composed (`published` scenario): a note, "Jetzt in Saison", the catalogue; a search narrows the feed to the catalogue |
+| `sell/home-editor.yaml` | sell, Android emulator | the home editor (profile → Home screen): a note added, filled in, moved below the catalogue, saved to the fake |
 | `sell/stock.yaml` | sell, Android emulator | overview figures, stock filter chips, the intake dialog (cancelled) |
 
 ```bash

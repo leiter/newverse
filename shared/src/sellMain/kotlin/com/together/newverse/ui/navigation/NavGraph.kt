@@ -11,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.savedstate.read
 import com.together.newverse.ui.screens.sell.BrandEditorScreen
+import com.together.newverse.ui.screens.sell.HomeEditorScreen
 import com.together.newverse.ui.screens.sell.AbrechnungScreen
 import com.together.newverse.ui.screens.sell.StockScreen
 import com.together.newverse.ui.screens.sell.CreateProductScreen
@@ -190,6 +191,7 @@ fun NavGraphBuilder.navGraph(
             isSaving = isSaving.value,
             onNotificationSettingsClick = onNavigateToNotificationSettings,
             onBrandClick = { navController.navigate(NavRoutes.Sell.Brand.route) },
+            onHomeEditorClick = { navController.navigate(NavRoutes.Sell.HomeEditor.route) },
             onOpenInbox = { navController.navigate(NavRoutes.Sell.Inbox.route) },
             onOpenConversations = { navController.navigate(NavRoutes.Sell.Conversations.route) },
             onOpenKitCatalogue = if (isDebugBuild) {
@@ -296,6 +298,11 @@ fun NavGraphBuilder.navGraph(
 
     composable(NavRoutes.Sell.Brand.route) {
         BrandEditorScreen()
+    }
+
+    // The buyer's home: which sections, in what order, with what words.
+    composable(NavRoutes.Sell.HomeEditor.route) {
+        HomeEditorScreen()
     }
 
     composable(NavRoutes.Sell.NotificationSettings.route) {

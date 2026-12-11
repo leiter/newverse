@@ -1,0 +1,51 @@
+# The seller composes the buyer's home in fake mode: a note added on top, filled in,
+# moved below the catalogue, then saved. Writes only to the in-memory fake.
+#   maestro --device emulator-5554 test maestro/sell/home-editor.yaml
+appId: com.together.sell
+---
+- launchApp:
+    stopApp: true
+    arguments:
+      backend: fake
+      scenario: sample
+- extendedWaitUntil:
+    visible: "FAKE · .*"
+    timeout: 20000
+- tapOn: "Profil|Profile"
+- scrollUntilVisible:
+    element:
+      id: "KitCard/home-editor"
+    direction: DOWN
+- tapOn:
+    id: "KitCard/home-editor"
+- extendedWaitUntil:
+    visible:
+      id: "KitCard/home-section-catalogue"
+    timeout: 10000
+# A new note starts on top, empty (it can't be saved that way: HomeDraftTest).
+- tapOn:
+    id: "ActionButton/home-add-notice"
+- assertVisible:
+    id: "KitCard/home-section-notice-1"
+- tapOn:
+    id: "InputField/home-title-notice-1"
+- inputText: "Zu"
+- hideKeyboard
+- tapOn:
+    id: "InputField/home-body-notice-1"
+- inputText: "Nur am Stand"
+- hideKeyboard
+- tapOn:
+    id: "IconAction/home-down-notice-1"
+- scrollUntilVisible:
+    element:
+      id: "ActionButton/home-editor-save"
+    direction: DOWN
+- assertVisible:
+    id: "ActionButton/home-editor-save"
+    enabled: true
+- tapOn:
+    id: "ActionButton/home-editor-save"
+- assertVisible: "Gespeichert.*|Saved.*"
+- assertVisible:
+    id: "ActionButton/home-editor-reset"
