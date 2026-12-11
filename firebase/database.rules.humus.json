@@ -261,6 +261,65 @@
         }
       }
     },
+    "ui": {
+      "$sellerId": {
+        ".read": "auth != null",
+        ".write": "auth != null && $sellerId === auth.uid",
+        "$screenId": {
+          ".validate": "$screenId.matches(/^[a-z][a-z0-9-]{0,31}$/) && newData.hasChildren(['schema', 'template']) && newData.child('schema').isNumber() && newData.child('template').isString() && newData.child('template').val().length <= 32",
+          "schema": {
+            ".validate": "newData.isNumber()"
+          },
+          "id": {
+            ".validate": "newData.isString() && newData.val() === $screenId"
+          },
+          "template": {
+            ".validate": "newData.isString()"
+          },
+          "showHero": {
+            ".validate": "newData.isBoolean()"
+          },
+          "sections": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-9]$/) && newData.hasChildren(['id', 'kind'])",
+              "id": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+              },
+              "kind": {
+                ".validate": "newData.isString() && newData.val().length <= 32"
+              },
+              "title": {
+                ".validate": "newData.isString() && newData.val().length <= 60"
+              },
+              "subtitle": {
+                ".validate": "newData.isString() && newData.val().length <= 60"
+              },
+              "source": {
+                ".validate": "newData.isString() && newData.val().length <= 100"
+              },
+              "limit": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 12"
+              },
+              "body": {
+                ".validate": "newData.isString() && newData.val().length <= 280"
+              },
+              "active": {
+                ".validate": "newData.isBoolean()"
+              },
+              "audience": {
+                ".validate": "newData.isString() && newData.val().length <= 32"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "seller_ui_actions": {
       "$sellerId": {
         ".read": "auth != null",
@@ -860,6 +919,65 @@
           },
           "$other": {
             ".validate": false
+          }
+        }
+      },
+      "ui": {
+        "$sellerId": {
+          ".read": "auth != null",
+          ".write": "auth != null && $sellerId === auth.uid",
+          "$screenId": {
+            ".validate": "$screenId.matches(/^[a-z][a-z0-9-]{0,31}$/) && newData.hasChildren(['schema', 'template']) && newData.child('schema').isNumber() && newData.child('template').isString() && newData.child('template').val().length <= 32",
+            "schema": {
+              ".validate": "newData.isNumber()"
+            },
+            "id": {
+              ".validate": "newData.isString() && newData.val() === $screenId"
+            },
+            "template": {
+              ".validate": "newData.isString()"
+            },
+            "showHero": {
+              ".validate": "newData.isBoolean()"
+            },
+            "sections": {
+              "$i": {
+                ".validate": "$i.matches(/^[0-9]$/) && newData.hasChildren(['id', 'kind'])",
+                "id": {
+                  ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+                },
+                "kind": {
+                  ".validate": "newData.isString() && newData.val().length <= 32"
+                },
+                "title": {
+                  ".validate": "newData.isString() && newData.val().length <= 60"
+                },
+                "subtitle": {
+                  ".validate": "newData.isString() && newData.val().length <= 60"
+                },
+                "source": {
+                  ".validate": "newData.isString() && newData.val().length <= 100"
+                },
+                "limit": {
+                  ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 12"
+                },
+                "body": {
+                  ".validate": "newData.isString() && newData.val().length <= 280"
+                },
+                "active": {
+                  ".validate": "newData.isBoolean()"
+                },
+                "audience": {
+                  ".validate": "newData.isString() && newData.val().length <= 32"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         }
       },

@@ -59,6 +59,7 @@ fun fakeBackendModule(backend: FakeBackend): Module = module {
     single<BrandRepository> { if (faults.isEmpty) backend.brand else FaultyBrandRepository(backend.brand, faults) }
     // In memory: a fake brand must never reach the device's real cache.
     single<BrandCache> { InMemoryBrandCache() }
+    single<com.together.newverse.domain.repository.ScreenSpecRepository> { backend.screens }
 }
 
 /**

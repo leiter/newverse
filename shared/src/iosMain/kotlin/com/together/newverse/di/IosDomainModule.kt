@@ -119,4 +119,9 @@ val iosDomainModule = module {
         com.together.newverse.data.config.PlatformBrandCache()
     }
     single { com.together.newverse.data.brand.BrandSync(get(), get(), get()) }
+    // The screens the seller composes (Phase 5), read like the brand and cached with it.
+    single<com.together.newverse.domain.repository.ScreenSpecRepository> {
+        com.together.newverse.data.repository.GitLiveScreenSpecRepository()
+    }
+    single { com.together.newverse.data.ui.HomeScreenSource(get(), get(), get()) }
 }

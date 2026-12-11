@@ -81,6 +81,7 @@ class FakeBackend private constructor(val scenario: FakeScenario) {
     val messages = FakeMessageRepository()
     val contacts = FakeBuyerContactRepository()
     val brand = FakeBrandRepository()
+    val screens = FakeScreenSpecRepository()
 
     /** Faults put on chosen repositories at launch; see [Faults]. */
     var faults: Faults = Faults.NONE
