@@ -336,6 +336,7 @@ private fun ShortfallMessageDialog(
                 disabledReason = stringResource(Res.string.a11y_reason_write_message),
             ),
             others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.stock_cancel), ButtonVariant.Text)),
+            dismissWhileBusy = true,
         ),
         onAction = { action ->
         when (action.part) {
@@ -505,6 +506,7 @@ private fun BookingDialog(
             title = stringResource(editor.kind.titleRes()),
             confirm = ActionButtonSpec("save", stringResource(Res.string.stock_save), ButtonVariant.Text),
             others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.stock_cancel), ButtonVariant.Text)),
+            dismissWhileBusy = true,
         ),
         onAction = { action ->
         when (action.part) {

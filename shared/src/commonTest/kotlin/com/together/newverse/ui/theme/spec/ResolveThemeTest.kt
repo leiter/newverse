@@ -53,6 +53,26 @@ class ResolveThemeTest {
     }
 
     @Test
+    fun numbersComposeThrowsOnAreReported() {
+        val body = BodenschaetzeTheme.typography.roles.getValue("bodyLarge")
+        fun withBody(style: TextRoleSpec) = BodenschaetzeTheme.copy(
+            typography = BodenschaetzeTheme.typography.copy(
+                roles = BodenschaetzeTheme.typography.roles + ("bodyLarge" to style)
+            )
+        )
+        listOf(0, 1200).forEach { weight ->
+            assertTrue(problems(withBody(body.copy(weight = weight))).any { "weight $weight" in it })
+        }
+        assertTrue(problems(withBody(body.copy(size = 0f))).any { "bodyLarge: size" in it })
+        assertTrue(problems(withBody(body.copy(lineHeight = -1f))).any { "bodyLarge: lineHeight" in it })
+
+        val radius = BodenschaetzeTheme.copy(radius = BodenschaetzeTheme.radius.copy(m = -1f))
+        assertTrue(problems(radius).single().startsWith("radius"))
+        val spacing = BodenschaetzeTheme.copy(spacing = BodenschaetzeTheme.spacing.copy(l = -4f))
+        assertTrue(problems(spacing).single().startsWith("spacing"))
+    }
+
+    @Test
     fun hexParses() {
         assertEquals(parseHex("#FF0A6308"), parseHex("#0A6308"))
         assertEquals(null, parseHex("#0A63"))

@@ -71,7 +71,7 @@ and states.
 | `InputField` | The label names the field; an error is set as the field's error and its text is a polite live region; a password has a labelled show/hide button; `maxLength` shows a counter; the icon is decorative. |
 | `Avatar` | With a `label`, one image stop saying it; without, silent (beside a name that already says who). Loading: a shimmering circle. |
 | `IconAction` | Its label is required; a badge says what it counts (`IconBadge.spoken`), a toggle is read as on or off (or its `spokenState`); 48 dp touch whatever the icon; Loading is heard. |
-| `KitDialog` | The title is a heading, so it is said first; the answers are `ActionButton`s. Loading ignores Back and outside taps and turns the other answers off. |
+| `KitDialog` | The title is a heading, so it is said first; the answers are `ActionButton`s. Loading ignores Back and outside taps and turns the other answers off, unless `dismissWhileBusy` is set (a write that waits for the network: offline it never answers). |
 | `StatusPill` | Read as its text; the colour only repeats it. |
 | `SectionHeader` | A heading, with its subtitle in the same stop; the icon is decorative. |
 | `StateView` | Title and message as one stop; Empty and Error are polite live regions, since they replace what was on screen; Loading is read by its title. |

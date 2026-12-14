@@ -22,6 +22,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.serialization.KSerializer
 
@@ -61,16 +64,22 @@ class DocumentSync<T>(
     private val cache: BrandCache,
     private val apply: (T) -> Unit,
 ) {
-    /** Applies the cached copy at once, then follows the stored one. */
-    fun start(sellerId: String, scope: CoroutineScope): Job {
+    /**
+     * Applies the cached copy at once, then follows the stored one, subscribing anew
+     * whenever [sessions] (the signed-in user's id) changes: the documents are readable
+     * only when signed in, and a refused read ends its subscription for good.
+     */
+    fun start(sellerId: String, scope: CoroutineScope, sessions: Flow<String?> = flowOf(null)): Job {
         cache.load(sellerId, document)
             ?.let { BrandNodes.decode(it, serializer) }
             ?.takeIf(usable)
             ?.let(apply)
         return scope.launch {
-            observe(sellerId)
-                .catch { e -> Log.w(TAG) { "$document read failed, keeping the current one: ${e.message}" } }
-                .collect { stored -> take(sellerId, stored) }
+            sessions.distinctUntilChanged().collectLatest {
+                observe(sellerId)
+                    .catch { e -> Log.w(TAG) { "$document read failed, keeping the current one: ${e.message}" } }
+                    .collect { stored -> take(sellerId, stored) }
+            }
         }
     }
 
@@ -100,6 +109,7 @@ class DocumentSync<T>(
 /**
  * Keeps [ActiveBrand] on the seller's brand documents. The seller is read once, at
  * [start]; a buyer who switches seller gets the new brand on the next launch.
+ * [sessions] is the signed-in user's id as it changes, see [DocumentSync.start].
  */
 class BrandSync(
     private val repository: BrandRepository,
@@ -108,6 +118,7 @@ class BrandSync(
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     private val applyTheme: (ThemeSpec) -> Unit = ActiveBrand::setTheme,
     private val applyIdentity: (BrandIdentity) -> Unit = ActiveBrand::setIdentity,
+    private val sessions: Flow<String?> = flowOf(null),
 ) {
     private var jobs: List<Job>? = null
 
@@ -124,7 +135,7 @@ class BrandSync(
                 usable = ::themeResolves,
                 cache = cache,
                 apply = applyTheme,
-            ).start(sellerId, scope),
+            ).start(sellerId, scope, sessions),
             DocumentSync(
                 document = "identity",
                 observe = repository::observeIdentity,
@@ -133,7 +144,7 @@ class BrandSync(
                 usable = { problemsOf(it).isEmpty() },
                 cache = cache,
                 apply = applyIdentity,
-            ).start(sellerId, scope),
+            ).start(sellerId, scope, sessions),
         )
     }
 }

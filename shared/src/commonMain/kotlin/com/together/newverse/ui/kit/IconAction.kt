@@ -60,7 +60,7 @@ const val ICON_ACTION = "IconAction"
 /**
  * The 48 dp touch area comes from Material's minimum interactive size, whatever the
  * icon's size. Loading draws a spinner in the icon's place, takes no presses and says
- * "loading" after the label as it starts. Focus draws a ring; pressing ripples.
+ * "loading" after the label as it starts. Disabled fades the icon. Focus draws a ring; pressing ripples.
  */
 @Composable
 fun IconAction(
@@ -76,7 +76,9 @@ fun IconAction(
     val interaction = remember { MutableInteractionSource() }
     val on = spec.selected == true
     val image = KitIcons.resolve(if (on && spec.selectedIcon != null) spec.selectedIcon else spec.icon)
-    val tint = spec.tone?.color() ?: LocalContentColor.current
+    // Set here, so IconButton's own disabled colour never reaches the icon: fade it.
+    val tint = (spec.tone?.color() ?: LocalContentColor.current)
+        .let { if (state == KitState.Disabled) it.copy(alpha = DISABLED_ALPHA) else it }
 
     val m = modifier
         .kitTag(ICON_ACTION, spec.id)
@@ -124,3 +126,6 @@ fun IconAction(
         ) { glyph() }
     }
 }
+
+/** Material's disabled content alpha. */
+private const val DISABLED_ALPHA = 0.38f

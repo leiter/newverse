@@ -12,6 +12,7 @@ import com.together.newverse.ui.brand.problemsOf
 import com.together.newverse.ui.theme.spec.BodenschaetzeTheme
 import com.together.newverse.ui.theme.spec.ThemeSpec
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -163,5 +164,26 @@ class BrandSyncTest {
         assertEquals("Frais", texts.inLanguage("fr"))
         assertEquals("Frais", mapOf("fr" to "Frais").inLanguage("en"))
         assertNull(emptyMap<String, String>().inLanguage("de"))
+    }
+
+    @Test
+    fun aReadRefusedBeforeSignInIsTakenUpAgainAfterIt() = runTest {
+        val sessions = MutableStateFlow<String?>(null)
+        repo.theme.value = StoredDocument.Found(blue)
+        repo.failure = IllegalStateException("Permission denied")
+        BrandSync(
+            repository = repo,
+            sellerConfig = FakeSellerConfig(),
+            cache = cache,
+            scope = TestScope(UnconfinedTestDispatcher(testScheduler)),
+            applyTheme = { themes += it },
+            applyIdentity = { identities += it },
+            sessions = sessions,
+        ).start()
+        assertEquals(emptyList(), themes)
+
+        repo.failure = null
+        sessions.value = "buyer-1"
+        assertEquals(listOf(blue), themes)
     }
 }

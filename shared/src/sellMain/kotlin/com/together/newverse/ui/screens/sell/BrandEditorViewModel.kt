@@ -5,7 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.together.newverse.domain.repository.AuthRepository
 import com.together.newverse.domain.repository.BrandDocument
 import com.together.newverse.domain.repository.BrandRepository
-import com.together.newverse.domain.repository.StoredDocument
+import com.together.newverse.domain.repository.UnreadableDocumentException
+import com.together.newverse.domain.repository.valueToEdit
 import com.together.newverse.ui.brand.BodenschaetzeIdentity
 import com.together.newverse.ui.brand.BrandIdentity
 import com.together.newverse.ui.brand.problemsOf
@@ -15,11 +16,12 @@ import com.together.newverse.ui.theme.spec.ThemeSpec
 import com.together.newverse.ui.theme.spec.brandColour
 import com.together.newverse.ui.theme.spec.themeProblems
 import com.together.newverse.ui.theme.spec.withBrandColour
+import com.together.newverse.ui.state.ErrorState
+import com.together.newverse.ui.state.ErrorType
 import com.together.newverse.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -54,8 +56,11 @@ data class BrandDraft(
         get() = BrandColour.normalise(colour)?.let { baseTheme.withBrandColour(it) }
 
     val nameProblem: Boolean get() = name.trim().let { it.isEmpty() || it.length > BrandIdentity.MAX_NAME }
+    val taglineProblem: Boolean get() = tagline.trim().length > BrandIdentity.MAX_TAGLINE
     val logoProblem: Boolean get() = logoUrl.isNotBlank() && !logoUrl.trim().startsWith("https://")
+    val logoTooLong: Boolean get() = logoUrl.trim().length > BrandIdentity.MAX_URL
     val privacyProblem: Boolean get() = privacyUrl.isNotBlank() && !privacyUrl.trim().startsWith("https://")
+    val privacyTooLong: Boolean get() = privacyUrl.trim().length > BrandIdentity.MAX_URL
     val colourInvalid: Boolean get() = theme == null
 
     /** The picked colour fails the contrast check, in light or dark. */
@@ -96,6 +101,8 @@ data class BrandEditorState(
     val stored: Boolean = false,
     val saving: Boolean = false,
     val outcome: BrandEditorOutcome? = null,
+    /** Set when what is stored could not be read: there is nothing to edit, or to save. */
+    val loadError: ErrorState? = null,
 )
 
 sealed interface BrandEditorAction {
@@ -104,6 +111,7 @@ sealed interface BrandEditorAction {
     data class SetColour(val value: String) : BrandEditorAction
     data class SetLogoUrl(val value: String) : BrandEditorAction
     data class SetPrivacyUrl(val value: String) : BrandEditorAction
+    data object Retry : BrandEditorAction
     data object Save : BrandEditorAction
     data object ResetToBundled : BrandEditorAction
 }
@@ -127,19 +135,31 @@ class BrandEditorViewModel(
     }
 
     private fun load() {
+        _state.update { it.copy(loading = true, loadError = null, outcome = null) }
         viewModelScope.launch {
-            val sellerId = authRepository.getCurrentUserId().orEmpty()
-            val theme = runCatching { brandRepository.observeTheme(sellerId).first() }.getOrNull()
-            val identity = runCatching { brandRepository.observeIdentity(sellerId).first() }.getOrNull()
-            _state.update {
-                it.copy(
-                    loading = false,
-                    draft = BrandDraft.of(
-                        (identity as? StoredDocument.Found)?.value ?: BodenschaetzeIdentity,
-                        (theme as? StoredDocument.Found)?.value ?: BodenschaetzeTheme,
-                    ),
-                    stored = theme is StoredDocument.Found || identity is StoredDocument.Found,
-                )
+            try {
+                val sellerId = authRepository.getCurrentUserId().orEmpty()
+                val theme = brandRepository.observeTheme(sellerId).valueToEdit()
+                val identity = brandRepository.observeIdentity(sellerId).valueToEdit()
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        draft = BrandDraft.of(identity ?: BodenschaetzeIdentity, theme ?: BodenschaetzeTheme),
+                        stored = theme != null || identity != null,
+                    )
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG) { "brand read failed: ${e.message}" }
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        // Something is there, only unreadable: resetting is the way out.
+                        stored = e is UnreadableDocumentException,
+                        loadError = ErrorState(message = e.message.orEmpty(), type = ErrorType.of(e)),
+                    )
+                }
             }
         }
     }
@@ -151,6 +171,7 @@ class BrandEditorViewModel(
             is BrandEditorAction.SetColour -> edit { copy(colour = action.value) }
             is BrandEditorAction.SetLogoUrl -> edit { copy(logoUrl = action.value) }
             is BrandEditorAction.SetPrivacyUrl -> edit { copy(privacyUrl = action.value) }
+            BrandEditorAction.Retry -> load()
             BrandEditorAction.Save -> save()
             BrandEditorAction.ResetToBundled -> reset()
         }
@@ -162,7 +183,7 @@ class BrandEditorViewModel(
     private fun save() {
         val draft = _state.value.draft
         val theme = draft.theme
-        if (!draft.canSave || theme == null || _state.value.saving) return
+        if (!draft.canSave || theme == null || _state.value.saving || _state.value.loadError != null) return
         write {
             brandRepository.saveTheme(it, theme).getOrThrow()
             brandRepository.saveIdentity(it, draft.identity).getOrThrow()
@@ -179,7 +200,7 @@ class BrandEditorViewModel(
             brandRepository.remove(it, BrandDocument.THEME).getOrThrow()
             brandRepository.remove(it, BrandDocument.IDENTITY).getOrThrow()
             _state.update { s ->
-                s.copy(stored = false, outcome = BrandEditorOutcome.Reset,
+                s.copy(stored = false, loadError = null, outcome = BrandEditorOutcome.Reset,
                     draft = BrandDraft.of(BodenschaetzeIdentity, BodenschaetzeTheme))
             }
         }

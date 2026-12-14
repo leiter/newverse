@@ -35,7 +35,8 @@ means is in `doc/guides/seller-ui-actions.md`.
 - `ScreenSpec(schema, id = "home", template = "FEED", showHero, sections)`.
 - The `FEED` template is the app's header (hero card, search, filter chips), then a
   feed of `FeedSection`s in the seller's order. `showHero` hides the hero card; search
-  and filters always show.
+  and filters always show. Without the hero, a tap on a product opens its detail page
+  instead of loading it into the hero.
 - `FeedSection(id, kind, title, subtitle, source, limit, body, active, audience)`, with
   three kinds:
   - `CATALOGUE`: the whole catalogue, the section search and filters apply to.
@@ -58,7 +59,8 @@ that is where the search lands, and a row of picks above it would not obey it
 
 **Data flow.** `HomeScreenSource` (`data/ui/`) observes `ui/{sellerId}/home` through
 `DocumentSync`, the same live-then-cached-then-bundled path the brand uses, with cache
-key `ui-home`. `BuyAppViewModel` puts it into `BuyAppState.homeSpec`; the screen
+key `ui-home`. The documents are readable only when signed in and a refused read ends its
+subscription, so `DocumentSync` subscribes anew whenever the signed-in user changes. `BuyAppViewModel` puts it into `BuyAppState.homeSpec`; the screen
 resolves product sources from the articles it already has
 (`FeedSection.products`). Rendering stays pure: no section loads anything itself.
 
@@ -72,7 +74,9 @@ their words, saves, or resets to the bundled home (removes the node).
 `HomeDraft` is pure and asks the buy app's own questions (`ScreenSpec.isUsable`,
 `FeedSection.isUsable`), so what can be saved is exactly what a buyer can be shown; a
 section the app could not draw is marked under its card. A stored home that is not
-usable is not offered for editing; the editor starts from today's home.
+usable is not offered for editing; the editor starts from today's home. A failed read is
+shown with a retry and blocks saving, so it is never taken for "nothing stored"; a home
+that cannot be decoded can only be reset.
 
 ## Rules
 

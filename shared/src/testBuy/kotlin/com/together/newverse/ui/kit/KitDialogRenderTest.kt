@@ -49,4 +49,18 @@ class KitDialogRenderTest {
         }
         composeRule.onNodeWithTag("$ACTION_BUTTON/cancel").assertIsNotEnabled()
     }
+
+    @Test
+    fun aDialogWaitingForTheNetworkCanBeLeft() {
+        val actions = mutableListOf<KitAction>()
+        composeRule.setContent {
+            KitDialog(
+                KitDialogSpec("m", "Book", confirm = ActionButtonSpec("ok", "Book"), others = listOf(cancel), dismissWhileBusy = true),
+                { actions += it },
+                state = KitState.Loading,
+            )
+        }
+        composeRule.onNodeWithTag("$ACTION_BUTTON/cancel").performClick()
+        assertEquals<List<KitAction>>(listOf(KitAction.Invoke("m", "cancel")), actions)
+    }
 }

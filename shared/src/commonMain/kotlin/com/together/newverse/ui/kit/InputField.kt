@@ -112,12 +112,24 @@ fun InputField(
     // The field holds its own text and caret, and takes the host's value only when that
     // value moves. A host answers a keystroke a frame or more later (a ViewModel's state
     // does); trusting the stale value in between threw typed text away and put the caret
-    // back at the start, so fast typing came out scrambled.
+    // back at the start, so fast typing came out scrambled. [reported] holds the texts
+    // the host has not answered yet: one of them coming back is the echo of an earlier
+    // keystroke, not a new value, and must not undo what was typed since.
     var field by remember(spec.id) { mutableStateOf(TextFieldValue(spec.value, TextRange(spec.value.length))) }
     var hostValue by remember(spec.id) { mutableStateOf(spec.value) }
+    val reported = remember(spec.id) { mutableListOf<String>() }
     if (spec.value != hostValue) {
         hostValue = spec.value
-        if (spec.value != field.text) field = TextFieldValue(spec.value, TextRange(spec.value.length))
+        val echo = reported.indexOf(spec.value)
+        when {
+            spec.value == field.text -> reported.clear()
+            // A StateFlow skips values, so everything before the echo is answered too.
+            echo >= 0 -> repeat(echo + 1) { reported.removeAt(0) }
+            else -> {
+                reported.clear()
+                field = TextFieldValue(spec.value, TextRange(spec.value.length))
+            }
+        }
     }
     val shown = field.text
     val below: String? = error ?: when {
@@ -134,7 +146,10 @@ fun InputField(
             } else typed
             val changed = next.text != field.text
             field = next
-            if (changed) onAction(KitAction.TextChange(spec.id, PART_TEXT, next.text))
+            if (changed) {
+                reported += next.text
+                onAction(KitAction.TextChange(spec.id, PART_TEXT, next.text))
+            }
         },
         modifier = modifier
             .fillMaxWidth()

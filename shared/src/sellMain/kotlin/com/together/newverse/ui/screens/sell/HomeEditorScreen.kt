@@ -42,13 +42,16 @@ import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.KitCardSpec
 import com.together.newverse.ui.kit.KitState
 import com.together.newverse.ui.kit.KitTone
+import com.together.newverse.ui.kit.PART_RETRY
 import com.together.newverse.ui.kit.SectionHeader
 import com.together.newverse.ui.kit.SectionHeaderSpec
 import com.together.newverse.ui.kit.SelectField
 import com.together.newverse.ui.kit.SelectFieldSpec
 import com.together.newverse.ui.kit.SelectOption
+import com.together.newverse.ui.kit.StateView
 import com.together.newverse.ui.kit.ToggleRow
 import com.together.newverse.ui.kit.ToggleRowSpec
+import com.together.newverse.ui.state.toStateViewSpec
 import com.together.newverse.ui.theme.AppTheme
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.brand_editor_failed
@@ -105,37 +108,11 @@ fun HomeEditorContent(state: HomeEditorState, onAction: (HomeEditorAction) -> Un
     ) {
         Text(stringResource(Res.string.home_editor_intro), style = MaterialTheme.typography.bodyMedium)
 
-        ToggleRow(
-            ToggleRowSpec("home-show-hero", stringResource(Res.string.home_editor_show_hero), draft.spec.showHero),
-            onAction = { if (it is KitAction.Toggle) onAction(HomeEditorAction.ShowHero(it.on)) },
-        )
-
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
-            val addState = if (draft.canAdd) KitState.Ready else KitState.Disabled
-            ActionButton(
-                ActionButtonSpec("home-add-notice", stringResource(Res.string.home_editor_add_notice), ButtonVariant.Secondary, IconRef("add")),
-                { onAction(HomeEditorAction.AddNotice) },
-                state = addState,
-            )
-            ActionButton(
-                ActionButtonSpec("home-add-products", stringResource(Res.string.home_editor_add_products), ButtonVariant.Secondary, IconRef("add")),
-                { onAction(HomeEditorAction.AddProducts) },
-                state = addState,
-            )
-        }
-
-        // Keyed by section: a field's text and focus belong to its section, and move with it.
-        draft.sections.forEachIndexed { index, section ->
-            key(section.id) {
-            SectionCard(
-                section = section,
-                isFirst = index == 0,
-                isLast = index == draft.sections.lastIndex,
-                problem = section.id in draft.problems,
-                categories = state.categories,
-                onAction = onAction,
-            )
-            }
+        val loadError = state.loadError
+        if (loadError != null) {
+            StateView(loadError.toStateViewSpec("home-editor"), { if (it.part == PART_RETRY) onAction(HomeEditorAction.Retry) })
+        } else {
+            HomeForm(draft, state.categories, onAction)
         }
 
         state.outcome?.let { outcome ->
@@ -155,7 +132,7 @@ fun HomeEditorContent(state: HomeEditorState, onAction: (HomeEditorAction) -> Un
             ActionButton(
                 ActionButtonSpec("home-editor-save", stringResource(Res.string.brand_editor_save)),
                 { onAction(HomeEditorAction.Save) },
-                state = if (draft.canSave && !state.saving) KitState.Ready else KitState.Disabled,
+                state = if (draft.canSave && !state.saving && loadError == null) KitState.Ready else KitState.Disabled,
             )
             if (state.stored) {
                 ActionButton(
@@ -165,6 +142,44 @@ fun HomeEditorContent(state: HomeEditorState, onAction: (HomeEditorAction) -> Un
                 )
             }
             if (state.saving) CircularProgressIndicator()
+        }
+    }
+}
+
+/** The hero switch, the add buttons and the section cards, stacked by the editor's column. */
+@Composable
+private fun HomeForm(draft: HomeDraft, categories: List<String>, onAction: (HomeEditorAction) -> Unit) {
+    val spacing = AppTheme.dimens.spacing
+    ToggleRow(
+        ToggleRowSpec("home-show-hero", stringResource(Res.string.home_editor_show_hero), draft.spec.showHero),
+        onAction = { if (it is KitAction.Toggle) onAction(HomeEditorAction.ShowHero(it.on)) },
+    )
+
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
+        val addState = if (draft.canAdd) KitState.Ready else KitState.Disabled
+        ActionButton(
+            ActionButtonSpec("home-add-notice", stringResource(Res.string.home_editor_add_notice), ButtonVariant.Secondary, IconRef("add")),
+            { onAction(HomeEditorAction.AddNotice) },
+            state = addState,
+        )
+        ActionButton(
+            ActionButtonSpec("home-add-products", stringResource(Res.string.home_editor_add_products), ButtonVariant.Secondary, IconRef("add")),
+            { onAction(HomeEditorAction.AddProducts) },
+            state = addState,
+        )
+    }
+
+    // Keyed by section: a field's text and focus belong to its section, and move with it.
+    draft.sections.forEachIndexed { index, section ->
+        key(section.id) {
+        SectionCard(
+            section = section,
+            isFirst = index == 0,
+            isLast = index == draft.sections.lastIndex,
+            problem = section.id in draft.problems,
+            categories = categories,
+            onAction = onAction,
+        )
         }
     }
 }

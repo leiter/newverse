@@ -7,6 +7,7 @@ import com.together.newverse.domain.model.ScreenSpec
 import com.together.newverse.domain.model.SectionKind
 import com.together.newverse.domain.repository.StoredDocument
 import com.together.newverse.test.MainDispatcherRule
+import com.together.newverse.ui.state.ErrorType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -16,6 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class HomeDraftTest {
@@ -142,5 +144,39 @@ class HomeEditorViewModelTest {
         assertIs<HomeEditorOutcome.Reset>(vm.state.value.outcome)
         assertEquals(null, stored())
         assertFalse(vm.state.value.stored)
+    }
+
+    @Test
+    fun `a failed read is shown, not taken for an empty home, and can be retried`() = runTest {
+        val home = ScreenSpec(showHero = false, sections = HomeDraft.START.sections)
+        screens.screens.value = mapOf(ScreenSpec.HOME to StoredDocument.Found(home))
+        screens.failure = IllegalStateException("Permission denied")
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertEquals(ErrorType.AUTHORIZATION, vm.state.value.loadError?.type)
+        vm.onAction(HomeEditorAction.Save)
+        advanceUntilIdle()
+        assertEquals(home, stored(), "nothing is saved over a home that was not read")
+
+        screens.failure = null
+        vm.onAction(HomeEditorAction.Retry)
+        advanceUntilIdle()
+        assertNull(vm.state.value.loadError)
+        assertEquals(home, vm.state.value.draft.spec)
+    }
+
+    @Test
+    fun `an unreadable home can only be reset`() = runTest {
+        screens.screens.value = mapOf(ScreenSpec.HOME to StoredDocument.Unreadable("not an object"))
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.stored)
+        vm.onAction(HomeEditorAction.Save)
+        advanceUntilIdle()
+        assertIs<StoredDocument.Unreadable>(screens.screens.value[ScreenSpec.HOME])
+        vm.onAction(HomeEditorAction.ResetToBundled)
+        advanceUntilIdle()
+        assertTrue(screens.screens.value.isEmpty())
+        assertNull(vm.state.value.loadError)
     }
 }

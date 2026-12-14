@@ -7,12 +7,14 @@ import com.together.newverse.domain.model.ScreenSpec
 import com.together.newverse.domain.model.SectionKind
 import com.together.newverse.domain.repository.AuthRepository
 import com.together.newverse.domain.repository.ScreenSpecRepository
-import com.together.newverse.domain.repository.StoredDocument
+import com.together.newverse.domain.repository.UnreadableDocumentException
+import com.together.newverse.domain.repository.valueToEdit
+import com.together.newverse.ui.state.ErrorState
+import com.together.newverse.ui.state.ErrorType
 import com.together.newverse.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -93,6 +95,8 @@ data class HomeEditorState(
     val stored: Boolean = false,
     val saving: Boolean = false,
     val outcome: HomeEditorOutcome? = null,
+    /** Set when what is stored could not be read: there is nothing to edit, or to save. */
+    val loadError: ErrorState? = null,
 )
 
 sealed interface HomeEditorAction {
@@ -107,6 +111,7 @@ sealed interface HomeEditorAction {
     data class Remove(val id: String) : HomeEditorAction
     data object AddNotice : HomeEditorAction
     data object AddProducts : HomeEditorAction
+    data object Retry : HomeEditorAction
     data object Save : HomeEditorAction
     data object ResetToBundled : HomeEditorAction
 }
@@ -126,12 +131,28 @@ class HomeEditorViewModel(
     val state: StateFlow<HomeEditorState> = _state.asStateFlow()
 
     init {
+        load()
+    }
+
+    private fun load() {
+        _state.update { it.copy(loading = true, loadError = null, outcome = null) }
         viewModelScope.launch {
-            val sellerId = authRepository.getCurrentUserId().orEmpty()
-            val stored = runCatching { screenRepository.observe(sellerId, ScreenSpec.HOME).first() }.getOrNull()
-            val spec = (stored as? StoredDocument.Found)?.value
-            _state.update {
-                it.copy(loading = false, draft = HomeDraft.of(spec), stored = stored is StoredDocument.Found)
+            try {
+                val sellerId = authRepository.getCurrentUserId().orEmpty()
+                val spec = screenRepository.observe(sellerId, ScreenSpec.HOME).valueToEdit()
+                _state.update { it.copy(loading = false, draft = HomeDraft.of(spec), stored = spec != null) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG) { "home read failed: ${e.message}" }
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        // Something is there, only unreadable: resetting is the way out.
+                        stored = e is UnreadableDocumentException,
+                        loadError = ErrorState(message = e.message.orEmpty(), type = ErrorType.of(e)),
+                    )
+                }
             }
         }
     }
@@ -149,6 +170,7 @@ class HomeEditorViewModel(
             is HomeEditorAction.Remove -> edit { remove(action.id) }
             HomeEditorAction.AddNotice -> edit { add(SectionKind.NOTICE) }
             HomeEditorAction.AddProducts -> edit { add(SectionKind.PRODUCTS, DEFAULT_SOURCE) }
+            HomeEditorAction.Retry -> load()
             HomeEditorAction.Save -> save()
             HomeEditorAction.ResetToBundled -> reset()
         }
@@ -159,7 +181,7 @@ class HomeEditorViewModel(
 
     private fun save() {
         val draft = _state.value.draft
-        if (!draft.canSave || _state.value.saving) return
+        if (!draft.canSave || _state.value.saving || _state.value.loadError != null) return
         write { sellerId ->
             screenRepository.save(sellerId, draft.spec).getOrThrow()
             _state.update { it.copy(stored = true, outcome = HomeEditorOutcome.Saved) }
@@ -170,7 +192,7 @@ class HomeEditorViewModel(
         if (_state.value.saving) return
         write { sellerId ->
             screenRepository.remove(sellerId, ScreenSpec.HOME).getOrThrow()
-            _state.update { it.copy(stored = false, draft = HomeDraft(), outcome = HomeEditorOutcome.Reset) }
+            _state.update { it.copy(stored = false, loadError = null, draft = HomeDraft(), outcome = HomeEditorOutcome.Reset) }
         }
     }
 

@@ -1467,6 +1467,7 @@
     <string name="brand_editor_logo_problem">Must start with https://</string>
     <string name="brand_editor_privacy">Privacy link (https)</string>
     <string name="brand_editor_privacy_problem">Must start with https://</string>
+    <string name="brand_editor_too_long">%1$d characters at most</string>
     <string name="brand_editor_save">Save</string>
     <string name="brand_editor_reset">Reset to standard</string>
     <string name="brand_editor_saved">Saved. The customer app shows the change now.</string>

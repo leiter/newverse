@@ -129,4 +129,26 @@ class InputFieldRenderTest {
         composeRule.onNodeWithTag("$ICON_ACTION/q-clear").performClick()
         assertEquals(KitAction.Invoke("q", PART_CLEAR), actions.last())
     }
+
+    @Test
+    fun aLateEchoDoesNotUndoWhatWasTypedSince() {
+        val pending = mutableListOf<String>()
+        var hostValue by mutableStateOf("")
+        composeRule.setContent {
+            InputField(InputFieldSpec("zip", "Postcode", hostValue), { if (it is KitAction.TextChange) pending += it.text })
+        }
+        val field = composeRule.onNodeWithTag("$INPUT_FIELD/zip")
+        field.performTextReplacement("0")
+        field.performTextReplacement("01")
+        field.performTextReplacement("012")
+        composeRule.runOnIdle { hostValue = pending[1] } // the host skipped the first
+        composeRule.waitForIdle()
+        field.assertTextContains("012")
+        composeRule.runOnIdle { hostValue = pending[2] }
+        composeRule.waitForIdle()
+        field.assertTextContains("012")
+        composeRule.runOnIdle { hostValue = "01" } // answered by now: the host's own change
+        composeRule.waitForIdle()
+        field.assertTextContains("01")
+    }
 }

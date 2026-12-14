@@ -3,6 +3,7 @@ package com.together.newverse.domain.repository
 import com.together.newverse.ui.brand.BrandIdentity
 import com.together.newverse.ui.theme.spec.ThemeSpec
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 
 /** What is stored as one brand document (theme, identity). */
 sealed interface StoredDocument<out T> {
@@ -14,6 +15,20 @@ sealed interface StoredDocument<out T> {
 
     /** Something is there but it is no document this app can read. */
     data class Unreadable(val reason: String) : StoredDocument<Nothing>
+}
+
+/** A stored document an editor cannot start from, see [valueToEdit]. */
+class UnreadableDocumentException(reason: String) : Exception(reason)
+
+/**
+ * The document an editor starts from: null when none is stored. Throws when the read
+ * fails or what is there cannot be read ([UnreadableDocumentException]), because an
+ * editor that took either for "nothing stored" would save over it.
+ */
+suspend fun <T> Flow<StoredDocument<T>>.valueToEdit(): T? = when (val stored = first()) {
+    StoredDocument.None -> null
+    is StoredDocument.Found -> stored.value
+    is StoredDocument.Unreadable -> throw UnreadableDocumentException(stored.reason)
 }
 
 /** The two brand documents, by their node name under `brand/{sellerId}`. */

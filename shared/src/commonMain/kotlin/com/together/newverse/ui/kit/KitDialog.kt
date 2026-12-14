@@ -29,6 +29,12 @@ data class KitDialogSpec(
     val icon: IconRef? = null,
     /** Negative for a warning before something that cannot be undone. */
     val iconTone: KitTone = KitTone.Primary,
+    /**
+     * True: the other answers, Back and outside taps still work while [confirm] is
+     * Loading. For a write that waits for the network: offline it never answers, and
+     * the person must be able to leave the dialog.
+     */
+    val dismissWhileBusy: Boolean = false,
 )
 
 const val KIT_DIALOG = "KitDialog"
@@ -41,8 +47,8 @@ const val PART_DISMISS = "dismiss"
  *
  * [content] goes below the message, for what a sentence cannot hold: options to pick
  * from, a field, a progress line. [state] is the confirm button's: Loading while the
- * answer is being acted on (Back and outside taps are then ignored too), Disabled
- * until it can be given.
+ * answer is being acted on (Back and outside taps are then ignored too, unless
+ * [KitDialogSpec.dismissWhileBusy]), Disabled until it can be given.
  */
 @Composable
 fun KitDialog(
@@ -53,9 +59,9 @@ fun KitDialog(
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val answer: (KitAction) -> Unit = { onAction(KitAction.Invoke(spec.id, it.id)) }
-    val busy = state == KitState.Loading
+    val locked = state == KitState.Loading && !spec.dismissWhileBusy
     AlertDialog(
-        onDismissRequest = { if (!busy) onAction(KitAction.Invoke(spec.id, PART_DISMISS)) },
+        onDismissRequest = { if (!locked) onAction(KitAction.Invoke(spec.id, PART_DISMISS)) },
         modifier = modifier.kitTag(KIT_DIALOG, spec.id),
         icon = KitIcons.resolve(spec.icon)?.let { image ->
             { Icon(image, contentDescription = null, tint = spec.iconTone.color()) }
@@ -73,7 +79,7 @@ fun KitDialog(
         dismissButton = if (spec.others.isEmpty()) null else {
             {
                 spec.others.forEach {
-                    ActionButton(it, answer, state = if (busy) KitState.Disabled else KitState.Ready)
+                    ActionButton(it, answer, state = if (locked) KitState.Disabled else KitState.Ready)
                 }
             }
         },

@@ -28,7 +28,11 @@ data class BrandIdentity(
     companion object {
         const val SCHEMA = 1
         const val BUNDLED_LOGO = "bundled:logo_mark"
+        // The lengths `brand/{sellerId}/identity` accepts (firebase/database.rules.json).
         const val MAX_NAME = 40
+        const val MAX_TAGLINE = 200
+        const val MAX_MISSION = 2000
+        const val MAX_URL = 500
     }
 }
 
@@ -47,8 +51,16 @@ fun problemsOf(identity: BrandIdentity): List<String> = buildList {
     if (identity.logo != BrandIdentity.BUNDLED_LOGO && !identity.logo.startsWith("https://")) {
         add("logo is neither ${BrandIdentity.BUNDLED_LOGO} nor an https URL")
     }
+    if (identity.logo.length > BrandIdentity.MAX_URL) add("logo is longer than ${BrandIdentity.MAX_URL}")
+    identity.tagline.forEach { (lang, text) ->
+        if (text.length > BrandIdentity.MAX_TAGLINE) add("tagline.$lang is longer than ${BrandIdentity.MAX_TAGLINE}")
+    }
+    identity.mission.forEach { (lang, text) ->
+        if (text.length > BrandIdentity.MAX_MISSION) add("mission.$lang is longer than ${BrandIdentity.MAX_MISSION}")
+    }
     identity.privacyUrl.forEach { (lang, url) ->
         if (!url.startsWith("https://")) add("privacyUrl.$lang is not an https URL")
+        if (url.length > BrandIdentity.MAX_URL) add("privacyUrl.$lang is longer than ${BrandIdentity.MAX_URL}")
     }
 }
 

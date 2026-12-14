@@ -9,21 +9,25 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOf
 
 /**
  * The home the seller composed, for the buy app: live first, then the last usable
  * copy on this device, then nothing, which the screen draws as its bundled home
  * (`ScreenSpec.orBundled`). A stored spec that is not usable is never taken and never
  * cached; a failed read keeps what is there. The seller is read once, at [start].
+ * [sessions] is the signed-in user's id as it changes, see [DocumentSync.start].
  */
 class HomeScreenSource(
     private val repository: ScreenSpecRepository,
     private val sellerConfig: SellerConfig,
     private val cache: BrandCache,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    private val sessions: Flow<String?> = flowOf(null),
 ) {
     private val current = MutableStateFlow<ScreenSpec?>(null)
 
@@ -44,7 +48,7 @@ class HomeScreenSource(
             usable = ScreenSpec::isUsable,
             cache = cache,
             apply = { current.value = it.takeIf(ScreenSpec::isUsable) },
-        ).start(sellerConfig.sellerId, scope)
+        ).start(sellerConfig.sellerId, scope, sessions)
     }
 
     private companion object {

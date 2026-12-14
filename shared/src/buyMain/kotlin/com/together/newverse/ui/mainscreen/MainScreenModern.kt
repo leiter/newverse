@@ -158,10 +158,17 @@ private fun MainScreenModernContent(
     // focus -- in either layout. So the field has to let go first, or the card the buyer
     // just chose stays hidden; and the fold is ended here rather than left to the blur,
     // since on a tablet the field may keep focus through this.
+    //
+    // A home without the hero has nowhere to load it into, so the card opens the
+    // product's page, where the amount is chosen and the basket button is.
     val onPick: (Article) -> Unit = { product ->
         focusManager.clearFocus()
         isSearching = false
-        onAction(BuyMainScreenAction.SelectArticle(product))
+        if (home.showHero) {
+            onAction(BuyMainScreenAction.SelectArticle(product))
+        } else {
+            onNavigateToProductDetail(product.id)
+        }
     }
 
     val widthClass = LocalWindowWidthClass.current

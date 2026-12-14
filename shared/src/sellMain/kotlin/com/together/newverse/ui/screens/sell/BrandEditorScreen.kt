@@ -4,6 +4,10 @@ import com.together.newverse.ui.kit.CardPadding
 import com.together.newverse.ui.kit.KitCardSpec
 import com.together.newverse.ui.kit.KitCard
 import com.together.newverse.ui.kit.KitState
+import com.together.newverse.ui.kit.PART_RETRY
+import com.together.newverse.ui.kit.StateView
+import com.together.newverse.ui.brand.BrandIdentity
+import com.together.newverse.ui.state.toStateViewSpec
 import com.together.newverse.ui.kit.ButtonVariant
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.ActionButton
@@ -67,6 +71,7 @@ import newverse.shared.generated.resources.brand_editor_reset_done
 import newverse.shared.generated.resources.brand_editor_save
 import newverse.shared.generated.resources.brand_editor_saved
 import newverse.shared.generated.resources.brand_editor_tagline
+import newverse.shared.generated.resources.brand_editor_too_long
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -90,27 +95,11 @@ fun BrandEditorContent(state: BrandEditorState, onAction: (BrandEditorAction) ->
     ) {
         Text(stringResource(Res.string.brand_editor_intro), style = MaterialTheme.typography.bodyMedium)
 
-        BrandPreview(draft)
-
-        BrandField(draft.name, Res.string.brand_editor_name, Res.string.brand_editor_name_problem.takeIf { draft.nameProblem }) {
-            onAction(BrandEditorAction.SetName(it))
-        }
-        BrandField(draft.tagline, Res.string.brand_editor_tagline, null) { onAction(BrandEditorAction.SetTagline(it)) }
-        BrandField(
-            draft.colour,
-            Res.string.brand_editor_colour,
-            when {
-                draft.colourInvalid -> Res.string.brand_editor_colour_invalid
-                draft.colourUnreadable -> Res.string.brand_editor_colour_unreadable
-                else -> null
-            },
-        ) { onAction(BrandEditorAction.SetColour(it)) }
-        ColourSuggestions(selected = BrandColour.normalise(draft.colour)) { onAction(BrandEditorAction.SetColour(it)) }
-        BrandField(draft.logoUrl, Res.string.brand_editor_logo, Res.string.brand_editor_logo_problem.takeIf { draft.logoProblem }) {
-            onAction(BrandEditorAction.SetLogoUrl(it))
-        }
-        BrandField(draft.privacyUrl, Res.string.brand_editor_privacy, Res.string.brand_editor_privacy_problem.takeIf { draft.privacyProblem }) {
-            onAction(BrandEditorAction.SetPrivacyUrl(it))
+        val loadError = state.loadError
+        if (loadError != null) {
+            StateView(loadError.toStateViewSpec("brand-editor"), { if (it.part == PART_RETRY) onAction(BrandEditorAction.Retry) })
+        } else {
+            BrandForm(draft, onAction)
         }
 
         state.outcome?.let { outcome ->
@@ -130,7 +119,7 @@ fun BrandEditorContent(state: BrandEditorState, onAction: (BrandEditorAction) ->
             ActionButton(
                 ActionButtonSpec("brand-editor-save", stringResource(Res.string.brand_editor_save)),
                 { onAction(BrandEditorAction.Save) },
-                state = if (draft.canSave && !state.saving) KitState.Ready else KitState.Disabled,
+                state = if (draft.canSave && !state.saving && loadError == null) KitState.Ready else KitState.Disabled,
             )
             if (state.stored) {
                 ActionButton(
@@ -143,6 +132,54 @@ fun BrandEditorContent(state: BrandEditorState, onAction: (BrandEditorAction) ->
         }
     }
 }
+
+/** The preview and the fields, stacked by the editor's column. */
+@Composable
+private fun BrandForm(draft: BrandDraft, onAction: (BrandEditorAction) -> Unit) {
+    BrandPreview(draft)
+
+    BrandField(draft.name, Res.string.brand_editor_name, stringResource(Res.string.brand_editor_name_problem).takeIf { draft.nameProblem }) {
+        onAction(BrandEditorAction.SetName(it))
+    }
+    BrandField(draft.tagline, Res.string.brand_editor_tagline, tooLong(BrandIdentity.MAX_TAGLINE).takeIf { draft.taglineProblem }) {
+        onAction(BrandEditorAction.SetTagline(it))
+    }
+    BrandField(
+        draft.colour,
+        Res.string.brand_editor_colour,
+        when {
+            draft.colourInvalid -> stringResource(Res.string.brand_editor_colour_invalid)
+            draft.colourUnreadable -> stringResource(Res.string.brand_editor_colour_unreadable)
+            else -> null
+        },
+    ) { onAction(BrandEditorAction.SetColour(it)) }
+    ColourSuggestions(selected = BrandColour.normalise(draft.colour)) { onAction(BrandEditorAction.SetColour(it)) }
+    BrandField(
+        draft.logoUrl,
+        Res.string.brand_editor_logo,
+        when {
+            draft.logoProblem -> stringResource(Res.string.brand_editor_logo_problem)
+            draft.logoTooLong -> tooLong(BrandIdentity.MAX_URL)
+            else -> null
+        },
+    ) {
+        onAction(BrandEditorAction.SetLogoUrl(it))
+    }
+    BrandField(
+        draft.privacyUrl,
+        Res.string.brand_editor_privacy,
+        when {
+            draft.privacyProblem -> stringResource(Res.string.brand_editor_privacy_problem)
+            draft.privacyTooLong -> tooLong(BrandIdentity.MAX_URL)
+            else -> null
+        },
+    ) {
+        onAction(BrandEditorAction.SetPrivacyUrl(it))
+    }
+}
+
+@Composable
+private fun tooLong(max: Int): String = stringResource(Res.string.brand_editor_too_long, max)
 
 /**
  * The brand as the buy app would draw it: the name in the brand colour and a filled
@@ -170,13 +207,13 @@ private fun BrandPreview(draft: BrandDraft) {
 }
 
 @Composable
-private fun BrandField(value: String, label: StringResource, problem: StringResource?, onChange: (String) -> Unit) {
+private fun BrandField(value: String, label: StringResource, problem: String?, onChange: (String) -> Unit) {
     InputField(
         InputFieldSpec(
             id = "brand-${label.key}",
             label = stringResource(label),
             value = value,
-            error = problem?.let { stringResource(it) },
+            error = problem,
         ),
         onAction = { if (it is KitAction.TextChange) onChange(it.text) },
         modifier = Modifier.fillMaxWidth(),

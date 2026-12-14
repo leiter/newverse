@@ -64,9 +64,9 @@ const val MIN_CONTRAST = 4.5
 /**
  * Resolves [spec] for one mode through [SemanticMapping] and the spec's overrides,
  * and validates it: every reference must exist, every hex must parse, every text
- * role must be there, and every [SemanticMapping.contrastPairs] pair must reach
- * [MIN_CONTRAST]. A theme with any problem is [ThemeResolution.Invalid]; callers
- * fall back to the bundled one.
+ * role must be there, every number must be one Compose accepts, and every
+ * [SemanticMapping.contrastPairs] pair must reach [MIN_CONTRAST]. A theme with any
+ * problem is [ThemeResolution.Invalid]; callers fall back to the bundled one.
  */
 fun resolveTheme(spec: ThemeSpec, dark: Boolean): ThemeResolution {
     val problems = mutableListOf<String>()
@@ -116,6 +116,8 @@ fun resolveTheme(spec: ThemeSpec, dark: Boolean): ThemeResolution {
             if (it == null) problems += "typography: missing ${role.key}"
         }
     }
+
+    problems += numberProblems(spec)
 
     if (problems.isNotEmpty()) return ThemeResolution.Invalid(problems)
 
@@ -238,6 +240,30 @@ fun resolveTheme(spec: ThemeSpec, dark: Boolean): ThemeResolution {
             dimens = dimens,
         )
     )
+}
+
+/**
+ * The numbers Compose throws on: a weight outside 1..1000, a text size or line height
+ * that is not positive, a negative dimension. Checked here because some of them throw
+ * only when drawn, which is after the theme was applied and cached.
+ */
+private fun numberProblems(spec: ThemeSpec): List<String> = buildList {
+    spec.typography.roles.forEach { (role, style) ->
+        if (style.weight !in 1..1000) add("typography $role: weight ${style.weight} is not 1..1000")
+        if (!(style.size > 0f)) add("typography $role: size ${style.size} is not positive")
+        if (!(style.lineHeight > 0f)) add("typography $role: lineHeight ${style.lineHeight} is not positive")
+    }
+    val dimensions = with(spec) {
+        mapOf(
+            "spacing" to with(spacing) { listOf(xxs, xs, s, m, l, xl, xxl, x3l, x4l, x5l) },
+            "radius" to with(radius) { listOf(xs, s, m, l, xl, xxl, x3l) },
+            "elevation" to with(elevation) { listOf(none, low, mid, high, top) },
+            "stroke" to with(stroke) { listOf(thin, medium) },
+        )
+    }
+    dimensions.forEach { (scale, values) ->
+        values.filterNot { it >= 0f }.forEach { add("$scale: $it is negative") }
+    }
 }
 
 /** The fonts a theme may name. Only the platform font exists today. */

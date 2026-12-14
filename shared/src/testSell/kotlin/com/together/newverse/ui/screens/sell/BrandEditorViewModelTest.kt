@@ -4,6 +4,7 @@ import com.together.newverse.data.fake.FakeAuthRepository
 import com.together.newverse.data.fake.FakeBrandRepository
 import com.together.newverse.domain.repository.StoredDocument
 import com.together.newverse.test.MainDispatcherRule
+import com.together.newverse.ui.state.ErrorType
 import com.together.newverse.ui.brand.BodenschaetzeIdentity
 import com.together.newverse.ui.brand.BrandIdentity
 import com.together.newverse.ui.theme.spec.BodenschaetzeTheme
@@ -17,6 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -127,5 +129,40 @@ class BrandEditorViewModelTest {
         assertEquals(StoredDocument.None, brand.theme.value)
         assertEquals(BodenschaetzeIdentity.displayName, vm.state.value.draft.name)
         assertFalse(vm.state.value.stored)
+    }
+
+    @Test
+    fun aFailedReadIsShownAndNothingIsSavedOverTheStoredBrand() = runTest {
+        val probehof = StoredDocument.Found(BrandIdentity(displayName = "Probehof"))
+        brand.identity.value = probehof
+        brand.failure = IllegalStateException("Permission denied")
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertEquals(ErrorType.AUTHORIZATION, vm.state.value.loadError?.type)
+        vm.onAction(BrandEditorAction.Save)
+        advanceUntilIdle()
+        assertEquals(probehof, brand.identity.value)
+
+        brand.failure = null
+        vm.onAction(BrandEditorAction.Retry)
+        advanceUntilIdle()
+        assertNull(vm.state.value.loadError)
+        assertEquals("Probehof", vm.state.value.draft.name)
+    }
+
+    @Test
+    fun refusesTextsTheDatabaseWouldRefuse() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onAction(BrandEditorAction.SetTagline("x".repeat(201)))
+        assertTrue(vm.state.value.draft.taglineProblem)
+        assertFalse(vm.state.value.draft.canSave)
+        vm.onAction(BrandEditorAction.SetTagline("x".repeat(200)))
+        assertTrue(vm.state.value.draft.canSave)
+        vm.onAction(BrandEditorAction.SetLogoUrl("https://example.org/" + "x".repeat(500)))
+        assertTrue(vm.state.value.draft.logoTooLong)
+        vm.onAction(BrandEditorAction.Save)
+        advanceUntilIdle()
+        assertEquals(StoredDocument.None, brand.theme.value, "no half-saved brand")
     }
 }

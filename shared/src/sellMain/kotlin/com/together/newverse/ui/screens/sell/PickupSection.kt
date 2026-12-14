@@ -176,6 +176,7 @@ private fun PickupEditorDialog(
             title = stringResource(Res.string.pickup_editor_title),
             confirm = ActionButtonSpec("book", stringResource(Res.string.pickup_book)),
             others = listOf(ActionButtonSpec("cancel", stringResource(Res.string.button_cancel), ButtonVariant.Text)),
+            dismissWhileBusy = true,
         ),
         onAction = { action ->
         when (action.part) {
