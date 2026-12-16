@@ -3,11 +3,14 @@
 # Copy the GoogleService-Info plist matching this build's configuration into the app
 # bundle, as the "Copy Firebase Plist" build phase.
 #
-# The plist chooses the Firebase project, so it has to follow BOTH axes:
+# The plist belongs to the brand pack (brands/<brand>/firebase/ios/, see
+# brands/README.md): NEWVERSE_BRAND picks the pack, and a pack without a Firebase
+# project of its own names the one whose config it uses ("firebaseFrom" in brand.json).
+# Within the pack the plist chooses the Firebase project, so it follows BOTH axes:
 #
-#     Debug-Buy    -> GoogleService-Info-Debug-Buy.plist     (fire-one-58ddc)
-#     Release-Buy  -> GoogleService-Info-Release-Buy.plist   (bodenschaetze-a988e)
-#     Debug-Sell   -> GoogleService-Info-Debug-Sell.plist    (fire-one-58ddc)
+#     Debug-Buy    -> GoogleService-Info-Debug-Buy.plist     (development project)
+#     Release-Buy  -> GoogleService-Info-Release-Buy.plist   (release project)
+#     Debug-Sell   -> GoogleService-Info-Debug-Sell.plist    (development project)
 #     Release-Sell -> GoogleService-Info-Release-Sell.plist  (not set up yet)
 #
 # The previous version matched only *Buy* / *Sell*. "Release-Buy" contains "Buy", so it
@@ -33,13 +36,20 @@ case "${CONFIGURATION}" in
     ;;
 esac
 
-SOURCE_PATH="${PROJECT_DIR}/iosApp/${FIREBASE_PLIST}"
+BRAND="${NEWVERSE_BRAND:-bodenschaetze}"
+MANIFEST="${PROJECT_DIR}/../brands/${BRAND}/brand.json"
+if [ ! -f "${MANIFEST}" ]; then
+  echo "error: no brand pack '${BRAND}' (${MANIFEST} is missing)." >&2
+  exit 1
+fi
+FIREBASE_PACK="$(plutil -extract firebaseFrom raw -o - "${MANIFEST}" 2>/dev/null || echo "${BRAND}")"
+SOURCE_PATH="${PROJECT_DIR}/../brands/${FIREBASE_PACK}/firebase/ios/${FIREBASE_PLIST}"
 DEST_PATH="${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/GoogleService-Info.plist"
 
 if [ ! -f "${SOURCE_PATH}" ]; then
   echo "error: ${FIREBASE_PLIST} not found at ${SOURCE_PATH}" >&2
   echo "       Download it from the Firebase console for the project this" >&2
-  echo "       configuration targets, and add it to iosApp/iosApp/." >&2
+  echo "       configuration targets, and add it to brands/${FIREBASE_PACK}/firebase/ios/." >&2
   echo "       See doc/build-identity-and-firebase-wiring.md." >&2
   exit 1
 fi
@@ -64,5 +74,15 @@ if [ "${GOOGLE_REVERSED_CLIENT_ID:-}" != "${PLIST_REVERSED_ID}" ]; then
   exit 1
 fi
 
+# The plist is registered for one bundle id; a brand that builds under another id
+# with it would start, but Firebase Auth and Google Sign-In would refuse it.
+PLIST_BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :BUNDLE_ID' "${SOURCE_PATH}" 2>/dev/null || true)"
+if [ "${PLIST_BUNDLE_ID}" != "${PRODUCT_BUNDLE_IDENTIFIER}" ]; then
+  echo "error: ${FIREBASE_PLIST} of brand pack '${FIREBASE_PACK}' is for '${PLIST_BUNDLE_ID}'," >&2
+  echo "       this build is '${PRODUCT_BUNDLE_IDENTIFIER}'. Set ios.bundleId in brands/${BRAND}/brand.json" >&2
+  echo "       to the app the plist was downloaded for, or add the brand's own plist." >&2
+  exit 1
+fi
+
 cp "${SOURCE_PATH}" "${DEST_PATH}"
-echo "Firebase config: copied ${FIREBASE_PLIST} ($(/usr/libexec/PlistBuddy -c 'Print :PROJECT_ID' "${SOURCE_PATH}"))"
+echo "Firebase config: copied ${FIREBASE_PLIST} of brand pack ${FIREBASE_PACK} ($(/usr/libexec/PlistBuddy -c 'Print :PROJECT_ID' "${SOURCE_PATH}"))"

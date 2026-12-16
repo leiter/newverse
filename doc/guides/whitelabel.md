@@ -107,14 +107,16 @@ From the pack, per brand:
 | Android app name, launcher icons, splash, window colours | `brands/<id>/android/{main,buy,sell}/res`, added as resource folders |
 | iOS display name | `brand.json` `ios.displayName`, passed by `brands/build-ios.sh` |
 | iOS app icon | `brands/<id>/ios/AppIcon.appiconset`, linked file by file into `Assets.xcassets/AppIcon-<id>.appiconset` |
+| iOS bundle ids | `brand.json` `ios.bundleId`, passed by `brands/build-ios.sh` |
+| Firebase project, Android | `brands/<id>/firebase/android/{debug,release}/google-services.json`, copied into `androidApp/src/` by the build |
+| Firebase project, iOS | `brands/<id>/firebase/ios/GoogleService-Info-<Configuration>.plist`, copied into the app by `copy-firebase-plist.sh`, which checks its bundle id |
+
+A pack may borrow another pack's Firebase config with `firebaseFrom` (the made-up
+`beispielhof` does); `BrandFirebaseConfigTest` checks that every config fits its pack.
 
 Still one copy for every brand, until a second tenant is real:
 
 | Thing | Where today |
 |-------|-------------|
-| Android Firebase project | `androidApp/src/{debug,release}/google-services.json` |
-| iOS bundle ids | `iosApp/iosApp.xcodeproj` build settings: `com.together.buy`, `com.together.sell` |
-| iOS `AccentColor` | `iosApp/iosApp/Assets.xcassets` |
-| iOS Firebase project | `iosApp/copy-firebase-plist.sh` picks the `GoogleService-Info` plist |
 | Release signing | `androidApp/build.gradle.kts`, fastlane |
 | Store listings | `iosApp/fastlane`, `iosApp/APP_STORE_METADATA.md`; `docs/` (privacy, terms, support) |

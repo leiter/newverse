@@ -367,8 +367,10 @@ Phase 3 builds a11y into the components; this phase proves it and fills the gaps
 
 **Verified:** unit tests buy 1545/1545, sell 1498 with only `WinterCatalogJsonTest` failing (needs a file not in git); rules 399/399 at the root and under `/humus`. Simulator, fake mode: Bodenschätze's About unchanged; switched live to Beispielhof (theme, name, logo, icon, tagline, email-only contact, Impressum); started with `-brand beispielhof`; built with `build-ios.sh beispielhof Buy`, the home screen shows "Beispielhof" with its icon. Emulator: the Bodenschätze sell build in fake mode as before ("Marktplatz"); a `-Pbrand=beispielhof` buy build shows "Beispielhof" and its icon in the launcher and runs as Beispielhof (removed afterwards; it was not installed before). The regular buyer build reinstalled, test buyer still signed in, `/humus` unchanged.
 
+7. Firebase config per brand (2026-12-16): `google-services.json` and the `GoogleService-Info` plists live in `brands/<id>/firebase/`; Android copies the pack's into `src/<buildType>/` at configuration time (gitignored there), iOS's copy phase reads the pack and refuses a plist for another bundle id. iOS bundle ids come from the pack (`build-ios.sh`, with `GOOGLE_REVERSED_CLIENT_ID` from the plist). `firebaseFrom` lets a pack borrow another's config (`beispielhof`). `BrandFirebaseConfigTest` checks every pack's config against its app ids. Checked: both Android apps build (release configs found), iOS Debug-Buy builds as Bodenschätze and as Beispielhof with the right plist; a wrong bundle id fails both the test and the iOS build.
+
 **Next:**
-- Firebase config per brand (google-services, `GoogleService-Info`), iOS bundle ids and `AccentColor` from the pack, so a second real tenant needs no edits outside its pack.
+- (The iOS `AccentColor` needs nothing: it is empty, the system default, for every brand.)
 - The seller's brand editor for the Impressum and contact (today: the pack, or a stored identity written by hand).
 - A Maestro flow for the switcher, and a check that every pack has every required Android resource (today a missing one fails the build, which is late but loud).
 

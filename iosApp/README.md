@@ -39,7 +39,7 @@ open iosApp.xcworkspace
 - **iosApp/NewverseApp.swift** - App entry point, initializes Koin
 - **iosApp/ContentView.swift** - SwiftUI wrapper for Compose UI
 - **iosApp/Info.plist** - App configuration
-- **iosApp/GoogleService-Info.plist** - Firebase config (REPLACE WITH REAL FILE)
+- **brands/<id>/firebase/ios/** - Firebase config per build configuration, copied into the app by `copy-firebase-plist.sh` (see `brands/README.md`)
 - **Podfile** - CocoaPods dependencies
 
 ## Build Variants

@@ -45,29 +45,23 @@ open iosApp.xcworkspace  # NOT .xcodeproj
 
 ## Firebase Configuration
 
-### Variant Files
+### Where the plists live
+
+In the brand pack (`brands/README.md`), one per build configuration:
 
 ```
-iosApp/iosApp/
-├── GoogleService-Info-Buy.plist   # Buy variant
-├── GoogleService-Info-Sell.plist  # Sell variant
-└── GoogleService-Info.plist       # Active (copied by build script)
+brands/<id>/firebase/ios/
+├── GoogleService-Info-Debug-Buy.plist    # development project
+├── GoogleService-Info-Debug-Sell.plist   # development project
+└── GoogleService-Info-Release-Buy.plist  # release project (Release-Sell: not set up)
 ```
 
-### Build Script Setup
-
-Add to Xcode Build Phases (before Compile Sources):
-```bash
-"${PROJECT_DIR}/copy-firebase-plist.sh"
-```
-
-### Manual Switching (Alternative)
-
-```bash
-cp iosApp/GoogleService-Info-Buy.plist iosApp/GoogleService-Info.plist
-# or
-cp iosApp/GoogleService-Info-Sell.plist iosApp/GoogleService-Info.plist
-```
+The "Copy Firebase Plist" build phase (`iosApp/copy-firebase-plist.sh`) copies the one
+for `NEWVERSE_BRAND` and `CONFIGURATION` into the app as `GoogleService-Info.plist`; a
+pack with `"firebaseFrom": "<other>"` in its `brand.json` uses that pack's plists. The
+phase fails the build when the plist's `BUNDLE_ID` is not the build's bundle id, or
+its `REVERSED_CLIENT_ID` is not `GOOGLE_REVERSED_CLIENT_ID`. For another brand, build
+with `brands/build-ios.sh`, which sets both from the pack.
 
 ## Build Variants
 

@@ -5,7 +5,7 @@ package com.together.newverse.data.config
  *
  * The marketplace has a single seller, but its auth uid differs per Firebase project,
  * so this value follows the same debug/release axis that selects the backend itself
- * (`androidApp/src/{debug,release}/google-services.json` on Android, the copied
+ * (`brands/<id>/firebase/android/{debug,release}/google-services.json` on Android, the copied
  * `GoogleService-Info` plist on iOS). A build pointing at a seller that does not exist
  * in its project reads an empty `/articles/{sellerId}` node and shows no catalogue.
  *

@@ -11,7 +11,12 @@ brands/<id>/
   icon.png                           # the app icon in full colour, for the About screen
   android/{main,buy,sell}/res/       # app name, launcher icons, splash, window colours
   ios/AppIcon.appiconset/            # the iOS app icon
+  firebase/android/{debug,release}/google-services.json
+  firebase/ios/GoogleService-Info-<Configuration>.plist
 ```
+
+A pack without a Firebase project of its own says whose config it uses:
+`"firebaseFrom": "<pack>"` in `brand.json` (that pack must own its config).
 
 ## Building for a brand
 
@@ -35,6 +40,10 @@ the app one brand's icon and the shared framework another's data.
 | `brand.json` `newCustomerName` | `BundledBrands` | the display name a new buyer profile is stored with (`PLACEHOLDER_DISPLAY_NAME`) |
 | `brand.json` `android.applicationId` | `androidApp/build.gradle.kts` | the base application id (`.buy` / `.sell` added) |
 | `brand.json` `ios.displayName.{buy,sell}` | `build-ios.sh` | `APP_DISPLAY_NAME` (`CFBundleDisplayName`) |
+| `brand.json` `ios.bundleId.{buy,sell}` | `build-ios.sh` | `PRODUCT_BUNDLE_IDENTIFIER` |
+| `brand.json` `firebaseFrom` | `androidApp/build.gradle.kts`, `copy-firebase-plist.sh`, `build-ios.sh` | whose `firebase/` folder the build uses; default the pack's own |
+| `firebase/android/<buildType>/google-services.json` | `androidApp/build.gradle.kts` | copied to `androidApp/src/<buildType>/` at configuration time (gitignored there), where the Google Services plugin reads it |
+| `firebase/ios/GoogleService-Info-<Configuration>.plist` | `iosApp/copy-firebase-plist.sh` | the app's `GoogleService-Info.plist`; `build-ios.sh` also takes `GOOGLE_REVERSED_CLIENT_ID` from it |
 | `theme.json` | `BundledBrands` | the theme the app is drawn with when Firebase stores none |
 | `logo.png`, `icon.png` | `BundledBrands` (base64 in the generated source) | `AppLogoMark`, the splash, the About screen's icon |
 | `android/<set>/res` | `androidApp/build.gradle.kts` (extra res dir per source set) | the resources below |
@@ -69,6 +78,9 @@ ids, store ids, launcher icon and app name stay the build's.
 ## Rules
 
 - `brand.json` `id` equals the folder name.
+- Every pack passes `BrandFirebaseConfigTest`: it has a Firebase config (its own or
+  through `firebaseFrom`), registered for its Android application ids and iOS bundle
+  ids, with a Google sign-in client. The iOS copy phase checks the bundle id again.
 - Every pack passes `BundledBrandsTest`: it decodes, its identity passes the checks a
   stored one must (and has an Impressum), its theme resolves in light and dark with
   contrast, and both images are PNGs.
@@ -80,16 +92,25 @@ ids, store ids, launcher icon and app name stay the build's.
 | Id | What |
 |----|------|
 | `bodenschaetze` | The real tenant. Its sellers are the dev and prod sellers. |
-| `beispielhof` | Made up, to prove the brand can be swapped: blue, a "B" mark, Erika Mustermann's Impressum. Its seller ids exist in no Firebase project and it shares Bodenschätze's application and bundle ids (so the same Firebase config files fit), so it is meant for **fake mode** only; against Firebase it shows an empty shop. |
+| `beispielhof` | Made up, to prove the brand can be swapped: blue, a "B" mark, Erika Mustermann's Impressum. It has no Firebase project: `firebaseFrom: bodenschaetze`, with Bodenschätze's application and bundle ids so that config fits. Its seller ids exist nowhere, so it is meant for **fake mode** only; against Firebase it shows an empty shop. |
 
 ## Not in a pack yet
 
-- Firebase config files (`androidApp/src/{debug,release}/google-services.json`, the
-  iOS `GoogleService-Info` plists): a real second tenant registers its own apps and
-  needs its own files; the Google Services plugin looks for them in fixed places.
-- iOS bundle ids and the `AccentColor`; release signing; store listings (`fastlane`,
-  `docs/`).
+- Release signing; store listings (`fastlane`, `docs/`). (The iOS `AccentColor` is
+  empty, the system default, so it carries no brand.)
 - The fallback strings that still describe a farm shop (mission, tagline): the shop's
   domain stays the same for every brand, by decision.
+
+## A real second brand
+
+1. Register its apps in its Firebase projects (Android application ids `<id>.buy` and
+   `<id>.sell`, iOS bundle ids), download the configs into `brands/<id>/firebase/`,
+   and register the debug keystore's SHA-1 for Google sign-in.
+2. Write `brand.json` (its sellers, identity, Impressum, ids, names), `theme.json`,
+   the images, the Android resources and the iOS icon set; link the icon set into
+   `Assets.xcassets/AppIcon-<id>.appiconset`, file by file.
+3. Deploy the rules to its projects and create its seller.
+4. Build with `-Pbrand=<id>` / `brands/build-ios.sh <id> …`. The tests above say
+   what is missing.
 
 See `doc/guides/whitelabel.md`.

@@ -29,6 +29,11 @@
     "displayName": {
       "buy": "Beispielhof",
       "sell": "Beispielhof Verkauf"
+    },
+    "bundleId": {
+      "buy": "com.together.buy",
+      "sell": "com.together.sell"
     }
-  }
+  },
+  "firebaseFrom": "bodenschaetze"
 }

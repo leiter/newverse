@@ -33,11 +33,34 @@ val brand: String = providers.gradleProperty("brand")
     .getOrElse("bodenschaetze")
 val brandDir: File = rootProject.file("brands/$brand")
 @Suppress("UNCHECKED_CAST")
-val brandAndroid: Map<String, Any?> = run {
+val brandManifest: Map<String, Any?> = run {
     val file = brandDir.resolve("brand.json")
     require(file.isFile) { "No brand pack for '$brand': ${file.path} is missing (see brands/README.md)" }
-    (groovy.json.JsonSlurper().parse(file) as Map<String, Any?>)["android"] as? Map<String, Any?>
-        ?: error("brands/$brand/brand.json has no \"android\" section")
+    groovy.json.JsonSlurper().parse(file) as Map<String, Any?>
+}
+@Suppress("UNCHECKED_CAST")
+val brandAndroid: Map<String, Any?> = brandManifest["android"] as? Map<String, Any?>
+    ?: error("brands/$brand/brand.json has no \"android\" section")
+
+// The Firebase config: the pack's own (brands/<id>/firebase/android/<buildType>/), or that
+// of the pack it names in "firebaseFrom". The Google Services plugin reads
+// google-services.json only from the module's source folders, so the pack's file is
+// copied to src/<buildType>/ here, at configuration time; those copies are gitignored
+// and the pack is the only versioned copy.
+val firebasePack: String = brandManifest["firebaseFrom"] as? String ?: brand
+for (buildType in listOf("debug", "release")) {
+    val source = rootProject.file("brands/$firebasePack/firebase/android/$buildType/google-services.json")
+    val target = file("src/$buildType/google-services.json")
+    if (source.isFile) {
+        if (!target.isFile || target.readText() != source.readText()) {
+            target.parentFile.mkdirs()
+            source.copyTo(target, overwrite = true)
+        }
+    } else {
+        // Never leave another brand's config behind: the build would talk to its project.
+        target.delete()
+        logger.warn("brands/$firebasePack has no $buildType google-services.json; $buildType builds will fail")
+    }
 }
 
 android {

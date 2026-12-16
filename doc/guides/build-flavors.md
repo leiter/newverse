@@ -133,4 +133,5 @@ Types: `Type.STRING`, `Type.BOOLEAN`, `Type.INT`, `Type.LONG`, `Type.FLOAT`.
 
 Not decided by the flavor alone, and currently not fully wired — see
 `plans/build-identity-and-firebase-wiring.md` before changing anything about
-applicationIds, bundle IDs or `google-services.json` placement.
+applicationIds, bundle IDs or `google-services.json` placement. On branch `humus` the
+config files, application id and bundle ids come from the brand pack (`brands/README.md`).

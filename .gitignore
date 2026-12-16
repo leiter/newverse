@@ -20,9 +20,9 @@ local.properties
 bin/
 gen/
 out/
-# Build output only. Does NOT cover androidApp/src/release/, which holds the
-# release google-services.json and must stay in version control -- it drifted
-# eleven months out of date while unversioned.
+# Build output only. The release google-services.json must stay in version control
+# (it drifted eleven months out of date while unversioned): it lives in the brand
+# pack, brands/<id>/firebase/android/release/, not here.
 /*/release/
 !androidApp/src/release/
 
@@ -82,3 +82,8 @@ __pycache__/
 # accident. Regenerate it with
 #   ./gradlew :shared:testSellDebugUnitTest --tests '*SortimentCatalogTest' --rerun
 web/sortiment/catalog.json
+
+# Copied from the brand pack at configuration time (androidApp/build.gradle.kts); the
+# versioned copy is brands/<id>/firebase/android/<buildType>/google-services.json.
+androidApp/src/debug/google-services.json
+androidApp/src/release/google-services.json

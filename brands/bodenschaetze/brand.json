@@ -28,6 +28,10 @@
     "displayName": {
       "buy": "Bodenschätze",
       "sell": "Marktplatz"
+    },
+    "bundleId": {
+      "buy": "com.together.buy",
+      "sell": "com.together.sell"
     }
   }
 }
