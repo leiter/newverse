@@ -67,12 +67,12 @@ rejection at submission.
 
 ## The wordmark vector
 
-`androidApp/src/main/res/drawable/ic_bodenschatz.xml` is generated from
+`brands/bodenschaetze/android/main/res/drawable/splash_mark.xml` is generated from
 `wordmark.svg` rather than drawn by hand:
 
 ```bash
 python3 art/logo/mkword.py art/logo/wordmark.svg \
-        androidApp/src/main/res/drawable/ic_bodenschatz.xml
+        brands/bodenschaetze/android/main/res/drawable/splash_mark.xml
 ```
 
 Each path in the SVG carries a `transform="matrix(…)"`. The matrix here is a uniform

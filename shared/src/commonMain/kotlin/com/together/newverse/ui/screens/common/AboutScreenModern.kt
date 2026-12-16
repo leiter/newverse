@@ -1,5 +1,15 @@
 package com.together.newverse.ui.screens.common
 
+import com.together.newverse.ui.brand.bundledIconPainter
+import newverse.shared.generated.resources.debug_brand_switcher
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import com.together.newverse.ui.kit.KitAction
+import com.together.newverse.ui.kit.ChipSpec
+import com.together.newverse.ui.kit.ChipRowSpec
+import com.together.newverse.ui.kit.ChipRow
+import com.together.newverse.ui.kit.ChipChoice
+import com.together.newverse.data.fake.FakeBackendSession
 import com.together.newverse.ui.kit.CardPadding
 import com.together.newverse.ui.kit.CardTone
 import com.together.newverse.ui.kit.KitCardSpec
@@ -75,7 +85,6 @@ import newverse.shared.generated.resources.about_privacy_title
 import newverse.shared.generated.resources.action_call
 import newverse.shared.generated.resources.action_email
 import newverse.shared.generated.resources.app_established
-import newverse.shared.generated.resources.app_icon
 import newverse.shared.generated.resources.app_tagline_full
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -155,7 +164,7 @@ fun AboutScreenModern(
                 )
 
                 // Legal Information Card: the stored identity's Impressum, else the pack's
-                (LocalBrandIdentity.current.impressum ?: BundledBrands.active.identity.impressum)
+                (LocalBrandIdentity.current.impressum ?: BundledBrands.current.value.identity.impressum)
                     ?.let { LegalInfoCard(it) }
 
                 // Privacy Policy Card
@@ -169,6 +178,11 @@ fun AboutScreenModern(
                         ActionButtonSpec("kit-catalogue", stringResource(Res.string.nav_kit_catalogue), ButtonVariant.Text),
                         { open() }
                     )
+                }
+
+                // Debug builds in fake mode carry every brand pack: swap between them live.
+                if (FakeBackendSession.current != null && BundledBrands.ids.size > 1) {
+                    DebugBrandSwitcher()
                 }
             }
         }
@@ -191,7 +205,7 @@ private fun HeroSection() {
                 modifier = Modifier.size(80.dp)
             ) {
                 Image(
-                    painter = painterResource(Res.drawable.app_icon),
+                    painter = bundledIconPainter(),
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -214,18 +228,21 @@ private fun HeroSection() {
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            // The founding year, only when the brand names one.
+            (LocalBrandIdentity.current.established ?: BundledBrands.current.value.identity.established)?.let { year ->
+                Spacer(modifier = Modifier.height(12.dp))
 
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer
-            ) {
-                Text(
-                    text = stringResource(Res.string.app_established),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                )
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer
+                ) {
+                    Text(
+                        text = stringResource(Res.string.app_established, year),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                    )
+                }
             }
         }
     }
@@ -295,7 +312,7 @@ private fun ContactCard(
 
             // Nothing published yet: the brand's own contact, from the stored identity
             // or else the build's pack. Dial what is shown.
-            val fallback = LocalBrandIdentity.current.contact ?: BundledBrands.active.identity.contact
+            val fallback = LocalBrandIdentity.current.contact ?: BundledBrands.current.value.identity.contact
             val fallbackPhone = fallback?.phone.orEmpty()
             val fallbackEmail = fallback?.email.orEmpty()
 
@@ -492,7 +509,7 @@ private fun PrivacyCard(uriHandler: androidx.compose.ui.platform.UriHandler) {
 
             // The brand's policy in this language, else the bundled one.
             val privacyUrl = LocalBrandIdentity.current.privacyUrl.inLanguage(Locale.current.language)
-                ?: BundledBrands.active.identity.privacyUrl.inLanguage(Locale.current.language)
+                ?: BundledBrands.current.value.identity.privacyUrl.inLanguage(Locale.current.language)
                 ?: ""
             OutlinedButton(
                 onClick = {
@@ -632,6 +649,35 @@ private fun ContactLine(
             modifier = Modifier
                 .clickable(onClickLabel = actionLabel, role = Role.Button, onClick = onClick)
                 .padding(vertical = 12.dp)
+        )
+    }
+}
+
+/**
+ * Swaps the bundled brand pack while the app runs (debug builds, fake mode only):
+ * theme, name, logo and Impressum change at once; what a seller stored in Firebase
+ * would still win, but fake mode stores none. See brands/README.md.
+ */
+@Composable
+private fun DebugBrandSwitcher() {
+    val current by BundledBrands.current.collectAsState()
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(Res.string.debug_brand_switcher),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.semantics { heading() }
+        )
+        ChipRow(
+            ChipRowSpec(
+                id = "debug-brand",
+                chips = BundledBrands.ids.map { id ->
+                    ChipSpec(id, BundledBrands.pack(id)?.identity?.displayName ?: id, selected = id == current.id)
+                },
+                choice = ChipChoice.Single,
+                wrap = true,
+            ),
+            { action -> if (action is KitAction.Toggle && action.on) BundledBrands.select(action.part) },
         )
     }
 }

@@ -1,5 +1,6 @@
 package com.together.newverse.di
 
+import com.together.newverse.data.brand.BundledBrands
 import com.together.newverse.data.config.defaultSellerId
 import com.together.newverse.data.fake.FakeBackend
 import com.together.newverse.data.fake.FakeBackendSession
@@ -79,8 +80,13 @@ fun selectFakeBackend(
     fault: String? = null,
     snapshot: Pair<String, String>? = null,
     user: String? = null,
+    /** A brand pack to start with (`brands/<id>`), for the debug brand switcher. */
+    brand: String? = null,
 ): Module? {
     if (!isDebugBuild || backend != "fake") return null
+    if (brand != null && !BundledBrands.select(brand)) {
+        Log.w("FakeBackend") { "brand '$brand' is not in this build (${BundledBrands.ids}); keeping ${BundledBrands.active.id}" }
+    }
     val fake = if (snapshot != null) {
         FakeBackend.fromSnapshot(snapshot.second, snapshot.first, defaultSellerId, BuildKonfig.IS_SELL_APP, user)
     } else {

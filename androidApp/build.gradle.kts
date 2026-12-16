@@ -24,12 +24,28 @@ val skipMinify = providers.gradleProperty("newverse.skipMinify")
     .map { it.toBoolean() }
     .getOrElse(false)
 
+// The brand this build is for, chosen the same way as in shared/build.gradle.kts
+// (-Pbrand, else NEWVERSE_BRAND, else bodenschaetze). Its pack supplies the Android
+// application id and the resources a store and a launcher see: app name, launcher
+// icons, splash, the window colours (brands/<id>/android/{main,buy,sell}/res).
+val brand: String = providers.gradleProperty("brand")
+    .orElse(providers.environmentVariable("NEWVERSE_BRAND"))
+    .getOrElse("bodenschaetze")
+val brandDir: File = rootProject.file("brands/$brand")
+@Suppress("UNCHECKED_CAST")
+val brandAndroid: Map<String, Any?> = run {
+    val file = brandDir.resolve("brand.json")
+    require(file.isFile) { "No brand pack for '$brand': ${file.path} is missing (see brands/README.md)" }
+    (groovy.json.JsonSlurper().parse(file) as Map<String, Any?>)["android"] as? Map<String, Any?>
+        ?: error("brands/$brand/brand.json has no \"android\" section")
+}
+
 android {
     namespace = "com.together.newverse.android"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.together"
+        applicationId = brandAndroid["applicationId"] as String
         minSdk = 23
         targetSdk = 36
         versionName = "1.0.0"
@@ -146,6 +162,12 @@ android {
             versionNameSuffix = "-sell"
             matchingFallbacks += "sell"
         }
+    }
+
+    // The brand's resources, per source set. Each pack provides the same names
+    // (app_name, ic_launcher*, splash, window_background…); brands/README.md lists them.
+    for (set in listOf("main", "buy", "sell")) {
+        sourceSets.getByName(set).res.srcDir(brandDir.resolve("android/$set/res"))
     }
 }
 

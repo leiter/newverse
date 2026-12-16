@@ -348,7 +348,8 @@
 			baseConfigurationReference = 391C7094D31349C5E547EA1D /* Pods-iosApp.release-sell.xcconfig */;
 			buildSettings = {
 				APP_DISPLAY_NAME = Marktplatz;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-$(NEWVERSE_BRAND)";
+				NEWVERSE_BRAND = bodenschaetze;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = iosApp/iosApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -383,7 +384,8 @@
 			baseConfigurationReference = 1B53CF6ACFFB7BE1550E04F7 /* Pods-iosApp.debug-buy.xcconfig */;
 			buildSettings = {
 				APP_DISPLAY_NAME = "Bodenschätze";
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-$(NEWVERSE_BRAND)";
+				NEWVERSE_BRAND = bodenschaetze;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = iosApp/iosApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
@@ -549,7 +551,8 @@
 			baseConfigurationReference = 039A000A61A28704AABDF71B /* Pods-iosApp.release-buy.xcconfig */;
 			buildSettings = {
 				APP_DISPLAY_NAME = "Bodenschätze";
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-$(NEWVERSE_BRAND)";
+				NEWVERSE_BRAND = bodenschaetze;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = iosApp/iosApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
@@ -645,7 +648,8 @@
 			baseConfigurationReference = 036332E29025203BAA31E562 /* Pods-iosApp.debug-sell.xcconfig */;
 			buildSettings = {
 				APP_DISPLAY_NAME = Marktplatz;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-$(NEWVERSE_BRAND)";
+				NEWVERSE_BRAND = bodenschaetze;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = iosApp/iosApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;

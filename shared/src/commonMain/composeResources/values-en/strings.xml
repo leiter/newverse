@@ -5,7 +5,7 @@
     <!-- ========================================= -->
     <string name="app_tagline">Fresh from the Market</string>
     <string name="app_tagline_full">Organic • Regional • Fresh</string>
-    <string name="app_established">Since 2020</string>
+    <string name="app_established">Since %1$d</string>
 
     <!-- ========================================= -->
     <!-- NAVIGATION ROUTES -->
@@ -1504,4 +1504,5 @@
     <string name="home_editor_problem">Heading or content missing or too long</string>
     <string name="home_editor_saved">Saved. The customer app shows the home screen like this now.</string>
     <string name="home_editor_reset_done">Reset. The customer app shows the standard home screen again.</string>
+    <string name="debug_brand_switcher">Brand (debug, fake mode)</string>
 </resources>

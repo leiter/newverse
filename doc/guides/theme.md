@@ -2,7 +2,7 @@
 
 **Status:** current — colors verified against `ui/theme/Color.kt` and
 `ui/theme/Theme.kt` on 2026-10-26; on branch `humus` against
-`ui/theme/spec/BodenschaetzeTheme.kt` on 2026-12-10
+`brands/bodenschaetze/theme.json` on 2026-12-16
 **Scope:** the Bodenschätze palette, both color schemes, how screens consume
 them, and the Android window background
 
@@ -23,16 +23,16 @@ has changed. The plan is `doc/plans/humus-branch.md`, Phase 1.
 
 - **Document:** `ui/theme/spec/ThemeSpec.kt` — colour families by tone
   (`primary.t40` is the brand green), spacing, radius, elevation, stroke, type
-  roles. Bodenschätze is `spec/BodenschaetzeTheme.kt`, the bundled fallback.
+  roles. Bodenschätze is `brands/bodenschaetze/theme.json`, the bundled fallback of
+  a Bodenschätze build (`BundledBrands`; see `brands/README.md`).
 - **Meaning:** `spec/SemanticMapping.kt` points every Material role (and the bars)
   to a `family.tone`, per mode. A document may override single roles.
 - **Validation:** `spec/ResolveTheme.kt` checks references, hex values and WCAG AA
   on 18 text/background pairs, in light and dark. A document that fails is never
   applied.
 - **Stored:** `brand/{sellerId}/theme` (under `/humus` on this branch), readable by
-  every signed-in user, written only by that seller. The file
-  `firebase/brand/bodenschaetze.theme.json` is generated from the Kotlin value
-  (`BodenschaetzeThemeJsonTest`, `-Dtheme.write=true`).
+  every signed-in user, written only by that seller. The pack's `theme.json` is the
+  same document; the migration script pushes it as it is.
 - **At runtime:** `data/brand/BrandSync.kt` keeps `ActiveBrand.theme` on the
   seller's document: the cached last good one at once, then the live one as it
   changes, the bundled one when nothing is stored. `NewverseTheme` draws from it.
@@ -298,13 +298,13 @@ resources' `Font()` is composable), then point `display*`, `headline*` and
 
 ```
 shared/src/commonMain/.../ui/theme/
-├── spec/       # ThemeSpec, SemanticMapping, ResolveTheme, BodenschaetzeTheme
+├── spec/       # ThemeSpec, SemanticMapping, ResolveTheme, BrandColour
 └── Theme.kt    # NewverseTheme / NewverseLightTheme / NewverseDarkTheme, AppTheme
 shared/src/commonMain/.../data/brand/BrandSync.kt   # ActiveBrand, live/cached/bundled
 shared/src/commonTest/.../ui/theme/golden/          # the old Color/Type/Shape values, frozen
-firebase/brand/bodenschaetze.theme.json             # generated; pushed to brand/{sellerId}/theme
+brands/bodenschaetze/theme.json                     # the bundled theme; the same shape as brand/{sellerId}/theme
 
 androidApp/src/debug/.../preview/ThemePreviews.kt  # @LightDarkPreview
-androidApp/src/main/res/values/colors.xml          # window_background (day)
-androidApp/src/main/res/values-night/colors.xml    # window_background (night)
+brands/bodenschaetze/android/main/res/values/colors.xml        # window_background (day)
+brands/bodenschaetze/android/main/res/values-night/colors.xml  # window_background (night)
 ```

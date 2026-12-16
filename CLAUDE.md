@@ -329,9 +329,16 @@ alias), which every debug build already points at. Each app has a fixed device a
     `npm test` and `npm run test:humus`.
   - A device runs either the main build or the branch build, never both. After switching,
     reinstall and sign the buyer in again with Maestro.
+  - **Brands are packs** (`brands/<id>/`, read `brands/README.md`): ids, identity,
+    Impressum, theme, logo, Android resources and iOS icon per brand, chosen with
+    `-Pbrand=<id>` (iOS: `brands/build-ios.sh`); default `bodenschaetze`. No app code
+    names a brand (`BrandNameGuardTest`). `beispielhof` is made up and runs in fake mode
+    only (`--es brand beispielhof` / `-brand beispielhof`, or the About screen's debug
+    switcher). The branch may never merge into `main`: it is the whitelabel proof of concept.
 - The dev seller has **no password**. Do not try the email/password form, and do not
   create a substitute seller: the buy app's debug build is bound to this uid
-  (`DEV_SELLER_ID` in `shared/build.gradle.kts`). If the emulator's session is gone,
+  (`sellers.dev` in `brands/bodenschaetze/brand.json` on branch `humus`, `DEV_SELLER_ID`
+  in `shared/build.gradle.kts` on `main`). If the emulator's session is gone,
   stop and ask the user to sign in again.
 - Prod (`bodenschaetze-a988e`, alias `prod`) is denied to Claude in
   `.claude/settings.json` (local to this machine, as all of `.claude/` is gitignored). Anything against prod is run by the user with `!`.

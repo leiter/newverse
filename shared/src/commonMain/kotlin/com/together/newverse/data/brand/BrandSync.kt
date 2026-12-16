@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.serialization.KSerializer
@@ -57,7 +58,8 @@ class DocumentSync<T>(
     private val document: String,
     private val observe: (sellerId: String) -> Flow<StoredDocument<T>>,
     private val serializer: KSerializer<T>,
-    private val bundled: T,
+    /** The bundled document, read each time it is needed: the debug brand switcher can change it. */
+    private val bundled: () -> T,
     private val usable: (T) -> Boolean,
     private val cache: BrandCache,
     private val apply: (T) -> Unit,
@@ -71,7 +73,7 @@ class DocumentSync<T>(
         cache.load(sellerId, document)
             ?.let { BrandNodes.decode(it, serializer) }
             ?.takeIf(usable)
-            ?.let(apply)
+            ?.let { showingBundled = false; apply(it) }
         return scope.launch {
             sessions.distinctUntilChanged().collectLatest {
                 observe(sellerId)
@@ -81,14 +83,24 @@ class DocumentSync<T>(
         }
     }
 
+    /** True while nothing stored or cached is applied, so the bundled document is what shows. */
+    private var showingBundled = true
+
+    /** The bundled document changed (debug brand switcher): show it, unless a stored one is applied. */
+    fun bundledChanged() {
+        if (showingBundled) apply(bundled())
+    }
+
     private fun take(sellerId: String, stored: StoredDocument<T>) {
         when (stored) {
             StoredDocument.None -> {
-                apply(bundled)
+                showingBundled = true
+                apply(bundled())
                 cache.clear(document)
             }
             is StoredDocument.Found ->
                 if (usable(stored.value)) {
+                    showingBundled = false
                     apply(stored.value)
                     cache.save(sellerId, document, BrandNodes.encode(stored.value, serializer))
                 } else {
@@ -124,25 +136,34 @@ class BrandSync(
     fun start() {
         if (jobs != null) return
         val sellerId = sellerConfig.sellerId
+        val theme = DocumentSync(
+            document = "theme",
+            observe = repository::observeTheme,
+            serializer = ThemeSpec.serializer(),
+            bundled = { BundledBrands.current.value.theme },
+            usable = ::themeResolves,
+            cache = cache,
+            apply = applyTheme,
+        )
+        val identity = DocumentSync(
+            document = "identity",
+            observe = repository::observeIdentity,
+            serializer = BrandIdentity.serializer(),
+            bundled = { BundledBrands.current.value.identity },
+            usable = { problemsOf(it).isEmpty() },
+            cache = cache,
+            apply = applyIdentity,
+        )
         jobs = listOf(
-            DocumentSync(
-                document = "theme",
-                observe = repository::observeTheme,
-                serializer = ThemeSpec.serializer(),
-                bundled = BundledBrands.active.theme,
-                usable = ::themeResolves,
-                cache = cache,
-                apply = applyTheme,
-            ).start(sellerId, scope, sessions),
-            DocumentSync(
-                document = "identity",
-                observe = repository::observeIdentity,
-                serializer = BrandIdentity.serializer(),
-                bundled = BundledBrands.active.identity,
-                usable = { problemsOf(it).isEmpty() },
-                cache = cache,
-                apply = applyIdentity,
-            ).start(sellerId, scope, sessions),
+            theme.start(sellerId, scope, sessions),
+            identity.start(sellerId, scope, sessions),
+            // The debug brand switcher: a new bundled pack shows wherever nothing is stored.
+            scope.launch {
+                BundledBrands.current.drop(1).collect {
+                    theme.bundledChanged()
+                    identity.bundledChanged()
+                }
+            },
         )
     }
 }

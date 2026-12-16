@@ -18,6 +18,9 @@ private var launchHandled = false
  *
  *   --es backend fake --es snapshot humus.json [--es user <uid>]
  *
+ * Either may add `--es brand <id>` to start on another bundled brand pack
+ * (debug builds carry every pack under brands/).
+ *
  * Decided once per process, on the first launch, before any screen resolves a
  * repository. A later intent cannot switch a running process, hence `-S` (stop the
  * app first).
@@ -36,6 +39,7 @@ internal fun Activity.selectBackendFromLaunch() {
         fault = intent?.getStringExtra("fault"),
         snapshot = intent?.getStringExtra("snapshot")?.let { name -> readSnapshot(name)?.let { name to it } },
         user = intent?.getStringExtra("user"),
+        brand = intent?.getStringExtra("brand"),
     ) ?: return
     loadKoinModules(module)
 }

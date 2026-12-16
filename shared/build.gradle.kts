@@ -1,3 +1,4 @@
+import java.util.Base64
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import com.codingfeline.buildkonfig.compiler.FieldSpec.Type
@@ -322,7 +323,7 @@ val generateBrandSource by tasks.registering {
     val outDir = brandSourceDir
     inputs.property("brand", active)
     inputs.property("packs", packs.map { it.name })
-    inputs.files(packs.flatMap { listOf(it.resolve("brand.json"), it.resolve("theme.json")) })
+    inputs.files(packs.flatMap { pack -> listOf("brand.json", "theme.json", "logo.png", "icon.png").map(pack::resolve) })
         .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
     outputs.dir(outDir)
     doLast {
@@ -338,12 +339,21 @@ val generateBrandSource by tasks.registering {
             }
             append('"')
         }
+        // An image as base64 in pieces: a JVM string constant holds at most 64 KB.
+        fun image(pack: File, name: String): String {
+            val file = pack.resolve(name)
+            require(file.isFile) { "${pack.name}: $name is missing" }
+            val text = Base64.getEncoder().encodeToString(file.readBytes())
+            return text.chunked(60_000).joinToString(", ", "listOf(", ")") { literal(it) }
+        }
         val entries = packs.joinToString(",\n") { pack ->
             val theme = pack.resolve("theme.json")
             require(theme.isFile) { "${pack.name}: theme.json is missing" }
             "        ${literal(pack.name)} to BundledBrandText(\n" +
                 "            brand = ${literal(pack.resolve("brand.json").readText())},\n" +
                 "            theme = ${literal(theme.readText())},\n" +
+                "            logo = ${image(pack, "logo.png")},\n" +
+                "            icon = ${image(pack, "icon.png")},\n" +
                 "        )"
         }
         val file = outDir.get().asFile.resolve("com/together/newverse/data/brand/BundledBrandSource.kt")

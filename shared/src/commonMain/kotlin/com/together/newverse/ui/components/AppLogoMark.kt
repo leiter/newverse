@@ -1,5 +1,6 @@
 package com.together.newverse.ui.components
 
+import com.together.newverse.ui.brand.bundledLogoPainter
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
@@ -14,17 +15,16 @@ import com.together.newverse.ui.brand.LocalBrandIdentity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import newverse.shared.generated.resources.Res
-import newverse.shared.generated.resources.logo_mark
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The brand's own mark — beet, potato plant, carrot (see `art/logo/README.md`).
+ * The brand's own mark, from its pack (`brands/<id>/logo.png`).
  *
  * The splash screen drew this correctly from `3ac2a0b`; the login, forced-login and
  * register screens kept the placeholder it replaced, a 🌿 emoji in a `primary` card.
  * The three of them now share one definition so they cannot drift apart again.
  *
- * `logo_mark.png` is a black-on-transparent template, tinted from the running scheme,
+ * The mark is a black-on-transparent template, tinted from the running scheme,
  * so one file serves both themes and both flavors. Only the width is given; the
  * 1.789:1 mark sets its own height. Decorative by default: every screen that shows it
  * spells the app or screen name out directly beneath, so announcing the mark as well
@@ -50,7 +50,7 @@ fun AppLogoMark(
         )
     } else {
         Image(
-            painter = painterResource(Res.drawable.logo_mark),
+            painter = bundledLogoPainter(),
             contentDescription = null,
             colorFilter = ColorFilter.tint(tint),
             modifier = modifier.width(width)

@@ -44,7 +44,7 @@ class HomeScreenSource(
             observe = { sellerId -> repository.observe(sellerId, ScreenSpec.HOME) },
             serializer = ScreenSpec.serializer(),
             // Removed: no spec, so the screen's own bundled home.
-            bundled = ScreenSpec(sections = emptyList()),
+            bundled = { ScreenSpec(sections = emptyList()) },
             usable = ScreenSpec::isUsable,
             cache = cache,
             apply = { current.value = it.takeIf(ScreenSpec::isUsable) },

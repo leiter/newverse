@@ -1,5 +1,6 @@
 package com.together.newverse.ui.screens
 
+import com.together.newverse.ui.brand.bundledLogoPainter
 import com.together.newverse.ui.brand.brandWordmark
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -79,7 +80,7 @@ fun SplashScreen(
             // works on one of them. Only the width is fixed; the 1.789:1 mark sets
             // its own height.
             Image(
-                painter = painterResource(Res.drawable.logo_mark),
+                painter = bundledLogoPainter(),
                 // Decorative: the app name is spelled out directly beneath it, so
                 // announcing the mark as well would read the brand out twice.
                 contentDescription = null,

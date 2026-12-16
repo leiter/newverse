@@ -32,6 +32,8 @@ data class BrandIdentity(
      * (the About screen's contact card). A stored identity without one keeps the bundled one.
      */
     val contact: BrandContact? = null,
+    /** The year the business started ("Seit 2020" on the About screen). A stored identity without one keeps the bundled one. */
+    val established: Int? = null,
 ) {
     companion object {
         const val SCHEMA = 1
@@ -43,6 +45,9 @@ data class BrandIdentity(
         const val MAX_URL = 500
         const val MAX_IMPRESSUM_LINE = 500
         const val MAX_CONTACT = 200
+        // The years `brand/{sellerId}/identity/established` accepts.
+        const val EARLIEST_YEAR = 1800
+        const val LATEST_YEAR = 2200
     }
 }
 
@@ -90,6 +95,9 @@ fun problemsOf(identity: BrandIdentity): List<String> = buildList {
         listOf("owner" to imp.owner, "address" to imp.address, "representedBy" to imp.representedBy).forEach { (key, text) ->
             if (text.length > BrandIdentity.MAX_IMPRESSUM_LINE) add("impressum.$key is longer than ${BrandIdentity.MAX_IMPRESSUM_LINE}")
         }
+    }
+    identity.established?.let { year ->
+        if (year !in BrandIdentity.EARLIEST_YEAR..BrandIdentity.LATEST_YEAR) add("established $year is not a plausible year")
     }
     identity.contact?.let { c ->
         listOf("phone" to c.phone, "email" to c.email).forEach { (key, text) ->

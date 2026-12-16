@@ -21,5 +21,14 @@
       "email": "hallo@example.com"
     }
   },
-  "newCustomerName": "Neuer Kunde"
+  "newCustomerName": "Neuer Kunde",
+  "android": {
+    "applicationId": "com.together"
+  },
+  "ios": {
+    "displayName": {
+      "buy": "Beispielhof",
+      "sell": "Beispielhof Verkauf"
+    }
+  }
 }

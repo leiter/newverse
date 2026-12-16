@@ -104,7 +104,7 @@ Verified: sell on the emulator and buy on the simulator started in `sample`, sho
 ## Phase 1: theme foundation (Bodenschätze's values in Firebase)
 **Progress (2026-12-10):**
 1. Done: `ThemeSpec`, `SemanticMapping`, `resolveTheme`, `BodenschaetzeTheme`; `NewverseTheme` draws from it, unchanged on the devices.
-2. Done: `firebase/brand/bodenschaetze.theme.json` is written from the Kotlin value by `BodenschaetzeThemeJsonTest` (`-Dtheme.write=true`; a stale file fails the test). Rules for `/brand/$sellerId` (`theme` only, shape checked loosely; the app validates the rest) with `firebase/tests/brand.test.js`, 380/380 at the root and under `/humus`, deployed to dev. Pushed to `/humus/brand/{devSeller}/theme`; the read-back equals the file except the empty `overrides`, which Firebase does not store and which decodes to its default.
+2. Done (superseded 2026-12-16 by Phase 7: the theme is `brands/bodenschaetze/theme.json`, the source rather than generated): `firebase/brand/bodenschaetze.theme.json` is written from the Kotlin value by `BodenschaetzeThemeJsonTest` (`-Dtheme.write=true`; a stale file fails the test). Rules for `/brand/$sellerId` (`theme` only, shape checked loosely; the app validates the rest) with `firebase/tests/brand.test.js`, 380/380 at the root and under `/humus`, deployed to dev. Pushed to `/humus/brand/{devSeller}/theme`; the read-back equals the file except the empty `overrides`, which Firebase does not store and which decodes to its default.
 3. Done: `ThemeRepository` (`GitLiveThemeRepository`, parsing in `ThemeNodes`), `ThemeCache` per platform, `ThemeSync` → `ActiveTheme` → `NewverseTheme`; fakes `FakeThemeRepository` and `InMemoryThemeCache`, and a `themed` scenario. Verified: `themed` turned both apps blue in fake mode; on the real `/humus`, setting `primary.t40` to `#0B4F8A` turned both apps blue live, without a restart, and restoring `#0A6308` turned them back; `/humus` identical before and after.
 4. Done: `Color.kt`, `Type.kt` and `Shape.kt` moved to `commonTest/.../ui/theme/golden/` as the frozen reference for the equality test; the deprecated aliases, `Gray*` and the unused semantic colours deleted. `ColorLiteralGuardTest` (exempting `ui/theme/spec/`, `ui/debug/` and Google's red on the sign-in placeholder) proven to fail on a literal in `shared` and in `androidApp`.
 
@@ -349,6 +349,28 @@ Phase 3 builds a11y into the components; this phase proves it and fills the gaps
   - `/humus` is deleted from dev only after the user agrees.
 - **Docs:** new `doc/guides/design-system.md`, `whitelabel.md` and `server-driven-ui.md`; CLAUDE.md updated; `doc/plans/TODO.md` items closed. Done 2026-12-11 for the three guides and CLAUDE.md; `TODO.md` waits for the merge.
 - **Release gate:** `doc/plans/pre-release-checklist.md` plus the screen-reader passes.
+
+---
+
+## Phase 7: pluggable brands (started 2026-12-16)
+**Why:** the user, 2026-12-16: `humus` may never merge into `main`; it should grow into a full whitelabel app whose brand can be exchanged. Phase 6's merge is no longer the next milestone.
+
+**Decided (2026-12-16):** brands swap at **build time** (`-Pbrand=<id>`), plus a **debug-only switcher** in fake mode; the proof is a second, **made-up** brand in **fake mode only** (no new seller accounts); a brand covers **look, identity, legal notice and store ids**, not the shop's domain (categories, units, pickup rules stay).
+
+**Done (2026-12-16):**
+1. Brand packs, `brands/<id>/` (`brands/README.md`): `brand.json` (id, sellers, identity, `newCustomerName`, Android application id, iOS display names), `theme.json`, `logo.png`, `icon.png`. `shared/build.gradle.kts` reads the chosen pack into BuildKonfig and generates `BundledBrandSource`; the app reads `BundledBrands.active`. `BodenschaetzeTheme.kt`, `BodenschaetzeIdentity` and `BodenschaetzeThemeJsonTest` are gone: the JSON is the source now, not generated from Kotlin.
+2. The Impressum, the fallback contact and the founding year are part of the identity (the open Impressum question of Phase 2, decided with this phase); rules and rule tests for them, deployed to dev. Seven brand strings deleted; the Sortiment page reads the pack.
+3. Android: the pack's `android/{main,buy,sell}/res` are resource folders of the app (app name, launcher icons, splash, window colours), the application id comes from the pack. iOS: `brands/build-ios.sh <brand> <Buy|Sell>` passes `NEWVERSE_BRAND` and the display name to every target; the icon set is `AppIcon-$(NEWVERSE_BRAND)`, linked file by file from the pack.
+4. `beispielhof`, a made-up brand: blue, a "B" mark, its own Impressum, tagline, contact, Android resources and iOS icon. Shares Bodenschätze's application and bundle ids, so fake mode only.
+5. Debug builds carry every pack; in fake mode `--es brand <id>` / `-brand <id>`, or the About screen's switcher, swaps theme, name, logo, icon and texts live. A stored brand still wins.
+6. Guards: `BundledBrandsTest` (every pack decodes, its identity passes the stored checks and has an Impressum, its theme resolves in both modes, its images are PNGs), `BrandNameGuardTest` (no brand's id or name in the shared module's app code or resources).
+
+**Verified:** unit tests buy 1545/1545, sell 1498 with only `WinterCatalogJsonTest` failing (needs a file not in git); rules 399/399 at the root and under `/humus`. Simulator, fake mode: Bodenschätze's About unchanged; switched live to Beispielhof (theme, name, logo, icon, tagline, email-only contact, Impressum); started with `-brand beispielhof`; built with `build-ios.sh beispielhof Buy`, the home screen shows "Beispielhof" with its icon. Emulator: the Bodenschätze sell build in fake mode as before ("Marktplatz"); a `-Pbrand=beispielhof` buy build shows "Beispielhof" and its icon in the launcher and runs as Beispielhof (removed afterwards; it was not installed before). The regular buyer build reinstalled, test buyer still signed in, `/humus` unchanged.
+
+**Next:**
+- Firebase config per brand (google-services, `GoogleService-Info`), iOS bundle ids and `AccentColor` from the pack, so a second real tenant needs no edits outside its pack.
+- The seller's brand editor for the Impressum and contact (today: the pack, or a stored identity written by hand).
+- A Maestro flow for the switcher, and a check that every pack has every required Android resource (today a missing one fails the build, which is late but loud).
 
 ---
 

@@ -5,7 +5,7 @@
     <!-- ========================================= -->
     <string name="app_tagline">Frisch vom Markt</string>
     <string name="app_tagline_full">Bio • Regional • Frisch</string>
-    <string name="app_established">Seit 2020</string>
+    <string name="app_established">Seit %1$d</string>
 
     <!-- ========================================= -->
     <!-- NAVIGATION ROUTES -->
@@ -1516,4 +1516,5 @@
     <string name="home_editor_problem">Überschrift oder Inhalt fehlt oder ist zu lang</string>
     <string name="home_editor_saved">Gespeichert. Die Kunden-App zeigt die Startseite jetzt so.</string>
     <string name="home_editor_reset_done">Zurückgesetzt. Die Kunden-App zeigt wieder die Standard-Startseite.</string>
+    <string name="debug_brand_switcher">Marke (Debug, Fake-Modus)</string>
 </resources>

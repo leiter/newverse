@@ -2,11 +2,23 @@ package com.together.newverse.data.brand
 
 import com.together.newverse.ui.brand.BrandIdentity
 import com.together.newverse.ui.theme.spec.ThemeSpec
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlin.io.encoding.Base64
 
-/** A pack's two files as the build embedded them (`BundledBrandSource`, generated). */
-internal class BundledBrandText(val brand: String, val theme: String)
+/**
+ * A pack's files as the build embedded them (`BundledBrandSource`, generated): the two
+ * JSON documents as text, the two images as base64 in pieces.
+ */
+internal class BundledBrandText(
+    val brand: String,
+    val theme: String,
+    val logo: List<String>,
+    val icon: List<String>,
+)
 
 /**
  * A brand as a build carries it: the identity and theme it falls back to when Firebase
@@ -22,7 +34,19 @@ data class BrandPack(
      * recognised in them later, so it must not change under a running app.
      */
     val newCustomerName: String,
-)
+    /**
+     * The mark (`logo.png`): a black-on-transparent template the app tints from the
+     * scheme. Shown where the identity's logo is `bundled:logo_mark`.
+     */
+    val logoPng: ByteArray,
+    /** The app icon in full colour (`icon.png`), as the About screen shows it. */
+    val iconPng: ByteArray,
+) {
+    // Identity by id: a pack is decoded once per build.
+    override fun equals(other: Any?): Boolean = other is BrandPack && other.id == id &&
+        other.identity == identity && other.theme == theme && other.newCustomerName == newCustomerName
+    override fun hashCode(): Int = id.hashCode()
+}
 
 /** The part of `brand.json` the app reads; ids and store settings are the build's. */
 @Serializable
@@ -46,6 +70,25 @@ object BundledBrands {
     /** The brand this build is for. */
     val active: BrandPack by lazy { requireNotNull(pack(BundledBrandSource.ACTIVE)) }
 
+    private val selected by lazy { MutableStateFlow(active) }
+
+    /**
+     * The pack the app falls back to right now: [active], unless the debug brand switcher
+     * picked another ([select]). What a seller stores in Firebase still wins over it.
+     */
+    val current: StateFlow<BrandPack> get() = selected.asStateFlow()
+
+    /**
+     * Makes [id] the [current] pack. For the debug brand switcher, in fake mode: the
+     * seller ids, store ids and resources stay the build's. False when this build
+     * does not carry [id] (a release carries only its own).
+     */
+    fun select(id: String): Boolean {
+        val pack = pack(id) ?: return false
+        selected.value = pack
+        return true
+    }
+
     /** The pack [id], decoded; null when this build does not carry it. Throws on a malformed pack. */
     fun pack(id: String): BrandPack? = decoded[id]?.value
 
@@ -57,6 +100,8 @@ object BundledBrands {
             identity = manifest.identity,
             theme = json.decodeFromString(ThemeSpec.serializer(), text.theme),
             newCustomerName = manifest.newCustomerName,
+            logoPng = Base64.decode(text.logo.joinToString("")),
+            iconPng = Base64.decode(text.icon.joinToString("")),
         )
     }
 }

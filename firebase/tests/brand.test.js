@@ -104,6 +104,13 @@ describe("brand", () => {
     await assertFails(write({ owner: "Erika", address: "Musterweg 1", script: "x" }));
   });
 
+  it("takes a plausible founding year and refuses anything else", async () => {
+    const write = (established) => asUser(env, SELLER).ref(identityPath(SELLER)).set(identity({ established }));
+    await assertSucceeds(write(2020));
+    await assertFails(write(1500));
+    await assertFails(write("2020"));
+  });
+
   it("refuses a contact that is too long or has unknown fields", async () => {
     const write = (contact) => asUser(env, SELLER).ref(identityPath(SELLER)).set(identity({ contact }));
     await assertFails(write({ email: "x".repeat(201) }));

@@ -26,7 +26,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
         // wins, and the buy flavour replaces SellerConfig with the buyer's own.
         modules(iosDomainModule, flavorAppModule)
         // Fake mode, debug builds only (doc/plans/humus-branch.md, Phase 0b):
-        //   xcrun simctl launch <udid> com.together.buy -backend fake -scenario sample
+        //   xcrun simctl launch <udid> com.together.buy -backend fake -scenario sample [-brand <id>]
         // Loaded last, so its bindings replace the Firebase ones.
         selectFakeBackend(
             backend = launchArgument("-backend"),
@@ -34,6 +34,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
             fault = launchArgument("-fault"),
             snapshot = launchArgument("-snapshot")?.let { name -> readSnapshot(name)?.let { name to it } },
             user = launchArgument("-user"),
+            brand = launchArgument("-brand"),
         )?.let { modules(it) }
     }
     // Follow the seller's brand; after startKoin, so fake mode syncs from the fake.

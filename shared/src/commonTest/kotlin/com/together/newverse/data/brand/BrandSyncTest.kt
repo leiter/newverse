@@ -157,6 +157,44 @@ class BrandSyncTest {
         assertEquals(emptyList(), problemsOf(BrandIdentity(displayName = "Hof", logo = "https://example.org/l.png")))
     }
 
+    // --- debug brand switcher ------------------------------------------------
+
+    @Test
+    fun anotherBundledPackShowsWhereNothingIsStored() = runTest {
+        val other = BundledBrands.ids.first { it != BundledBrands.active.id }
+        repo.theme.value = StoredDocument.None
+        repo.identity.value = StoredDocument.None
+        try {
+            sync().start()
+            assertEquals(BundledBrands.active.theme, themes.last())
+
+            assertTrue(BundledBrands.select(other))
+            assertEquals(BundledBrands.pack(other)!!.theme, themes.last())
+            assertEquals(BundledBrands.pack(other)!!.identity, identities.last())
+        } finally {
+            BundledBrands.select(BundledBrands.active.id)
+        }
+    }
+
+    @Test
+    fun aStoredBrandStillWinsOverASwitchedPack() = runTest {
+        val other = BundledBrands.ids.first { it != BundledBrands.active.id }
+        repo.theme.value = StoredDocument.Found(blue)
+        try {
+            sync().start()
+            BundledBrands.select(other)
+            assertEquals(blue, themes.last(), "the stored theme stays applied")
+        } finally {
+            BundledBrands.select(BundledBrands.active.id)
+        }
+    }
+
+    @Test
+    fun aPackThisBuildDoesNotCarryIsRefused() {
+        assertEquals(false, BundledBrands.select("no-such-brand"))
+        assertEquals(BundledBrands.active, BundledBrands.current.value)
+    }
+
     @Test
     fun impressumAndContactChecks() {
         val hof = BrandIdentity(displayName = "Hof")
@@ -166,6 +204,8 @@ class BrandSyncTest {
         assertTrue(problemsOf(hof.copy(impressum = BrandImpressum("Erika", "x".repeat(501)))).isNotEmpty())
         assertEquals(emptyList(), problemsOf(hof.copy(contact = BrandContact(email = "hallo@example.com"))))
         assertTrue(problemsOf(hof.copy(contact = BrandContact(phone = "1".repeat(201)))).isNotEmpty())
+        assertEquals(emptyList(), problemsOf(hof.copy(established = 2020)))
+        assertTrue(problemsOf(hof.copy(established = 20)).isNotEmpty())
     }
 
     @Test

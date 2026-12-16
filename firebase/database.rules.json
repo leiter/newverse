@@ -155,6 +155,7 @@
             "representedBy": { ".validate": "newData.isString() && newData.val().length <= 500" },
             "$other": { ".validate": false }
           },
+          "established": { ".validate": "newData.isNumber() && newData.val() >= 1800 && newData.val() <= 2200" },
           "contact": {
             "phone": { ".validate": "newData.isString() && newData.val().length <= 200" },
             "email": { ".validate": "newData.isString() && newData.val().length <= 200" },

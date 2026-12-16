@@ -93,7 +93,7 @@ DENSITIES="mdpi:108:48 hdpi:162:72 xhdpi:216:96 xxhdpi:324:144 xxxhdpi:432:192"
 
 android_flavor() {
     local flavor="$1" bg="$2" fg="$3"
-    local res="$ROOT/androidApp/src/$flavor/res"
+    local res="$ROOT/brands/bodenschaetze/android/$flavor/res"
     echo "android/$flavor"
     for d in $DENSITIES; do
         local dpi=${d%%:*} rest=${d#*:}
@@ -118,8 +118,8 @@ echo "android/main ic_vegi aliases"
 for d in $DENSITIES; do
     dpi=${d%%:*}
     for flavor in main buy; do
-        src="$ROOT/androidApp/src/$flavor/res/mipmap-$dpi/ic_launcher.png"
-        dst="$ROOT/androidApp/src/$flavor/res/mipmap-$dpi/ic_vegi.png"
+        src="$ROOT/brands/bodenschaetze/android/$flavor/res/mipmap-$dpi/ic_launcher.png"
+        dst="$ROOT/brands/bodenschaetze/android/$flavor/res/mipmap-$dpi/ic_vegi.png"
         [ -f "$src" ] && [ -e "$dst" ] && cp "$src" "$dst" && \
             echo "  $(printf '%-72s' "${dst#$ROOT/}") copy of ic_launcher"
     done
@@ -129,7 +129,7 @@ done
 # App Store / springboard icons must be opaque with no alpha and no rounding;
 # iOS applies its own mask.
 echo "ios"
-IOS="$ROOT/iosApp/iosApp/Assets.xcassets/AppIcon.appiconset"
+IOS="$ROOT/brands/bodenschaetze/ios/AppIcon.appiconset"
 ios_icon() { # <px> <filename>
     compose "$1" "$STORE_FRAC" "$BUY_BG" "$BUY_FG" square "$WORK/ios.png"
     convert "$WORK/ios.png" -background "$BUY_BG" -alpha remove -alpha off \
@@ -161,13 +161,13 @@ compose 512 "$STORE_FRAC" "$BUY_BG" "$BUY_FG" rounded \
     "$ROOT/androidApp/fastlane/metadata/android/de-DE/images/icon.png"
 # Shown on the About screen; 512 so it stays sharp on tablets.
 compose 512 "$STORE_FRAC" "$BUY_BG" "$BUY_FG" rounded \
-    "$ROOT/shared/src/commonMain/composeResources/drawable/app_icon.png"
+    "$ROOT/brands/bodenschaetze/icon.png"
 # The bare mark for the splash screen, transparent and trimmed to the art. The
 # fill baked in here is irrelevant: the splash tints it from the running colour
 # scheme, so one file serves the light and the dark theme and both flavors.
 # 1024 wide covers the 220dp it is drawn at, at xxxhdpi, without an upscale.
 render_mark 1024 "$BUY_FG" \
-    "$ROOT/shared/src/commonMain/composeResources/drawable/logo_mark.png"
+    "$ROOT/brands/bodenschaetze/logo.png"
 
 echo
 echo "done."

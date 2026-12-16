@@ -77,7 +77,8 @@ catalogue** (debug route `debug/kit`; debug builds only: the seller opens it fro
 | `KitLiteralGuardTest` | a `N.dp` or a numbered shape (`RoundedCornerShape(12`) in `ui/kit`: use `AppTheme.dimens`, or a `Dp(40f)` constant for a fixed component size |
 | `ColorLiteralGuardTest` | a `Color(0x…)` outside `ui/theme/spec`, `ui/debug` and two named exceptions |
 | `KitCatalogueA11yTest` | an interactive kit node under 48 × 48 dp, or one without a name, in any catalogue state |
-| `BodenschaetzeThemeJsonTest` | `firebase/brand/bodenschaetze.theme.json` out of step with the Kotlin value |
+| `BundledBrandsTest` | a brand pack that does not decode, whose identity fails the stored checks, whose theme does not resolve, or whose images are no PNGs |
+| `BrandNameGuardTest` | a brand's id or name written into the shared module's app code or resources |
 | `DbRootGuardTest` | a database path that does not go through `DbRoot` |
 
 Outside `ui/kit`, screens still hold `dp` literals (about 700); they move to

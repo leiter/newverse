@@ -12,7 +12,7 @@
     </item>
 
     <item
-        android:drawable="@drawable/ic_bodenschatz"
+        android:drawable="@drawable/splash_mark"
         android:gravity="top|center_horizontal"
         android:top="72dp" />
 

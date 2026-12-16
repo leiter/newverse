@@ -17,7 +17,17 @@
     "contact": {
       "phone": "030 - 20239477",
       "email": "bodenschaetze@cutthecrap.link"
-    }
+    },
+    "established": 2020
   },
-  "newCustomerName": "Bodenschatz"
+  "newCustomerName": "Bodenschatz",
+  "android": {
+    "applicationId": "com.together"
+  },
+  "ios": {
+    "displayName": {
+      "buy": "Bodenschätze",
+      "sell": "Marktplatz"
+    }
+  }
 }

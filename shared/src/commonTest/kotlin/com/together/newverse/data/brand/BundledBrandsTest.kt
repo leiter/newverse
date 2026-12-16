@@ -52,6 +52,16 @@ class BundledBrandsTest {
     }
 
     @Test
+    fun everyPackCarriesItsLogoAndIconAsPng() {
+        val signature = byteArrayOf(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte())
+        for (id in BundledBrands.ids) {
+            val pack = BundledBrands.pack(id)!!
+            assertTrue(pack.logoPng.take(4) == signature.toList(), "brands/$id/logo.png is no PNG")
+            assertTrue(pack.iconPng.take(4) == signature.toList(), "brands/$id/icon.png is no PNG")
+        }
+    }
+
+    @Test
     fun everyPacksThemeResolvesInBothModes() {
         for (id in BundledBrands.ids) {
             for (dark in listOf(false, true)) {

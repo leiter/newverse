@@ -34,7 +34,7 @@ Current truth. Verified against `shared/src` on 2026-10-20 unless noted.
 | [rtdb-test-fixtures.md](guides/rtdb-test-fixtures.md) | The three importable RTDB snapshots in `firebase/fixtures/`, their identities, and the 36 test cases they are built for |
 | [localization.md](guides/localization.md) | Compose Resources, **positional `%1$s` only** |
 | [theme.md](guides/theme.md) | Material 3 theme, the **Bodenschätze palette** from the flyer, the Nachterde dark scheme, the brown bars and transparent system bars, why dark mode can look like light mode |
-| [whitelabel.md](guides/whitelabel.md) | Branch `humus`: what makes a build somebody's app — the tenant's seller ids (one Gradle source, `TenantConfig`), the brand in Firebase, and what stays per-platform for the stores |
+| [whitelabel.md](guides/whitelabel.md) | Branch `humus`: what makes a build somebody's app — brand packs in `brands/` chosen with `-Pbrand` (ids, identity, Impressum, theme, logo, store resources), the brand in Firebase, the debug brand switcher, and what is still one copy for every brand |
 | [accessibility.md](guides/accessibility.md) | TalkBack/VoiceOver principles; coverage map is incomplete |
 | [image-loading.md](guides/image-loading.md) | Coil 3.3.0, caching, platform support |
 | [market-pricing-and-access-design.md](guides/market-pricing-and-access-design.md) | Markets as an entity, per-market pricing, eligibility, slots, closures (implemented 2026-10-19) |
@@ -73,7 +73,7 @@ Proposed. Nothing in here is built unless its banner says which part is.
 | Doc | State |
 |-----|-------|
 | [TODO.md](plans/TODO.md) | Feature status and roadmap — the per-item detail |
-| [humus-branch.md](plans/humus-branch.md) | The long-lived `humus` branch: whitelabel, theme tokens, component kit, a11y; server-driven top bar and home done. Phases 0 and 1 done, fake backend (0b) in use |
+| [humus-branch.md](plans/humus-branch.md) | The long-lived `humus` branch, the whitelabel proof of concept: theme tokens, component kit, a11y, server-driven top bar and home done; Phase 7, pluggable brands (`brands/`), in progress |
 | [pre-release-checklist.md](plans/pre-release-checklist.md) | The release gate list, in order |
 | [build-identity-and-firebase-wiring.md](plans/build-identity-and-firebase-wiring.md) | Which backend a build talks to — decided, not yet done |
 | [agp-9-migration-prep.md](plans/agp-9-migration-prep.md) | Groundwork; do not start during a launch |
