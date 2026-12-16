@@ -5,11 +5,9 @@ import com.together.newverse.data.fake.FakeSellerConfig
 import com.together.newverse.data.fake.InMemoryBrandCache
 import com.together.newverse.data.firebase.BrandNodes
 import com.together.newverse.domain.repository.StoredDocument
-import com.together.newverse.ui.brand.BodenschaetzeIdentity
 import com.together.newverse.ui.brand.BrandIdentity
 import com.together.newverse.ui.brand.inLanguage
 import com.together.newverse.ui.brand.problemsOf
-import com.together.newverse.ui.theme.spec.BodenschaetzeTheme
 import com.together.newverse.ui.theme.spec.ThemeSpec
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,9 +28,9 @@ class BrandSyncTest {
     private val identities = mutableListOf<BrandIdentity>()
     private val sellerId = FakeSellerConfig().sellerId
 
-    private fun recoloured(hex: String) = BodenschaetzeTheme.copy(
+    private fun recoloured(hex: String) = BundledBrands.active.theme.copy(
         id = "other",
-        palette = BodenschaetzeTheme.palette + ("primary" to BodenschaetzeTheme.palette.getValue("primary") + ("t40" to hex)),
+        palette = BundledBrands.active.theme.palette + ("primary" to BundledBrands.active.theme.palette.getValue("primary") + ("t40" to hex)),
     )
 
     private val blue = recoloured("#0B4F8A")
@@ -97,7 +95,7 @@ class BrandSyncTest {
         repo.theme.value = StoredDocument.None
         sync().start()
 
-        assertEquals(BodenschaetzeTheme, themes.last())
+        assertEquals(BundledBrands.active.theme, themes.last())
         assertNull(cachedTheme())
     }
 
@@ -106,7 +104,7 @@ class BrandSyncTest {
         sync().start()
         repo.theme.value = StoredDocument.Found(blue)
 
-        assertEquals(listOf(BodenschaetzeTheme, blue), themes)
+        assertEquals(listOf(BundledBrands.active.theme, blue), themes)
     }
 
     @Test
@@ -136,7 +134,7 @@ class BrandSyncTest {
 
         assertEquals(blue, cachedTheme(), "clearing the identity leaves the theme")
         assertNull(cache.load(sellerId, "identity"))
-        assertEquals(BodenschaetzeIdentity, identities.last())
+        assertEquals(BundledBrands.active.identity, identities.last())
     }
 
     @Test
@@ -149,7 +147,7 @@ class BrandSyncTest {
 
     @Test
     fun identityChecks() {
-        assertEquals(emptyList(), problemsOf(BodenschaetzeIdentity))
+        assertEquals(emptyList(), problemsOf(BundledBrands.active.identity))
         assertTrue(problemsOf(BrandIdentity(displayName = "x".repeat(41))).isNotEmpty())
         assertTrue(problemsOf(BrandIdentity(displayName = "Hof", logo = "http://insecure/logo.png")).isNotEmpty())
         assertTrue(problemsOf(BrandIdentity(displayName = "Hof", privacyUrl = mapOf("de" to "javascript:x"))).isNotEmpty())

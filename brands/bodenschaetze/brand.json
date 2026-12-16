@@ -1,0 +1,13 @@
+{
+  "id": "bodenschaetze",
+  "sellers": {
+    "dev": "cPkcZSiF3LMXjWoqW6AqpA9paoO2",
+    "prod": "x64pN9m4wcYlZqB2qMTxpwIm9DD2"
+  },
+  "identity": {
+    "displayName": "Bodenschätze",
+    "privacyUrl": {
+      "de": "https://leiter.github.io/newverse/de/privacy.html"
+    }
+  }
+}

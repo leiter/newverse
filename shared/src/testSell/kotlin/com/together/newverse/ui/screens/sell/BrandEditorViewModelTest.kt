@@ -5,9 +5,8 @@ import com.together.newverse.data.fake.FakeBrandRepository
 import com.together.newverse.domain.repository.StoredDocument
 import com.together.newverse.test.MainDispatcherRule
 import com.together.newverse.ui.state.ErrorType
-import com.together.newverse.ui.brand.BodenschaetzeIdentity
 import com.together.newverse.ui.brand.BrandIdentity
-import com.together.newverse.ui.theme.spec.BodenschaetzeTheme
+import com.together.newverse.data.brand.BundledBrands
 import com.together.newverse.ui.theme.spec.brandColour
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -48,7 +47,7 @@ class BrandEditorViewModelTest {
         assertFalse(state.loading)
         assertFalse(state.stored)
         assertEquals("Bodenschätze", state.draft.name)
-        assertEquals(BodenschaetzeTheme.brandColour, state.draft.colour)
+        assertEquals(BundledBrands.active.theme.brandColour, state.draft.colour)
         assertTrue(state.draft.canSave)
     }
 
@@ -120,14 +119,14 @@ class BrandEditorViewModelTest {
     @Test
     fun resetRemovesBothDocuments() = runTest {
         brand.identity.value = StoredDocument.Found(BrandIdentity(displayName = "Probehof"))
-        brand.theme.value = StoredDocument.Found(BodenschaetzeTheme)
+        brand.theme.value = StoredDocument.Found(BundledBrands.active.theme)
         val vm = viewModel()
         advanceUntilIdle()
         vm.onAction(BrandEditorAction.ResetToBundled)
         advanceUntilIdle()
         assertEquals(StoredDocument.None, brand.identity.value)
         assertEquals(StoredDocument.None, brand.theme.value)
-        assertEquals(BodenschaetzeIdentity.displayName, vm.state.value.draft.name)
+        assertEquals(BundledBrands.active.identity.displayName, vm.state.value.draft.name)
         assertFalse(vm.state.value.stored)
     }
 

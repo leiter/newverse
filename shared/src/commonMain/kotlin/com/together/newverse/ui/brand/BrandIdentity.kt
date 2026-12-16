@@ -1,12 +1,13 @@
 package com.together.newverse.ui.brand
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.together.newverse.data.brand.BundledBrands
 import kotlinx.serialization.Serializable
 
 /**
  * Who the app says it is: the brand's name, logo and the texts that introduce it.
  * The second brand document beside the theme, stored at `brand/{sellerId}/identity`
- * (doc/guides/whitelabel.md). Plain data; the bundled one is [BodenschaetzeIdentity].
+ * (doc/guides/whitelabel.md). Plain data; the bundled one comes from the build's brand pack (`brands/<id>/brand.json`).
  *
  * Texts are per language (`de`, `en`). A text that is absent falls back to the
  * compiled string resource, so a brand only stores what it wants to differ.
@@ -64,15 +65,5 @@ fun problemsOf(identity: BrandIdentity): List<String> = buildList {
     }
 }
 
-/**
- * The bundled identity: the name and the privacy policy (the localized `docs/de/`
- * copy the About screen has always linked). Every other text comes from the
- * resources.
- */
-val BodenschaetzeIdentity = BrandIdentity(
-    displayName = "Bodenschätze",
-    privacyUrl = mapOf("de" to "https://leiter.github.io/newverse/de/privacy.html"),
-)
-
 /** The identity the app currently shows. Provided at the app root by `NewverseTheme`. */
-val LocalBrandIdentity = staticCompositionLocalOf { BodenschaetzeIdentity }
+val LocalBrandIdentity = staticCompositionLocalOf { BundledBrands.active.identity }

@@ -16,7 +16,7 @@ import com.together.newverse.data.brand.ActiveBrand
 import com.together.newverse.ui.brand.LocalBrandIdentity
 import com.together.newverse.ui.debug.FakeBackendFrame
 import com.together.newverse.ui.theme.spec.AppDimens
-import com.together.newverse.ui.theme.spec.BodenschaetzeTheme
+import com.together.newverse.data.brand.BundledBrands
 import com.together.newverse.ui.theme.spec.ResolvedTheme
 import com.together.newverse.ui.theme.spec.ThemeResolution
 import com.together.newverse.ui.theme.spec.ThemeSpec
@@ -59,12 +59,12 @@ data class BarColors(
 val LocalBarColors = staticCompositionLocalOf { BundledLight.bar }
 
 /**
- * The theme document the app is drawn with. Bodenschätze unless something above
+ * The theme document the app is drawn with. The bundled brand unless something above
  * provides another -- the live brand from Firebase, once it is loaded. Changing it
  * re-resolves the theme; a document that does not resolve falls back to the bundled
  * one (see [resolveOrBundled]).
  */
-val LocalThemeSpec = staticCompositionLocalOf { BodenschaetzeTheme }
+val LocalThemeSpec = staticCompositionLocalOf { BundledBrands.active.theme }
 
 /** Spacing, radius, elevation and stroke of the current theme. Read through [AppTheme]. */
 val LocalAppDimens = staticCompositionLocalOf { BundledLight.dimens }
@@ -77,11 +77,11 @@ object AppTheme {
         @Composable @ReadOnlyComposable get() = LocalBarColors.current
 }
 
-private val BundledLight by lazy { (resolveTheme(BodenschaetzeTheme, dark = false) as ThemeResolution.Valid).theme }
-private val BundledDark by lazy { (resolveTheme(BodenschaetzeTheme, dark = true) as ThemeResolution.Valid).theme }
+private val BundledLight by lazy { (resolveTheme(BundledBrands.active.theme, dark = false) as ThemeResolution.Valid).theme }
+private val BundledDark by lazy { (resolveTheme(BundledBrands.active.theme, dark = true) as ThemeResolution.Valid).theme }
 
 /**
- * [spec] resolved for one mode, or the bundled Bodenschätze theme if it does not
+ * [spec] resolved for one mode, or the bundled brand's theme if it does not
  * resolve. A brand document that fails validation -- a missing tone, a colour pair
  * below AA -- must never leave the app unreadable, so it is logged and ignored.
  */
@@ -120,10 +120,8 @@ private fun AppThemeProvider(
 /**
  * Newverse App Theme, drawn from a theme document ([LocalThemeSpec]).
  *
- * The bundled document is Bodenschätze: the neighbourhood flyer's paper, brand
- * green, badge orange and soil brown, with the Nachterde dark variant. Its values
- * are data (`ui/theme/spec/BodenschaetzeTheme.kt`), resolved through the semantic
- * mapping; see `doc/guides/theme.md`.
+ * The bundled document is the build's brand pack (`brands/<id>/theme.json`, read
+ * through `BundledBrands`), resolved through the semantic mapping; see `doc/guides/theme.md`.
  *
  * @param darkTheme Whether to use dark theme (defaults to system preference)
  * @param content The composable content to theme

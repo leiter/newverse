@@ -8,7 +8,7 @@ itself. Never overwrites what is set.
 
 - articles/{seller}/{article}/badge = REGIONAL, for every article without a badge,
   so "Regional & frisch" stays on every card (Phase 3, "Article badge").
-- brand/{seller}/theme = firebase/brand/bodenschaetze.theme.json, with --theme,
+- brand/{seller}/theme = brands/bodenschaetze/theme.json, with --theme,
   only where no theme is stored. Optional: the app's bundled theme is the same
   value, so leaving it out changes nothing visible; writing it lets the seller
   edit the brand from a stored document.
@@ -46,7 +46,7 @@ def theme_updates(seller, brand):
     if (brand.get(seller) or {}).get("theme"):
         return {}
     here = os.path.dirname(os.path.abspath(__file__))
-    theme = load(os.path.join(here, "..", "brand", "bodenschaetze.theme.json"))
+    theme = load(os.path.join(here, "..", "..", "brands", "bodenschaetze", "theme.json"))
     return {f"brand/{seller}/theme": theme}
 
 

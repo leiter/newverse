@@ -5,10 +5,8 @@ import com.together.newverse.domain.config.SellerConfig
 import com.together.newverse.domain.repository.BrandCache
 import com.together.newverse.domain.repository.BrandRepository
 import com.together.newverse.domain.repository.StoredDocument
-import com.together.newverse.ui.brand.BodenschaetzeIdentity
 import com.together.newverse.ui.brand.BrandIdentity
 import com.together.newverse.ui.brand.problemsOf
-import com.together.newverse.ui.theme.spec.BodenschaetzeTheme
 import com.together.newverse.ui.theme.spec.ThemeResolution
 import com.together.newverse.ui.theme.spec.ThemeSpec
 import com.together.newverse.ui.theme.spec.resolveTheme
@@ -34,8 +32,8 @@ import kotlinx.serialization.KSerializer
  * frame before any sync always have one.
  */
 object ActiveBrand {
-    private val currentTheme = MutableStateFlow(BodenschaetzeTheme)
-    private val currentIdentity = MutableStateFlow(BodenschaetzeIdentity)
+    private val currentTheme = MutableStateFlow(BundledBrands.active.theme)
+    private val currentIdentity = MutableStateFlow(BundledBrands.active.identity)
 
     val theme: StateFlow<ThemeSpec> = currentTheme.asStateFlow()
     val identity: StateFlow<BrandIdentity> = currentIdentity.asStateFlow()
@@ -131,7 +129,7 @@ class BrandSync(
                 document = "theme",
                 observe = repository::observeTheme,
                 serializer = ThemeSpec.serializer(),
-                bundled = BodenschaetzeTheme,
+                bundled = BundledBrands.active.theme,
                 usable = ::themeResolves,
                 cache = cache,
                 apply = applyTheme,
@@ -140,7 +138,7 @@ class BrandSync(
                 document = "identity",
                 observe = repository::observeIdentity,
                 serializer = BrandIdentity.serializer(),
-                bundled = BodenschaetzeIdentity,
+                bundled = BundledBrands.active.identity,
                 usable = { problemsOf(it).isEmpty() },
                 cache = cache,
                 apply = applyIdentity,

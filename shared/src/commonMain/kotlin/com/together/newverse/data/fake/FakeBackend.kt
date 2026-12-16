@@ -10,7 +10,7 @@ import com.together.newverse.domain.model.AccessStatus
 import com.together.newverse.domain.model.SellerArticle
 import com.together.newverse.domain.repository.StoredDocument
 import com.together.newverse.ui.brand.BrandIdentity
-import com.together.newverse.ui.theme.spec.BodenschaetzeTheme
+import com.together.newverse.data.brand.BundledBrands
 import com.together.newverse.util.OrderDateUtils
 import kotlin.time.Instant
 
@@ -167,9 +167,9 @@ class FakeBackend private constructor(val scenario: FakeScenario) {
         profiles.setSellerProfile(TestData.sampleSellerProfile.copy(id = sellerId))
 
         if (scenario == FakeScenario.THEMED) {
-            val palette = BodenschaetzeTheme.palette.toMutableMap()
+            val palette = BundledBrands.active.theme.palette.toMutableMap()
             palette["primary"] = palette.getValue("primary") + ("t40" to THEMED_PRIMARY)
-            brand.theme.value = StoredDocument.Found(BodenschaetzeTheme.copy(id = "themed", palette = palette))
+            brand.theme.value = StoredDocument.Found(BundledBrands.active.theme.copy(id = "themed", palette = palette))
             brand.identity.value = StoredDocument.Found(
                 BrandIdentity(
                     displayName = THEMED_NAME,

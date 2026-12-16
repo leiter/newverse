@@ -1,0 +1,17 @@
+{
+  "id": "beispielhof",
+  "sellers": {
+    "dev": "beispielhof-dev-seller",
+    "prod": "beispielhof-prod-seller"
+  },
+  "identity": {
+    "displayName": "Beispielhof",
+    "tagline": {
+      "de": "Ein erfundener Hofladen, der zeigt, dass die Marke austauschbar ist.",
+      "en": "A made-up farm shop that shows the brand can be swapped."
+    },
+    "privacyUrl": {
+      "de": "https://example.com/privacy"
+    }
+  }
+}

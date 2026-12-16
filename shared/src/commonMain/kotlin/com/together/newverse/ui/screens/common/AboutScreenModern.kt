@@ -8,10 +8,10 @@ import newverse.shared.generated.resources.nav_kit_catalogue
 import com.together.newverse.ui.kit.ButtonVariant
 import com.together.newverse.ui.kit.ActionButtonSpec
 import com.together.newverse.ui.kit.ActionButton
+import com.together.newverse.data.brand.BundledBrands
 import com.together.newverse.ui.brand.brandWordmark
 import com.together.newverse.ui.brand.brandText
 import com.together.newverse.ui.brand.LocalBrandIdentity
-import com.together.newverse.ui.brand.BodenschaetzeIdentity
 import com.together.newverse.ui.brand.inLanguage
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.foundation.Image
@@ -486,7 +486,7 @@ private fun PrivacyCard(uriHandler: androidx.compose.ui.platform.UriHandler) {
 
             // The brand's policy in this language, else the bundled one.
             val privacyUrl = LocalBrandIdentity.current.privacyUrl.inLanguage(Locale.current.language)
-                ?: BodenschaetzeIdentity.privacyUrl.inLanguage(Locale.current.language)
+                ?: BundledBrands.active.identity.privacyUrl.inLanguage(Locale.current.language)
                 ?: ""
             OutlinedButton(
                 onClick = {

@@ -7,10 +7,9 @@ import com.together.newverse.domain.repository.BrandDocument
 import com.together.newverse.domain.repository.BrandRepository
 import com.together.newverse.domain.repository.UnreadableDocumentException
 import com.together.newverse.domain.repository.valueToEdit
-import com.together.newverse.ui.brand.BodenschaetzeIdentity
 import com.together.newverse.ui.brand.BrandIdentity
 import com.together.newverse.ui.brand.problemsOf
-import com.together.newverse.ui.theme.spec.BodenschaetzeTheme
+import com.together.newverse.data.brand.BundledBrands
 import com.together.newverse.ui.theme.spec.BrandColour
 import com.together.newverse.ui.theme.spec.ThemeSpec
 import com.together.newverse.ui.theme.spec.brandColour
@@ -40,8 +39,8 @@ data class BrandDraft(
     val colour: String,
     val logoUrl: String,
     val privacyUrl: String,
-    val baseIdentity: BrandIdentity = BodenschaetzeIdentity,
-    val baseTheme: ThemeSpec = BodenschaetzeTheme,
+    val baseIdentity: BrandIdentity = BundledBrands.active.identity,
+    val baseTheme: ThemeSpec = BundledBrands.active.theme,
 ) {
     val identity: BrandIdentity
         get() = baseIdentity.copy(
@@ -96,7 +95,7 @@ sealed interface BrandEditorOutcome {
 
 data class BrandEditorState(
     val loading: Boolean = true,
-    val draft: BrandDraft = BrandDraft.of(BodenschaetzeIdentity, BodenschaetzeTheme),
+    val draft: BrandDraft = BrandDraft.of(BundledBrands.active.identity, BundledBrands.active.theme),
     /** A brand is stored, so resetting means something. */
     val stored: Boolean = false,
     val saving: Boolean = false,
@@ -144,7 +143,7 @@ class BrandEditorViewModel(
                 _state.update {
                     it.copy(
                         loading = false,
-                        draft = BrandDraft.of(identity ?: BodenschaetzeIdentity, theme ?: BodenschaetzeTheme),
+                        draft = BrandDraft.of(identity ?: BundledBrands.active.identity, theme ?: BundledBrands.active.theme),
                         stored = theme != null || identity != null,
                     )
                 }
@@ -201,7 +200,7 @@ class BrandEditorViewModel(
             brandRepository.remove(it, BrandDocument.IDENTITY).getOrThrow()
             _state.update { s ->
                 s.copy(stored = false, loadError = null, outcome = BrandEditorOutcome.Reset,
-                    draft = BrandDraft.of(BodenschaetzeIdentity, BodenschaetzeTheme))
+                    draft = BrandDraft.of(BundledBrands.active.identity, BundledBrands.active.theme))
             }
         }
     }

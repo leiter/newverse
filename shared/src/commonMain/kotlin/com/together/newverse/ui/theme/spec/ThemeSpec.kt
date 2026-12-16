@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
  * ([ColorRole], [SemanticMapping]), which is code and the same for every brand.
  * A brand may re-point single roles through [overrides].
  *
- * The same document is bundled ([BodenschaetzeTheme]) and stored in Firebase at
+ * The same document is bundled (`brands/<id>/theme.json`, `BundledBrands`) and stored in Firebase at
  * `brand/{sellerId}/theme`. Everything here is plain numbers and strings, so it
  * survives the round trip; [resolveTheme] turns it into Compose values.
  *
