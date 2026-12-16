@@ -181,7 +181,7 @@ object PreviewData {
 
     val sampleSellerProfile = SellerProfile(
         id = "seller1",
-        displayName = "BodenSchätze",
+        displayName = "Hofladen Muster",
         firstName = "Eric",
         lastName = "Dehn",
         street = "Frankfurther Allee",

@@ -95,7 +95,7 @@ object TestData {
 
     val sampleSellerProfile = SellerProfile(
         id = "seller_1",
-        displayName = "BodenSchatze",
+        displayName = "Hofladen Muster",
         firstName = "Eric",
         lastName = "Dehn",
         street = "Frankfurther Allee",

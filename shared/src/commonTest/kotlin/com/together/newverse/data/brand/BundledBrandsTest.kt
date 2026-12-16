@@ -43,6 +43,15 @@ class BundledBrandsTest {
     }
 
     @Test
+    fun everyPackHasAnImpressumAndANewCustomerName() {
+        for (id in BundledBrands.ids) {
+            val pack = BundledBrands.pack(id)!!
+            assertTrue(pack.identity.impressum != null, "brands/$id/brand.json: identity.impressum is required")
+            assertTrue(pack.newCustomerName.isNotBlank(), "brands/$id/brand.json: newCustomerName is empty")
+        }
+    }
+
+    @Test
     fun everyPacksThemeResolvesInBothModes() {
         for (id in BundledBrands.ids) {
             for (dark in listOf(false, true)) {

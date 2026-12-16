@@ -365,7 +365,7 @@ enum class ActionKind(
      * an announcement is ever handed to a URI handler. That is also why the rules may
      * safely let an `ANNOUNCE` value carry a colon while an `OPEN_URL` value may not:
      * the no-colon check exists to stop a stored scheme reaching `openUri`, and an
-     * announcement has no path to `openUri` at all. "Heute ab 9: Bodenschätze" is an
+     * announcement has no path to `openUri` at all. "Heute ab 9: Hofladen" is an
      * ordinary sentence, and running it through the URL normalizer would quietly
      * mangle it.
      */

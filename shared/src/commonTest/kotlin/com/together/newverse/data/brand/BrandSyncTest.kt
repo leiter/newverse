@@ -5,7 +5,9 @@ import com.together.newverse.data.fake.FakeSellerConfig
 import com.together.newverse.data.fake.InMemoryBrandCache
 import com.together.newverse.data.firebase.BrandNodes
 import com.together.newverse.domain.repository.StoredDocument
+import com.together.newverse.ui.brand.BrandContact
 import com.together.newverse.ui.brand.BrandIdentity
+import com.together.newverse.ui.brand.BrandImpressum
 import com.together.newverse.ui.brand.inLanguage
 import com.together.newverse.ui.brand.problemsOf
 import com.together.newverse.ui.theme.spec.ThemeSpec
@@ -153,6 +155,17 @@ class BrandSyncTest {
         assertTrue(problemsOf(BrandIdentity(displayName = "Hof", privacyUrl = mapOf("de" to "javascript:x"))).isNotEmpty())
         assertTrue(problemsOf(BrandIdentity(schema = 2, displayName = "Hof")).isNotEmpty())
         assertEquals(emptyList(), problemsOf(BrandIdentity(displayName = "Hof", logo = "https://example.org/l.png")))
+    }
+
+    @Test
+    fun impressumAndContactChecks() {
+        val hof = BrandIdentity(displayName = "Hof")
+        assertEquals(emptyList(), problemsOf(hof.copy(impressum = BrandImpressum("Erika", "Musterweg 1"))))
+        assertTrue(problemsOf(hof.copy(impressum = BrandImpressum(" ", "Musterweg 1"))).isNotEmpty())
+        assertTrue(problemsOf(hof.copy(impressum = BrandImpressum("Erika", ""))).isNotEmpty())
+        assertTrue(problemsOf(hof.copy(impressum = BrandImpressum("Erika", "x".repeat(501)))).isNotEmpty())
+        assertEquals(emptyList(), problemsOf(hof.copy(contact = BrandContact(email = "hallo@example.com"))))
+        assertTrue(problemsOf(hof.copy(contact = BrandContact(phone = "1".repeat(201)))).isNotEmpty())
     }
 
     @Test

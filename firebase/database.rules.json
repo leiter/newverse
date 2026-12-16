@@ -148,6 +148,18 @@
           "tagline": { "$lang": { ".validate": "newData.isString() && newData.val().length <= 200" } },
           "mission": { "$lang": { ".validate": "newData.isString() && newData.val().length <= 2000" } },
           "privacyUrl": { "$lang": { ".validate": "newData.isString() && newData.val().beginsWith('https://') && newData.val().length <= 500" } },
+          "impressum": {
+            ".validate": "newData.hasChildren(['owner', 'address'])",
+            "owner": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500" },
+            "address": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500" },
+            "representedBy": { ".validate": "newData.isString() && newData.val().length <= 500" },
+            "$other": { ".validate": false }
+          },
+          "contact": {
+            "phone": { ".validate": "newData.isString() && newData.val().length <= 200" },
+            "email": { ".validate": "newData.isString() && newData.val().length <= 200" },
+            "$other": { ".validate": false }
+          },
           "$other": { ".validate": false }
         },
         "$other": { ".validate": false }

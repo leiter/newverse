@@ -16,11 +16,17 @@ data class BrandPack(
     val id: String,
     val identity: BrandIdentity,
     val theme: ThemeSpec,
+    /**
+     * The display name a new buyer profile is stored with until the buyer states their
+     * own. Build data, not part of the stored identity: it is written into profiles and
+     * recognised in them later, so it must not change under a running app.
+     */
+    val newCustomerName: String,
 )
 
 /** The part of `brand.json` the app reads; ids and store settings are the build's. */
 @Serializable
-private class BrandManifest(val id: String, val identity: BrandIdentity)
+private class BrandManifest(val id: String, val identity: BrandIdentity, val newCustomerName: String)
 
 /**
  * The brand packs compiled into this build. [active] is the one the build is for
@@ -50,6 +56,7 @@ object BundledBrands {
             id = id,
             identity = manifest.identity,
             theme = json.decodeFromString(ThemeSpec.serializer(), text.theme),
+            newCustomerName = manifest.newCustomerName,
         )
     }
 }

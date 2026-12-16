@@ -16,7 +16,7 @@ describe("brand", () => {
   const OTHER_SELLER = "otherSellerUid000000000000";
 
   const theme = () =>
-    JSON.parse(readFileSync(new URL("../brand/bodenschaetze.theme.json", import.meta.url), "utf8"));
+    JSON.parse(readFileSync(new URL("../../brands/bodenschaetze/theme.json", import.meta.url), "utf8"));
 
   const themePath = (sellerId) => `brand/${sellerId}/theme`;
 
@@ -83,6 +83,31 @@ describe("brand", () => {
   it("refuses a privacy link that is not https, and fields it does not know", async () => {
     await assertFails(asUser(env, SELLER).ref(identityPath(SELLER)).set(identity({ privacyUrl: { de: "http://x" } })));
     await assertFails(asUser(env, SELLER).ref(identityPath(SELLER)).set(identity({ script: "x" })));
+  });
+
+  it("takes an Impressum with owner and address, and a fallback contact", async () => {
+    await assertSucceeds(asUser(env, SELLER).ref(identityPath(SELLER)).set(identity({
+      impressum: { owner: "Erika Mustermann", address: "Musterweg 1\n12345 Musterstadt", representedBy: "Erika Mustermann" },
+      contact: { phone: "030 123", email: "hallo@example.com" },
+    })));
+    await assertSucceeds(asUser(env, SELLER).ref(identityPath(SELLER)).set(identity({
+      impressum: { owner: "Erika Mustermann", address: "Musterweg 1" },
+      contact: { email: "hallo@example.com" },
+    })));
+  });
+
+  it("refuses an Impressum without owner or address, too long, or with unknown fields", async () => {
+    const write = (impressum) => asUser(env, SELLER).ref(identityPath(SELLER)).set(identity({ impressum }));
+    await assertFails(write({ address: "Musterweg 1" }));
+    await assertFails(write({ owner: "Erika", address: "" }));
+    await assertFails(write({ owner: "x".repeat(501), address: "Musterweg 1" }));
+    await assertFails(write({ owner: "Erika", address: "Musterweg 1", script: "x" }));
+  });
+
+  it("refuses a contact that is too long or has unknown fields", async () => {
+    const write = (contact) => asUser(env, SELLER).ref(identityPath(SELLER)).set(identity({ contact }));
+    await assertFails(write({ email: "x".repeat(201) }));
+    await assertFails(write({ fax: "030 123" }));
   });
 
   it("lets the seller remove their theme, which brings back the bundled one", async () => {

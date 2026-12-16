@@ -9,7 +9,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun brandName(): String = LocalBrandIdentity.current.displayName
 
-/** The name as the app's wordmark, set in capitals ("BODENSCHÄTZE"). */
+/** The name as the app's wordmark, set in capitals. */
 @Composable
 fun brandWordmark(): String = brandName().uppercase()
 

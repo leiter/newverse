@@ -12,6 +12,14 @@
     },
     "privacyUrl": {
       "de": "https://example.com/privacy"
+    },
+    "impressum": {
+      "owner": "Erika Mustermann",
+      "address": "Musterweg 1\n12345 Musterstadt"
+    },
+    "contact": {
+      "email": "hallo@example.com"
     }
-  }
+  },
+  "newCustomerName": "Neuer Kunde"
 }

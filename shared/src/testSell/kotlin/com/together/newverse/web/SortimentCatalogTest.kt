@@ -20,6 +20,7 @@ import java.time.format.DateTimeFormatter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -260,7 +261,7 @@ class SortimentCatalogTest {
      * The footer's legal links are the app's links.
      *
      * The About screen opens the privacy page of the brand identity; the bundled
-     * Bodenschätze one is `BodenschaetzeIdentity.privacyUrl` (branch `humus`; before,
+     * Bodenschätze one is in `brands/bodenschaetze/brand.json` (branch `humus`; before,
      * a URL written into `AboutScreenModern`). The page may only carry a URL the app
      * also carries, and the sibling pages it links have to exist in `docs/`. A dead
      * legal link in a footer is worse than no footer link.
@@ -351,29 +352,17 @@ class SortimentCatalogTest {
     @Test
     fun theImpressumIsCompleteAndComesFromTheApp() {
         val strings = androidStrings()
-        for (key in listOf(
-            "about_impressum_title",
-            "about_impressum_owner_label",
-            "about_impressum_owner_name",
-            "about_impressum_address_label",
-            "about_impressum_address",
-            "about_email",
-        )) {
+        for (key in listOf("about_impressum_title", "about_impressum_owner_label", "about_impressum_address_label")) {
             assertTrue(strings[key]?.isNotBlank() == true, "$key must be a non-blank string")
         }
-        // Read from strings.xml, not typed here: the About screen and the page have
+        // Read from the brand pack, not typed here: the About screen and the page have
         // to agree about who is selling.
-        assertTrue(strings.getValue("about_impressum_address").contains("Berlin"))
-        // Android writes the two-line address as one string with an escape in it.
-        // Rendered verbatim that would put a backslash in front of the postcode.
-        assertTrue(
-            strings.getValue("about_impressum_address").contains('\n'),
-            "the address escape is turned into a real line break before publishing"
-        )
-        assertFalse(
-            strings.getValue("about_impressum_address").contains("\\n"),
-            "no backslash survives into the published text"
-        )
+        val impressum = assertNotNull(sortimentIdentity.impressum, "brands/bodenschaetze has an Impressum")
+        assertTrue(impressum.owner.isNotBlank())
+        assertTrue(impressum.address.contains("Berlin"))
+        assertTrue(impressum.address.contains('\n'), "the address keeps its line break")
+        assertFalse(impressum.address.contains("\\n"), "no backslash survives into the published text")
+        assertTrue(sortimentIdentity.contact?.email?.isNotBlank() == true, "the pack has a contact email")
         assertTrue(impressumJson().contains("Marco"), "and it reaches the document")
     }
 
@@ -633,8 +622,12 @@ class SortimentCatalogTest {
         }
     }.trim().trim(',')
 
+    /** The page is Bodenschätze's (`bodenschaetze.cutthecrap.link`), so its identity is that pack's. */
+    private val sortimentIdentity get() = com.together.newverse.ui.brand.BodenschaetzeIdentity
+
     /**
-     * The Impressum, read from the app's own `strings.xml`.
+     * The Impressum: the labels from the app's own `strings.xml`, the content from the
+     * brand pack (`brands/bodenschaetze/brand.json`), as the About screen shows it.
      *
      * Copied nowhere: the About screen and this page must say the same thing about
      * who is selling, and the cheapest way to guarantee that is to have one source.
@@ -644,15 +637,19 @@ class SortimentCatalogTest {
         val strings = androidStrings()
         fun value(key: String) = strings[key]
             ?: error("$key is missing from strings.xml -- the page may not publish a partial Impressum")
+        val impressum = sortimentIdentity.impressum
+            ?: error("brands/bodenschaetze has no Impressum -- the page may not publish a partial one")
+        val email = sortimentIdentity.contact?.email?.takeIf { it.isNotBlank() }
+            ?: error("brands/bodenschaetze has no contact email -- the page may not publish a partial Impressum")
 
         return buildString {
             append("{ ")
             append(""""title": ${quote(value("about_impressum_title"))}, """)
             append(""""ownerLabel": ${quote(value("about_impressum_owner_label"))}, """)
-            append(""""owner": ${quote(value("about_impressum_owner_name"))}, """)
+            append(""""owner": ${quote(impressum.owner)}, """)
             append(""""addressLabel": ${quote(value("about_impressum_address_label"))}, """)
-            append(""""address": ${quote(value("about_impressum_address"))}, """)
-            append(""""email": ${quote(value("about_email"))}""")
+            append(""""address": ${quote(impressum.address)}, """)
+            append(""""email": ${quote(email)}""")
             append(" }")
         }
     }

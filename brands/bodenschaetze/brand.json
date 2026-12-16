@@ -8,6 +8,16 @@
     "displayName": "Bodenschätze",
     "privacyUrl": {
       "de": "https://leiter.github.io/newverse/de/privacy.html"
+    },
+    "impressum": {
+      "owner": "Marco Leiter",
+      "address": "Rudeloffweg 10\n14195 Berlin",
+      "representedBy": "Marco Leiter"
+    },
+    "contact": {
+      "phone": "030 - 20239477",
+      "email": "bodenschaetze@cutthecrap.link"
     }
-  }
+  },
+  "newCustomerName": "Bodenschatz"
 }

@@ -155,7 +155,7 @@ fun BuyerBottomNavigationBar(
  *
  * A minimum, not a fixed width: the rail may still grow for a longer label or a
  * larger font scale, and the top bar would rather be a few dp short of the page
- * edge than clip "Bodenschätze". Wide enough for the longest label at the default
+ * edge than clip the brand's name. Wide enough for the longest label at the default
  * font scale, which is what the rail measured before it was given a floor.
  */
 val BuyerNavRailWidth = 112.dp

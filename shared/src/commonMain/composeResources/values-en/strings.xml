@@ -311,7 +311,6 @@
     <!-- ========================================= -->
     <!-- CUSTOMER PROFILE SCREEN (BUY MODULE) -->
     <!-- ========================================= -->
-    <string name="profile_new_customer">Bodenschatz</string>
     <string name="profile_no_email">No Email</string>
     <string name="profile_verified">Verified</string>
     <string name="profile_member_since">Member since %s</string>
@@ -601,18 +600,12 @@
     <!-- ABOUT SCREEN -->
     <!-- ========================================= -->
     <string name="about_contact_title">Contact</string>
-    <string name="about_phone">030 - 20239477</string>
-    <string name="about_email">bodenschaetze@cutthecrap.link</string>
-    <string name="about_location">Organic Market at Hansaviertel</string>
 
     <!-- Impressum Section -->
     <string name="about_impressum_title">Legal Notice</string>
     <string name="about_impressum_owner_label">Owner</string>
-    <string name="about_impressum_owner_name">Marco Leiter</string>
     <string name="about_impressum_address_label">Address</string>
-    <string name="about_impressum_address">Rudeloffweg 10\n14195 Berlin</string>
     <string name="about_impressum_represented_label">Represented by</string>
-    <string name="about_impressum_represented_name">Marco Leiter</string>
 
     <!-- Privacy Section -->
     <string name="about_privacy_title">Privacy</string>

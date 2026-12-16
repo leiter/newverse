@@ -11,13 +11,13 @@ import kotlinx.serialization.Serializable
  *
  * Texts are per language (`de`, `en`). A text that is absent falls back to the
  * compiled string resource, so a brand only stores what it wants to differ.
- * Contact details and the Impressum are not here: they come from the seller's
- * profile already.
+ * The [impressum] and the fallback [contact] are the brand's too: a second brand must
+ * not need a code change to show its own legal notice.
  */
 @Serializable
 data class BrandIdentity(
     val schema: Int = SCHEMA,
-    /** The brand as people say it, e.g. "Bodenschätze". Fills `%1$s` in the strings that name it. */
+    /** The brand as people say it, e.g. the shop's name. Fills `%1$s` in the strings that name it. */
     val displayName: String,
     /** `bundled:<key>` for a logo compiled into the app, or an `https://` image. */
     val logo: String = BUNDLED_LOGO,
@@ -25,6 +25,13 @@ data class BrandIdentity(
     val mission: Map<String, String> = emptyMap(),
     /** The privacy policy, per language. */
     val privacyUrl: Map<String, String> = emptyMap(),
+    /** The legal notice the About screen shows. A stored identity without one keeps the bundled one. */
+    val impressum: BrandImpressum? = null,
+    /**
+     * How to reach the brand when the seller has published no contact rows of their own
+     * (the About screen's contact card). A stored identity without one keeps the bundled one.
+     */
+    val contact: BrandContact? = null,
 ) {
     companion object {
         const val SCHEMA = 1
@@ -34,8 +41,26 @@ data class BrandIdentity(
         const val MAX_TAGLINE = 200
         const val MAX_MISSION = 2000
         const val MAX_URL = 500
+        const val MAX_IMPRESSUM_LINE = 500
+        const val MAX_CONTACT = 200
     }
 }
+
+/** The Impressum: who runs the shop and where. Plain text; `address` may hold line breaks. */
+@Serializable
+data class BrandImpressum(
+    val owner: String,
+    val address: String,
+    /** Who represents the business, when that is not the owner; blank hides the line. */
+    val representedBy: String = "",
+)
+
+/** The fallback contact. Blank hides a line. */
+@Serializable
+data class BrandContact(
+    val phone: String = "",
+    val email: String = "",
+)
 
 /** The text in [language], else German, else any; null when the brand stores none. */
 fun Map<String, String>.inLanguage(language: String): String? =
@@ -58,6 +83,18 @@ fun problemsOf(identity: BrandIdentity): List<String> = buildList {
     }
     identity.mission.forEach { (lang, text) ->
         if (text.length > BrandIdentity.MAX_MISSION) add("mission.$lang is longer than ${BrandIdentity.MAX_MISSION}")
+    }
+    identity.impressum?.let { imp ->
+        if (imp.owner.isBlank()) add("impressum.owner is empty")
+        if (imp.address.isBlank()) add("impressum.address is empty")
+        listOf("owner" to imp.owner, "address" to imp.address, "representedBy" to imp.representedBy).forEach { (key, text) ->
+            if (text.length > BrandIdentity.MAX_IMPRESSUM_LINE) add("impressum.$key is longer than ${BrandIdentity.MAX_IMPRESSUM_LINE}")
+        }
+    }
+    identity.contact?.let { c ->
+        listOf("phone" to c.phone, "email" to c.email).forEach { (key, text) ->
+            if (text.length > BrandIdentity.MAX_CONTACT) add("contact.$key is longer than ${BrandIdentity.MAX_CONTACT}")
+        }
     }
     identity.privacyUrl.forEach { (lang, url) ->
         if (!url.startsWith("https://")) add("privacyUrl.$lang is not an https URL")

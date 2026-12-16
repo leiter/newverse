@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.together.newverse.ui.adaptive.constrainedContentWidth
+import com.together.newverse.domain.model.PLACEHOLDER_DISPLAY_NAME
 import com.together.newverse.domain.model.AccessStatus
 import com.together.newverse.domain.model.Invitation
 import com.together.newverse.ui.screens.buy.components.AccessRequestSheet
@@ -82,7 +83,6 @@ import newverse.shared.generated.resources.button_confirm
 import newverse.shared.generated.resources.button_save
 import newverse.shared.generated.resources.dialog_save_message
 import newverse.shared.generated.resources.dialog_save_title
-import newverse.shared.generated.resources.profile_new_customer
 import newverse.shared.generated.resources.profile_no_email
 import com.together.newverse.domain.model.SellerContact
 import com.together.newverse.ui.components.displayName
@@ -329,7 +329,7 @@ fun CustomerProfileScreenModern(
 
                     // Profile Header Card
                     ProfileHeaderCard(
-                        displayName = displayName.ifEmpty { stringResource(Res.string.profile_new_customer) },
+                        displayName = displayName.ifEmpty { PLACEHOLDER_DISPLAY_NAME },
                         email = email.ifEmpty { stringResource(Res.string.profile_no_email) },
                         photoUrl = photoUrl,
                         isVerified = email.isNotEmpty(),

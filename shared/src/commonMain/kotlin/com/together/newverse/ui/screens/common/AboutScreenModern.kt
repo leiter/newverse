@@ -11,6 +11,7 @@ import com.together.newverse.ui.kit.ActionButton
 import com.together.newverse.data.brand.BundledBrands
 import com.together.newverse.ui.brand.brandWordmark
 import com.together.newverse.ui.brand.brandText
+import com.together.newverse.ui.brand.BrandImpressum
 import com.together.newverse.ui.brand.LocalBrandIdentity
 import com.together.newverse.ui.brand.inLanguage
 import androidx.compose.ui.text.intl.Locale
@@ -61,18 +62,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import newverse.shared.generated.resources.Res
 import newverse.shared.generated.resources.about_contact_title
-import newverse.shared.generated.resources.about_email
-import newverse.shared.generated.resources.about_impressum_address
 import newverse.shared.generated.resources.about_impressum_address_label
 import newverse.shared.generated.resources.about_impressum_owner_label
-import newverse.shared.generated.resources.about_impressum_owner_name
 import newverse.shared.generated.resources.about_impressum_represented_label
-import newverse.shared.generated.resources.about_impressum_represented_name
 import newverse.shared.generated.resources.about_impressum_title
-import newverse.shared.generated.resources.about_location
 import newverse.shared.generated.resources.about_mission_text
 import newverse.shared.generated.resources.about_mission_title
-import newverse.shared.generated.resources.about_phone
 import newverse.shared.generated.resources.about_privacy_button
 import newverse.shared.generated.resources.about_privacy_description
 import newverse.shared.generated.resources.about_privacy_intro
@@ -159,8 +154,9 @@ fun AboutScreenModern(
                     onOpenInAppMessage = onOpenInAppMessage,
                 )
 
-                // Legal Information Card
-                LegalInfoCard()
+                // Legal Information Card: the stored identity's Impressum, else the pack's
+                (LocalBrandIdentity.current.impressum ?: BundledBrands.active.identity.impressum)
+                    ?.let { LegalInfoCard(it) }
 
                 // Privacy Policy Card
                 PrivacyCard(uriHandler = uriHandler)
@@ -297,28 +293,36 @@ private fun ContactCard(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            val fallbackPhone = stringResource(Res.string.about_phone)
-            val fallbackEmail = stringResource(Res.string.about_email)
+            // Nothing published yet: the brand's own contact, from the stored identity
+            // or else the build's pack. Dial what is shown.
+            val fallback = LocalBrandIdentity.current.contact ?: BundledBrands.active.identity.contact
+            val fallbackPhone = fallback?.phone.orEmpty()
+            val fallbackEmail = fallback?.email.orEmpty()
 
             if (!hasShownContacts) {
-                // Nothing published yet: the bundled defaults. Dial what is shown.
-                ContactLine(
-                    icon = Icons.Default.Phone,
-                    text = fallbackPhone,
-                    actionLabel = stringResource(Res.string.action_call),
-                    onClick = {
-                        uriHandler.openUri(
-                            ContactChannel.PHONE.scheme + ContactChannel.PHONE.normalize(fallbackPhone)
-                        )
-                    }
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                ContactLine(
-                    icon = Icons.Default.Email,
-                    text = fallbackEmail,
-                    actionLabel = stringResource(Res.string.action_email),
-                    onClick = { uriHandler.openUri(ContactChannel.EMAIL.scheme + fallbackEmail) }
-                )
+                if (fallbackPhone.isNotBlank()) {
+                    ContactLine(
+                        icon = Icons.Default.Phone,
+                        text = fallbackPhone,
+                        actionLabel = stringResource(Res.string.action_call),
+                        onClick = {
+                            uriHandler.openUri(
+                                ContactChannel.PHONE.scheme + ContactChannel.PHONE.normalize(fallbackPhone)
+                            )
+                        }
+                    )
+                }
+                if (fallbackPhone.isNotBlank() && fallbackEmail.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+                if (fallbackEmail.isNotBlank()) {
+                    ContactLine(
+                        icon = Icons.Default.Email,
+                        text = fallbackEmail,
+                        actionLabel = stringResource(Res.string.action_email),
+                        onClick = { uriHandler.openUri(ContactChannel.EMAIL.scheme + fallbackEmail) }
+                    )
+                }
             } else {
                 contacts.sellerContacts.filter(isShown).forEach { contact ->
                     ContactLine(
@@ -369,7 +373,7 @@ private fun ContactCard(
 }
 
 @Composable
-private fun LegalInfoCard() {
+private fun LegalInfoCard(impressum: BrandImpressum) {
     KitCard(KitCardSpec("about-impressum-title", padding = CardPadding.None), {}) {
         Column(
             modifier = Modifier
@@ -408,22 +412,24 @@ private fun LegalInfoCard() {
 
             InfoSection(
                 title = stringResource(Res.string.about_impressum_owner_label),
-                content = stringResource(Res.string.about_impressum_owner_name)
+                content = impressum.owner
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
             InfoSection(
                 title = stringResource(Res.string.about_impressum_address_label),
-                content = stringResource(Res.string.about_impressum_address)
+                content = impressum.address
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            if (impressum.representedBy.isNotBlank()) {
+                Spacer(modifier = Modifier.height(12.dp))
 
-            InfoSection(
-                title = stringResource(Res.string.about_impressum_represented_label),
-                content = stringResource(Res.string.about_impressum_represented_name)
-            )
+                InfoSection(
+                    title = stringResource(Res.string.about_impressum_represented_label),
+                    content = impressum.representedBy
+                )
+            }
         }
     }
 }
