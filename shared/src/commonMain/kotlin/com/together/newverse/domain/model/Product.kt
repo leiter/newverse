@@ -26,6 +26,13 @@ data class Product(
     val packageSize: Double = 0.0,          // Package size (e.g., 6.0 for "6 KG")
     val weightPerPiece: Double = 0.0,       // Weight of individual piece (for calculation)
     /**
+     * Allergen declarations from the price list spreadsheet, empty until one is read.
+     *
+     * The BNN edition carries none, so this stays [AllergenProfile.EMPTY] through a
+     * plain BNN import and is filled by merging a spreadsheet over it.
+     */
+    val allergens: AllergenProfile = AllergenProfile.EMPTY,
+    /**
      * Terra's four-digit product group from the price list, zero-padded; empty when
      * unknown.
      *
@@ -93,7 +100,8 @@ fun Article.toProduct(): Product = Product(
     imageUrl = this.imageUrl,
     searchTerms = this.searchTerms,
     detailInfo = this.detailInfo,
-    taxRate = this.taxRate
+    taxRate = this.taxRate,
+    allergens = this.allergens,
 )
 
 /**
@@ -133,5 +141,6 @@ fun Product.toArticle(): Article = Article(
     category = this.category,
     searchTerms = this.searchTerms,
     detailInfo = this.detailInfo,
-    taxRate = this.taxRate
+    taxRate = this.taxRate,
+    allergens = this.allergens,
 )

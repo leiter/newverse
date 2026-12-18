@@ -29,6 +29,16 @@ data class Article(
      * `doc/guides/stock-driven-availability-design.md` § "The scarcity band".
      */
     val scarcity: ArticleScarcity = ArticleScarcity.UNKNOWN,
+    /**
+     * What the price list declares about the fifteen allergens Terra lists.
+     *
+     * Public because it is the buy app that has to show it — an allergen a buyer
+     * cannot see before ordering is of no use to them. [AllergenProfile.EMPTY], the
+     * default, is every article imported before allergens were read and every article
+     * the seller typed by hand, and it means "nothing is known": never render it as
+     * free of anything. See `doc/reports/terra-allergen-data.md`.
+     */
+    val allergens: AllergenProfile = AllergenProfile.EMPTY,
     val mode: Int = MODE_UNDEFINED
 ) {
     companion object {

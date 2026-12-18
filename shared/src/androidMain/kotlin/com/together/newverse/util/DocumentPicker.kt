@@ -45,6 +45,9 @@ actual class DocumentPicker(private val activity: ComponentActivity) {
 
     companion object {
         private var pendingDocumentContinuation: kotlin.coroutines.Continuation<Uri?>? = null
+
+        private const val XLSX_MIME =
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     }
 
     /**
@@ -74,6 +77,67 @@ actual class DocumentPicker(private val activity: ComponentActivity) {
             Log.e(TAG) { "Exception: ${e.message}" }
             e.printStackTrace()
             DocumentPickerResult.Error("Failed to open document picker: ${e.message}")
+        }
+    }
+
+    /**
+     * Pick a price list spreadsheet and unpack the parts the allergen reader needs.
+     */
+    actual suspend fun pickSpreadsheet(): DocumentPickerResult {
+        Log.d(TAG) { "pickSpreadsheet() called" }
+        return try {
+            val uri = suspendCancellableCoroutine<Uri?> { continuation ->
+                pendingDocumentContinuation = continuation
+                pickDocumentLauncher?.launch(arrayOf(XLSX_MIME, "*/*"))
+                    ?: Log.e(TAG) { "launcher is null!" }
+            }
+            if (uri == null) {
+                Log.d(TAG) { "Cancelled" }
+                return DocumentPickerResult.Cancelled
+            }
+            processSpreadsheetUri(uri)
+        } catch (e: Exception) {
+            Log.e(TAG) { "Exception: ${e.message}" }
+            DocumentPickerResult.Error("Failed to open document picker: ${e.message}")
+        }
+    }
+
+    /**
+     * Unpack the wanted entries from the picked workbook.
+     *
+     * Read as a stream and only the wanted entries kept: the sheet of the
+     * Trockensortiment is some 7 MB of XML and the rest of the zip -- styles, themes,
+     * printer settings -- is of no interest.
+     */
+    private fun processSpreadsheetUri(uri: Uri): DocumentPickerResult {
+        return try {
+            val parts = mutableMapOf<String, String>()
+            activity.contentResolver.openInputStream(uri).use { stream ->
+                if (stream == null) {
+                    return DocumentPickerResult.Error("Failed to open document stream")
+                }
+                java.util.zip.ZipInputStream(stream.buffered()).use { zip ->
+                    while (true) {
+                        val entry = zip.nextEntry ?: break
+                        if (entry.name in SpreadsheetParts.wanted) {
+                            // The zip stream must not be closed by the reader: the next
+                            // entry is read from the same stream.
+                            parts[entry.name] = zip.readBytes().toString(Charsets.UTF_8)
+                        }
+                        zip.closeEntry()
+                    }
+                }
+            }
+            val filename = getFilenameFromUri(uri) ?: "import.xlsx"
+            if (SpreadsheetParts.sheetOf(parts) == null) {
+                Log.w(TAG) { "No worksheet in $filename; entries=${parts.keys}" }
+                return DocumentPickerResult.Error("Keine Tabelle in $filename gefunden")
+            }
+            Log.d(TAG) { "Unpacked ${parts.keys} from $filename" }
+            DocumentPickerResult.Spreadsheet(parts, filename)
+        } catch (e: Exception) {
+            Log.e(TAG) { "Failed to unpack spreadsheet: ${e.message}" }
+            DocumentPickerResult.Error("Failed to read spreadsheet: ${e.message}")
         }
     }
 

@@ -32,6 +32,15 @@ actual class DocumentPicker {
      * Pick a document file (text files for BNN import)
      */
     @OptIn(ExperimentalForeignApi::class)
+    /**
+     * Not available on iOS: unpacking an `.xlsx` needs a zip reader, and none is in the
+     * build for this target. The BNN import is unaffected -- it is plain text.
+     */
+    actual suspend fun pickSpreadsheet(): DocumentPickerResult =
+        DocumentPickerResult.Error(
+            "Tabellen-Import ist auf iOS noch nicht verfügbar"
+        )
+
     actual suspend fun pickDocument(): DocumentPickerResult {
         return suspendCancellableCoroutine { continuation ->
             val delegate = DocumentPickerDelegate { result ->

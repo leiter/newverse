@@ -288,11 +288,24 @@ private fun AppScaffoldContent(
                                 is DocumentPickerResult.Success -> {
                                     viewModel.setPendingImportContent(result.content)
                                 }
-                                is DocumentPickerResult.Error -> {
-                                    // Could show snackbar here if needed
+                                else -> {
+                                    // Cancelled, an error, or a spreadsheet picked here
+                                    // by mistake. A snackbar could say so.
                                 }
-                                is DocumentPickerResult.Cancelled -> {
-                                    // User cancelled - no action needed
+                            }
+                        }
+                    }
+                },
+                onImportAllergens = {
+                    documentPicker?.let { picker ->
+                        coroutineScope.launch {
+                            when (val result = picker.pickSpreadsheet()) {
+                                is DocumentPickerResult.Spreadsheet -> {
+                                    viewModel.setPendingAllergenSheet(result.parts)
+                                }
+                                else -> {
+                                    // Cancelled, unsupported on this platform, or not a
+                                    // workbook. A snackbar could say so.
                                 }
                             }
                         }

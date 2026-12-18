@@ -3,6 +3,9 @@ package com.together.newverse.ui.screens.sell
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.together.newverse.domain.service.ProductImportService
+import com.together.newverse.data.parser.TerraAllergenSheet
+import com.together.newverse.data.service.AllergenMerge
+import com.together.newverse.domain.model.AllergenProfile
 import com.together.newverse.domain.model.Article
 import com.together.newverse.domain.model.Order
 import com.together.newverse.domain.model.OrderStatus
@@ -15,6 +18,7 @@ import com.together.newverse.domain.model.toSellerArticle
 import com.together.newverse.domain.repository.AuthRepository
 import com.together.newverse.domain.repository.OrderRepository
 import com.together.newverse.domain.repository.SellerArticleRepository
+import com.together.newverse.util.SpreadsheetParts
 import com.together.newverse.ui.state.core.AsyncState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -374,6 +378,49 @@ class OverviewViewModel(
     }
 
     /**
+     * Allergen declarations from the last price list spreadsheet read, by article
+     * number. Kept across imports so the seller may pick the two files in either order.
+     */
+    private var allergenProfiles: Map<String, AllergenProfile> = emptyMap()
+
+    /** How many articles the last spreadsheet actually declared anything for. */
+    private val _allergenSheetSize = MutableStateFlow(0)
+    val allergenSheetSize: StateFlow<Int> = _allergenSheetSize.asStateFlow()
+
+    /**
+     * Read the allergen columns out of a picked price list spreadsheet.
+     *
+     * The BNN edition of the same list carries no allergens, so this supplements it.
+     * If a preview is already open the profiles are merged into it straight away,
+     * which is what makes the order of the two picks not matter.
+     */
+    fun setAllergenSheet(parts: Map<String, String>) {
+        viewModelScope.launch {
+            try {
+                val sheet = SpreadsheetParts.sheetOf(parts)
+                if (sheet == null) {
+                    Log.w(TAG) { "Spreadsheet has no worksheet part" }
+                    return@launch
+                }
+                val profiles = TerraAllergenSheet()
+                    .parse(sheet, SpreadsheetParts.sharedStringsOf(parts))
+                Log.d(TAG) { "Read allergens for ${profiles.size} articles" }
+                allergenProfiles = profiles
+                _allergenSheetSize.value = profiles.size
+
+                // Fill in a preview that is already on screen.
+                val open = _importState.value
+                if (open is ImportState.Preview) {
+                    _importState.value =
+                        ImportState.Preview(AllergenMerge.apply(open.products, profiles))
+                }
+            } catch (e: Exception) {
+                Log.e(TAG) { "Failed to read allergens: ${e.message}" }
+            }
+        }
+    }
+
+    /**
      * Parse products from BNN file content and prepare for preview
      */
     fun parseProducts(fileContent: String) {
@@ -381,8 +428,14 @@ class OverviewViewModel(
             _importState.value = ImportState.Parsing
 
             try {
-                val products = productImportService.parse(fileContent)
-                Log.d(TAG) { "Parsed ${products.size} products from BNN file" }
+                val parsed = productImportService.parse(fileContent)
+                // A spreadsheet read before the price list still applies: it is keyed
+                // by article number, not by the order the seller picked the files in.
+                val products = AllergenMerge.apply(parsed, allergenProfiles)
+                Log.d(TAG) {
+                    "Parsed ${products.size} products from BNN file, " +
+                        "${AllergenMerge.coverage(products, allergenProfiles)} with allergens"
+                }
 
                 if (products.isEmpty()) {
                     _importState.value = ImportState.Error(

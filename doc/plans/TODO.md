@@ -684,13 +684,26 @@ The following features are planned but not yet implemented, or are only partiall
     Making the chip row data-driven comes first; the Sortiment page already is, via
     `presentCategories()`. And `ProductCategory`'s 13 produce values need rethinking
     once the shop is wider than produce.
-- **Allergens and manufacturer names are in the XLSX, not the BNN**
-  - **Status:** Open — found 2026-12-18.
-  - **Issue:** The `.xlsx` edition carries 15 allergen columns (Gluten, Milch, Lactose,
-    Eier, Soja, Erdnüsse, Schalenfrüchte, Sesam, Senf, Sellerie, Lupinen, Fisch,
-    Krebstiere, Weichtiere, Schwefeldioxid) as `J`/`N`/`S`, plus a `Hinweise` column of
-    property codes. The BNN edition has none of it, and the importer reads BNN only.
-    Selling packaged food makes allergens a thing a buyer may reasonably expect to see.
+- **Allergens from the price list spreadsheet**
+  - **Status:** Imported 2026-12-18, **not shown and not device-tested** — see
+    `doc/reports/terra-allergen-data.md`.
+  - **Done:** `TerraAllergenSheet` reads the 15 allergen columns out of the `.xlsx`
+    edition; `DocumentPicker.pickSpreadsheet()` unpacks the workbook on Android;
+    `AllergenMerge` joins them onto a BNN import by article number, in either pick
+    order; `Article.allergens` publishes them. Four states are kept —
+    contains / traces / absent / **unknown** — and a blank cell never reads as absent.
+  - **Open, and needed before a buyer sees any of it:**
+    - Nothing renders allergens. What to show for `UNKNOWN`, and how to word `TRACES`,
+      is a presentation question with a legal edge.
+    - **Ask Terra what `S` means.** The reading "Spuren" is inferred from the data
+      (peanuts: 68 `J` against 612 `S`) and is not confirmed in writing.
+    - **Ask Terra for the `Hinweise` legend** (`e`, `V0`/`V1`/`V2`, `v`, `l`, `g`, `h`,
+      `P`, `FT`, `K1`–`K3`). They look like vegan/vegetarian/free-from markers, and
+      guessing at a dietary claim is the same mistake as guessing at `S`.
+    - Nothing has been run on a device: no `.xlsx` has been picked through the Storage
+      Access Framework.
+    - iOS returns an error from `pickSpreadsheet()` — no zip reader for that target.
+    - A plain BNN re-import does not refresh allergens; the sheet must be picked again.
 - **Producer names resolve for only ~10 of 52 supplier codes**
   - **Status:** Open — found 2026-09-20. **Half of it is now answerable:**
     `info_herstellerkuerzel.xlsx` (in `tmp/Terra/`) holds 627 manufacturer codes with

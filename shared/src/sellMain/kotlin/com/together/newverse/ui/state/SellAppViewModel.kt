@@ -53,6 +53,15 @@ class SellAppViewModel(
         _pendingImportContent.value = content
     }
 
+    // The XML parts of a picked price list spreadsheet, awaiting the allergen reader.
+    // Held here for the same reason as the import content: the pick outlives a rotation.
+    private val _pendingAllergenSheet = MutableStateFlow<Map<String, String>?>(null)
+    val pendingAllergenSheet: StateFlow<Map<String, String>?> = _pendingAllergenSheet.asStateFlow()
+
+    fun setPendingAllergenSheet(parts: Map<String, String>?) {
+        _pendingAllergenSheet.value = parts
+    }
+
     // Product search. The field lives in the top bar and the list it filters lives in
     // a nav destination, so neither owns this: a `viewModel { }` resolved inside a
     // composable(…) block is scoped to that back stack entry and would hand the two

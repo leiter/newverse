@@ -638,6 +638,7 @@
     <string name="topbar_select_delete">Zum Löschen auswählen</string>
     <string name="topbar_change_availability">Verfügbarkeit ändern</string>
     <string name="topbar_import_products">Produkte importieren</string>
+    <string name="topbar_import_allergens">Allergene aus Tabelle ergänzen</string>
 
     <!-- ========================================= -->
     <!-- SELLER BOTTOM NAV LABELS -->

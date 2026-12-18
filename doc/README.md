@@ -90,6 +90,7 @@ Point-in-time findings. Each is accurate as of its date and no later.
 | [feature-report.md](reports/feature-report.md) | 2026-03-25 — badly out of date |
 | [screenshot-backlog-2026-11-08.md](reports/screenshot-backlog-2026-11-08.md) | 2026-11-08 — 30 screenshots read and verdicted; the open items are now in `plans/TODO.md` |
 | [terra-category-codes.md](reports/terra-category-codes.md) | 2026-12-18 — BNN field 16 is Terra's taxonomy and is now imported; naming its 150 codes is open |
+| [terra-allergen-data.md](reports/terra-allergen-data.md) | 2026-12-18 — the xlsx allergen columns, what J/N/S mean, and the import built for them; nothing renders them yet |
 
 ## archive/
 

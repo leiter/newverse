@@ -1,5 +1,6 @@
 package com.together.newverse.data.firebase
 
+import com.together.newverse.domain.model.AllergenProfile
 import com.together.newverse.domain.model.Article
 import com.together.newverse.domain.model.ArticlePublication
 import com.together.newverse.domain.model.ArticleScarcity
@@ -43,7 +44,8 @@ internal object ArticleNodes {
         "searchTerms" to article.searchTerms,
         "detailInfo" to article.detailInfo,
         "taxRate" to article.taxRate,
-        "scarcity" to article.scarcity.name
+        "scarcity" to article.scarcity.name,
+        "allergens" to article.allergens.code
     )
 
     fun privateFields(data: SellerArticleData): Map<String, Any?> = mapOf(
@@ -142,7 +144,11 @@ internal object ArticleNodes {
         // rather than guess. UNKNOWN is what an ungated article publishes anyway.
         scarcity = (value["scarcity"] as? String)
             ?.let { stored -> ArticleScarcity.entries.firstOrNull { it.name == stored } }
-            ?: ArticleScarcity.UNKNOWN
+            ?: ArticleScarcity.UNKNOWN,
+        // Absent for every article saved before a price list spreadsheet was read, and
+        // for every article typed by hand. AllergenProfile.parse sizes a code written
+        // by a build that knew a different number of allergens.
+        allergens = AllergenProfile.parse(value.string("allergens"))
     )
 
     fun sellerDataFromMap(value: Map<*, *>): SellerArticleData = SellerArticleData(

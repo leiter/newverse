@@ -504,7 +504,8 @@ class WinterCatalogJsonTest {
         const val SELLER_ID = "cPkcZSiF3LMXjWoqW6AqpA9paoO2"
 
         /** What [ArticleNodes] writes per article, as a guard on the row count. */
-        const val PUBLIC_FIELDS = 12
+        /** 12 until `allergens` joined the public half. */
+        const val PUBLIC_FIELDS = 13
 
         /** 11 until `baseUnit`, `basePriceFactor` and `categoryCode` joined it. */
         const val PRIVATE_FIELDS = 14

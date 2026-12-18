@@ -1443,6 +1443,7 @@
     <string name="topbar_select_delete">Select to delete</string>
     <string name="topbar_change_availability">Change availability</string>
     <string name="topbar_import_products">Import products</string>
+    <string name="topbar_import_allergens">Add allergens from spreadsheet</string>
     <string name="bottomnav_dashboard">Range</string>
     <string name="bottomnav_demand">Demand</string>
     <string name="bottomnav_products">Products</string>

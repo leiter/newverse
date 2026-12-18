@@ -51,7 +51,8 @@ fun SellerTopBar(
     onRefresh: () -> Unit = {},
     onToggleSelectionMode: () -> Unit = {},
     onToggleAvailabilityMode: () -> Unit = {},
-    onImportProducts: () -> Unit = {}
+    onImportProducts: () -> Unit = {},
+    onImportAllergens: () -> Unit = {}
 ) {
     var showOverflowMenu by remember { mutableStateOf(false) }
 
@@ -82,6 +83,7 @@ fun SellerTopBar(
     val selectDeleteTitle = stringResource(Res.string.topbar_select_delete)
     val changeAvailabilityTitle = stringResource(Res.string.topbar_change_availability)
     val importProductsTitle = stringResource(Res.string.topbar_import_products)
+    val importAllergensTitle = stringResource(Res.string.topbar_import_allergens)
     val stockTitle = stringResource(Res.string.topbar_stock)
 
     TopAppBar(
@@ -222,6 +224,13 @@ fun SellerTopBar(
                                 onClick = {
                                     showOverflowMenu = false
                                     onImportProducts()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(importAllergensTitle) },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    onImportAllergens()
                                 }
                             )
                         }

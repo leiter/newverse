@@ -78,6 +78,7 @@ fun OverviewScreen(
 
     // Observe pending import content directly from SellAppViewModel (survives config changes)
     val pendingImportContent by sellAppViewModel.pendingImportContent.collectAsState()
+    val pendingAllergenSheet by sellAppViewModel.pendingAllergenSheet.collectAsState()
 
     val selectedArticleIds by viewModel.selectedArticleIds.collectAsState()
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -90,6 +91,16 @@ fun OverviewScreen(
         if (content != null) {
             viewModel.parseProducts(content)
             sellAppViewModel.setPendingImportContent(null) // Consume
+        }
+    }
+
+    // A picked price list spreadsheet: read its allergen columns. Does not open a
+    // preview of its own -- it fills in the BNN import, whenever that happens.
+    LaunchedEffect(pendingAllergenSheet) {
+        val parts = pendingAllergenSheet
+        if (parts != null) {
+            viewModel.setAllergenSheet(parts)
+            sellAppViewModel.setPendingAllergenSheet(null) // Consume
         }
     }
 
