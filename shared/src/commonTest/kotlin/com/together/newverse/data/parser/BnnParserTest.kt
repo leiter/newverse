@@ -37,7 +37,11 @@ class BnnParserTest {
      * 0=productId, 1=availability, 4=barcode, 6=name, 7=detail,
      * 9=quality, 10=supplier, 12=origin, 13=certification,
      * 21=packageDesc, 22=packageSize, 23=unit, 33=VAT code, 37=purchase price,
-     * 68=weightPerPiece
+     * 65=baseUnit, 66=basePriceFactor.
+     *
+     * Fields 67 and 68 are left empty, as Terra leaves them in every real list.
+     * This builder used to write a weight per piece into 68 and assert it back,
+     * which is why the parser read two empty fields for as long as it did.
      */
     private fun createBnnLine(
         productId: String = "12345",
@@ -54,7 +58,8 @@ class BnnParserTest {
         unit: String = "KG",
         acquirePrice: String = "12,50",
         taxCode: String = "1",
-        weightPerPiece: String = "0,200"
+        baseUnit: String = "KG",
+        basePriceFactor: String = "1,000"
     ): String {
         // Create array of 70 empty fields
         val fields = Array(70) { "" }
@@ -74,7 +79,8 @@ class BnnParserTest {
         fields[23] = unit
         fields[33] = taxCode
         fields[37] = acquirePrice
-        fields[68] = weightPerPiece
+        fields[65] = baseUnit
+        fields[66] = basePriceFactor
 
         return fields.joinToString(";")
     }
@@ -153,7 +159,8 @@ class BnnParserTest {
             acquirePrice = "15,99",
             unit = "KG",
             packageSize = "5,500",
-            weightPerPiece = "0,350"
+            baseUnit = "KG",
+            basePriceFactor = "2,000"
         )
         val content = createBnnFile(line)
 
@@ -164,7 +171,8 @@ class BnnParserTest {
         assertEquals(15.99, product.acquirePrice, 0.001)
         assertEquals("KG", product.unit)
         assertEquals(5.5, product.packageSize, 0.001)
-        assertEquals(0.35, product.weightPerPiece, 0.001)
+        assertEquals("KG", product.baseUnit)
+        assertEquals(2.0, product.basePriceFactor, 0.001)
     }
 
     @Test
@@ -212,7 +220,8 @@ class BnnParserTest {
         val line = createBnnLine(
             acquirePrice = "",
             packageSize = "",
-            weightPerPiece = ""
+            baseUnit = "",
+            basePriceFactor = ""
         )
         val content = createBnnFile(line)
 
@@ -222,7 +231,73 @@ class BnnParserTest {
         val product = result[0]
         assertEquals(0.0, product.acquirePrice, 0.001)
         assertEquals(0.0, product.packageSize, 0.001)
+        assertEquals("", product.baseUnit)
+        assertEquals(0.0, product.basePriceFactor, 0.001)
+    }
+
+    @Test
+    fun `parse reads the base unit and factor from 65 and 66, not 67 and 68`() {
+        // What a Terra row actually looks like: 65/66 carry the base price, 67/68
+        // are empty. The old parser read 67/68 and so got nothing at all.
+        val fields = Array(70) { "" }
+        fields[0] = "129166"
+        fields[6] = "Bio Mineralwasser still 0,5Ltr"
+        fields[23] = "FL"
+        fields[33] = "2"
+        fields[37] = "0,53"
+        fields[65] = "LT"
+        fields[66] = "2,000"
+        val content = createBnnFile(fields.joinToString(";"))
+
+        val product = parser.parse(content).single()
+
+        assertEquals("LT", product.baseUnit)
+        assertEquals(2.0, product.basePriceFactor, 0.001)
+    }
+
+    @Test
+    fun `parse prefers 65 and 66 even when 67 and 68 are filled`() {
+        val fields = Array(70) { "" }
+        fields[0] = "1"
+        fields[6] = "Goldhirse 500g"
+        fields[23] = "BTL"
+        fields[65] = "KG"
+        fields[66] = "2,000"
+        fields[67] = "ST"
+        fields[68] = "9,999"
+        val content = createBnnFile(fields.joinToString(";"))
+
+        val product = parser.parse(content).single()
+
+        assertEquals("KG", product.baseUnit)
+        assertEquals(2.0, product.basePriceFactor, 0.001)
+    }
+
+    @Test
+    fun `parse never invents a weight per piece`() {
+        // Not in the file at all. 0.0 makes the buy app report no piece count,
+        // which is the honest answer; a wrong weight would quietly misreport one.
+        val product = parser.parse(createBnnFile(createBnnLine())).single()
+
         assertEquals(0.0, product.weightPerPiece, 0.001)
+    }
+
+    @Test
+    fun `parse treats a zero base price factor as unknown`() {
+        // One produce row carries 0,000 (Zuckermais, Vakuum). Dividing by it later
+        // would be the Infinity bug that piecesCount already had to guard against.
+        val line = createBnnLine(basePriceFactor = "0,000")
+
+        val product = parser.parse(createBnnFile(line)).single()
+
+        assertEquals(0.0, product.basePriceFactor, 0.001)
+    }
+
+    @Test
+    fun `parse uppercases the base unit`() {
+        val product = parser.parse(createBnnFile(createBnnLine(baseUnit = "lt"))).single()
+
+        assertEquals("LT", product.baseUnit)
     }
 
     // ===== Prices and VAT =====
@@ -852,7 +927,8 @@ class BnnParserTest {
             packageSize = "6,000",
             unit = "KG",
             acquirePrice = "18,50",
-            weightPerPiece = "0,180"
+            baseUnit = "KG",
+            basePriceFactor = "1,000"
         )
 
         val carrot = createBnnLine(
@@ -869,7 +945,8 @@ class BnnParserTest {
             packageSize = "12,000",
             unit = "BD",
             acquirePrice = "1,20",
-            weightPerPiece = "0,300"
+            baseUnit = "BD",
+            basePriceFactor = "1,000"
         )
 
         val honey = createBnnLine(
@@ -886,7 +963,8 @@ class BnnParserTest {
             packageSize = "3,000",
             unit = "KG",
             acquirePrice = "8,99",
-            weightPerPiece = "0,500"
+            baseUnit = "KG",
+            basePriceFactor = "2,000"
         )
 
         val content = createBnnFile(apple, carrot, honey)

@@ -678,9 +678,51 @@ The following features are planned but not yet implemented, or are only partiall
 - **Availability flag**
   - **Status:** Unverified
   - **Issue:** Only rows with change flag `A` (field 1) are imported as available. In Terra's list 30 rows are `X` and 22 `N` — including articles that are in the offer (e.g. Apfel Topaz). The meaning of the flags needs checking against the BNN spec.
+  - **Wider than it looked** (2026-12-18): the broad range adds flags of its own —
+    Frische has 35 `R` and one `W`, Trocken has 61 `X` and 37 `V`. Whatever the answer
+    is, it has to cover these too.
 - **Weight per piece**
-  - **Status:** Broken
-  - **Issue:** The parser reads fields 67/68, which are empty in every row of Terra's list, so "Gewicht pro Stück" must be entered by hand for every piece-counted product before it can be saved.
+  - **Status:** Closed as "not in the file" 2026-12-18.
+  - **Issue:** The parser read fields 67/68, which are empty in every row of every
+    Terra list — produce, Frische and Trocken alike, 9,807 rows checked. A weight per
+    piece is genuinely absent from the format as Terra fills it, so it stays
+    hand-entered on the product form; `BnnParser` no longer pretends to read one, and
+    `BnnRealFileTest` holds 67/68 empty so the next person does not re-derive this.
+  - **What the two fields two positions earlier do hold** (new 2026-12-18): 65 is the
+    base unit (`KG`, `LT`, `ST`) and 66 the base-price factor the PAngV asks for —
+    multiply a price per sales unit by it to get the price per base unit. It is keyed
+    to *net* content, so it disagrees with the content printed in the product name for
+    about an eighth of the Trockensortiment, and Terra's is the correct one. Both now
+    import onto `SellerArticleData`.
+  - **Open:** nothing renders a base price yet. Doing so means moving these onto the
+    public `Article`, which belongs with the held-back `price-per-100g` branch — that
+    branch currently infers the display unit instead of reading it.
+- **Base units need tidying on the way in**
+  - **Status:** Handled 2026-12-18, worth watching.
+  - **Issue:** The Trockensortiment carries hand-typed variants — `1 KG`, `LTR`, `1L`,
+    `1LT`, a lone `K`, one `#` — about 30 rows in 9,800. `BnnParser.normalizeBaseUnit`
+    drops a leading quantity, folds the spellings of a litre, and blanks anything it
+    cannot read rather than guessing. A new variant lands as "unknown", not as a wrong
+    base price.
+- **VAT fallback assumes produce**
+  - **Status:** Open — found 2026-12-18.
+  - **Issue:** An unrecognised VAT code falls back to `TaxRate.REDUCED`. Safe while
+    the catalogue was produce; the broad range has 1,024 Trocken and 249 Frische rows
+    at code `2` (19 %), so the fallback now has real traffic to be wrong about.
+- **Recommended retail price is populated outside produce**
+  - **Status:** Open — found 2026-12-18.
+  - **Issue:** Field 35 carries a manufacturer's RRP for 76 % of the Trockensortiment
+    and 7 % of the Frischesortiment, and is empty throughout the produce list. Nothing
+    reads it. Whether a packaged article should be priced off its RRP rather than off
+    a markup on the purchase price is undecided.
+- **Deposit arrives as a reference, not an amount**
+  - **Status:** Open — found 2026-12-18.
+  - **Issue:** Field 27 points at a Pfandgebinde article (`998xxx`/`999xxx`) on 509
+    Trocken rows and on the produce crates. Turning it into money needs
+    `pl_pfand_2610.bnn`, which we do not hold, and the app has no deposit concept at
+    all — not on `Article`, not on `OrderedProduct`, not in the price breakdown.
+  - **Not** fields 40–57: those are five quantity-discount tiers (quantity plus price,
+    e.g. 48 → 0,69 against a unit price of 0,72), used by 23 rows.
 - **Re-import creates duplicates**
   - **Status:** Open
   - **Issue:** Every import creates new articles. Importing the weekly price list again duplicates the catalog; articles should be matched by BNN number and updated.

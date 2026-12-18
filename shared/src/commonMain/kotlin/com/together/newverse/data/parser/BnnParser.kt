@@ -29,13 +29,30 @@ private const val TAG = "BnnParser"
  * 22 = Package Size (numeric, e.g., 6.000)
  * 23 = Unit (KG, ST, BT, SC, etc.)
  * 33 = VAT code: 1 = reduced (7 %), 2 = standard (19 %)
- * 35 = Recommended retail price — empty (0,00) in Terra's lists, not used
+ * 35 = Recommended retail price — see below, populated outside produce
  * 37 = Purchase price: the wholesaler's net price per unit, comma decimal
- * 67 = Base Unit for calculation
- * 68 = Weight per piece
+ * 65 = Base unit for the base price (KG, LT, ST)
+ * 66 = Base-price factor: multiply the unit price by it to reach [65]
+ *
+ * Fields 67 and 68 are **empty in every row of every Terra list** — produce,
+ * Frischesortiment and Trockensortiment alike (verified over 9,807 rows, see
+ * `BnnRealFileTest`). This parser read the base unit from 67 and a weight per
+ * piece from 68 until 2026-12-18, so it got neither: the real values sit two
+ * fields earlier, and a weight per piece is simply not in the file. It stays a
+ * seller-entered figure on the product form.
+ *
+ * Field 66 is the base price divisor the Preisangabenverordnung asks for, and it
+ * is keyed to the *net content* rather than whatever number the product name
+ * carries: `Kürbis Cremesuppe 380ml` has 3,571 — 1/0,28 — because 280 g is what
+ * is in the jar. Deriving it from the name instead would be wrong for about an
+ * eighth of the Trockensortiment.
  *
  * The selling price is not in the file: it is derived from the purchase price with
  * [markupFactor] and the VAT rate, the same way the seller's product form does.
+ * Field 35 does hold a manufacturer's recommended price for 76 % of the
+ * Trockensortiment and 7 % of the Frischesortiment; it is empty throughout the
+ * produce list. Nothing reads it yet — whether a packaged article should be priced
+ * off its RRP rather than off a markup is an open question.
  *
  * @param markupFactor Markup applied to the purchase price, e.g. 1.45 for 45 %.
  */
@@ -63,8 +80,11 @@ class BnnParser(
         private const val POS_UNIT = 23
         private const val POS_TAX_CODE = 33
         private const val POS_ACQUIRE_PRICE = 37
-        private const val POS_BASE_UNIT = 67
-        private const val POS_WEIGHT_PER_PIECE = 68
+        private const val POS_BASE_UNIT = 65
+        private const val POS_BASE_PRICE_FACTOR = 66
+
+        /** Base units Terra actually quotes: kilo, litre, piece, bunch, crate, pot, leaf. */
+        private val KNOWN_BASE_UNITS = setOf("KG", "LT", "ST", "BD", "KI", "TO", "BL")
     }
 
     /**
@@ -130,9 +150,12 @@ class BnnParser(
                 ProductPricing.sellPrice(acquirePrice, markupFactor, taxRate.rate)
             } else 0.0
 
-            val weightPerPiece = fields.getOrEmpty(POS_WEIGHT_PER_PIECE)
+            val baseUnit = normalizeBaseUnit(fields.getOrEmpty(POS_BASE_UNIT))
+            val basePriceFactor = fields.getOrEmpty(POS_BASE_PRICE_FACTOR)
                 .replace(DECIMAL_SEPARATOR_DE, ".")
-                .toDoubleOrNull() ?: 0.0
+                .toDoubleOrNull()
+                ?.takeIf { it > 0.0 }
+                ?: 0.0
 
             // Determine availability based on flag
             val availabilityFlag = fields.getOrEmpty(POS_AVAILABILITY_FLAG)
@@ -157,7 +180,12 @@ class BnnParser(
                 price = price,
                 unit = unit,
                 packageSize = packageSize,
-                weightPerPiece = weightPerPiece,
+                // Not in the file: see the note on fields 67/68 above. The seller
+                // types it on the product form, and until they do, a weight-priced
+                // article reports no piece count rather than a wrong one.
+                weightPerPiece = 0.0,
+                baseUnit = baseUnit,
+                basePriceFactor = basePriceFactor,
                 origin = origin,
                 quality = quality,
                 availability = availability,
@@ -183,6 +211,27 @@ class BnnParser(
         } catch (e: Exception) {
             Log.e(TAG) { "Error parsing line: ${e.message}" }
             null
+        }
+    }
+
+    /**
+     * Terra's base units, tidied.
+     *
+     * About 30 rows in 9,800 are hand-typed variants — `1 KG`, `LTR`, `1L`, `1LT`,
+     * a lone `K` and one `#`. A quantity in front of the unit is noise, because the
+     * factor already says how much, so it is dropped and the usual spellings of a
+     * litre are folded together.
+     *
+     * Anything still unrecognised becomes empty rather than a guess: `K` could be a
+     * kilo or a Kiste, and an article with no base unit is honest where an article
+     * with the wrong one would quote a wrong base price.
+     */
+    private fun normalizeBaseUnit(raw: String): String {
+        val cleaned = raw.uppercase().filterNot { it.isWhitespace() }.trimStart('0', '1', '.', ',')
+        return when (cleaned) {
+            "LT", "L", "LTR", "LITER" -> "LT"
+            in KNOWN_BASE_UNITS -> cleaned
+            else -> ""
         }
     }
 

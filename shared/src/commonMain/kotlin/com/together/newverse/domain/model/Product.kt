@@ -25,6 +25,21 @@ data class Product(
     val unit: String = "",                  // Unit: "KG", "ST" (Stück), "BT" (Beutel), "SC" (Schale)
     val packageSize: Double = 0.0,          // Package size (e.g., 6.0 for "6 KG")
     val weightPerPiece: Double = 0.0,       // Weight of individual piece (for calculation)
+    /**
+     * Unit the base price is quoted in — `KG`, `LT`, `ST` — from the price list.
+     * Empty when unknown, which is every article the seller typed by hand.
+     */
+    val baseUnit: String = "",
+    /**
+     * Multiply a price per [unit] by this to reach a price per [baseUnit]: a 500 g
+     * bag with `baseUnit = "KG"` carries 2.0. 0 = unknown.
+     *
+     * Keyed to net content, so it is not the same as dividing by whatever weight the
+     * product name mentions. Seller-only for now: nothing renders a base price yet,
+     * and when something does it will be the buy app, which means moving this onto
+     * [Article]. See `doc/guides/price-display-unit.md`.
+     */
+    val basePriceFactor: Double = 0.0,
 
     // Product Details
     val origin: String = "",                // Country code (DE, IT, ES, FR, etc.)
@@ -84,7 +99,9 @@ fun Product.toSellerArticle(): SellerArticle = SellerArticle(
         certification = certification,
         quality = quality,
         barcode = barcode.orEmpty(),
-        packageSize = packageSize
+        packageSize = packageSize,
+        baseUnit = baseUnit,
+        basePriceFactor = basePriceFactor
     )
 )
 

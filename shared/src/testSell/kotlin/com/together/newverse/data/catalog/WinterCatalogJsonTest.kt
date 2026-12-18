@@ -287,6 +287,8 @@ class WinterCatalogJsonTest {
                     quality = row.quality,
                     barcode = row.barcode,
                     packageSize = row.packageSize,
+                    baseUnit = row.baseUnit,
+                    basePriceFactor = row.basePriceFactor,
                     // Nobody is warned about a refill until the seller asks to be.
                     reorderLevel = 0.0,
                     sellerAvailable = true,
@@ -348,7 +350,9 @@ class WinterCatalogJsonTest {
         val unit: String,
         val packageSize: Double,
         val price: Double,
-        val taxRate: TaxRate
+        val taxRate: TaxRate,
+        val baseUnit: String,
+        val basePriceFactor: Double
     )
 
     /** Every priced row of the price list, by article number. */
@@ -373,7 +377,14 @@ class WinterCatalogJsonTest {
                     packageSize = f[22].replace(',', '.').toDoubleOrNull() ?: 0.0,
                     price = price,
                     // Field 34: 1 = reduced, 2 = standard.
-                    taxRate = if (f[33] == "2") TaxRate.STANDARD else TaxRate.REDUCED
+                    taxRate = if (f[33] == "2") TaxRate.STANDARD else TaxRate.REDUCED,
+                    // 65/66, not 67/68 — those are empty in every row Terra sends.
+                    baseUnit = f.getOrNull(65)?.trim()?.uppercase().orEmpty(),
+                    basePriceFactor = f.getOrNull(66)
+                        ?.replace(',', '.')
+                        ?.toDoubleOrNull()
+                        ?.takeIf { it > 0.0 }
+                        ?: 0.0
                 )
             }
             .associateBy { it.id }
@@ -485,6 +496,8 @@ class WinterCatalogJsonTest {
 
         /** What [ArticleNodes] writes per article, as a guard on the row count. */
         const val PUBLIC_FIELDS = 12
-        const val PRIVATE_FIELDS = 11
+
+        /** 11 until `baseUnit` and `basePriceFactor` joined the private half. */
+        const val PRIVATE_FIELDS = 13
     }
 }

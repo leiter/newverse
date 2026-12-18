@@ -18,6 +18,19 @@ data class SellerArticleData(
     val barcode: String = "",           // EAN, empty if unknown
     val packageSize: Double = 0.0,      // Gebinde size in [Article.unit]
     /**
+     * Unit the price list quotes a base price in — `KG`, `LT`, `ST`. Empty = unknown.
+     */
+    val baseUnit: String = "",
+    /**
+     * Multiply a price per [Article.unit] by this to reach a price per [baseUnit].
+     * 0 = unknown, which is every article not imported from a price list.
+     *
+     * Seller-only while nothing renders a base price. It is public information — a
+     * shelf label has to carry it — so showing it to buyers means moving it onto
+     * [Article]; it is parked here so the import stops discarding it in the meantime.
+     */
+    val basePriceFactor: Double = 0.0,
+    /**
      * Refill below this amount, in [Article.unit]. 0 = not watched, the default:
      * stock is still counted, the seller is simply never warned about it.
      *
