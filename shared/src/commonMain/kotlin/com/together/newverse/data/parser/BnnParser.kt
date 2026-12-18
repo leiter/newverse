@@ -28,6 +28,11 @@ private const val TAG = "BnnParser"
  * 21 = Package Description (e.g., "6 KG")
  * 22 = Package Size (numeric, e.g., 6.000)
  * 23 = Unit (KG, ST, BT, SC, etc.)
+ * 16 = Category code: Terra's own four-digit product group, zero-padded here
+ *      because the files pad it inconsistently (`312` and `0312` are one group).
+ *      The same code means the same thing in every assortment — `0312` is root
+ *      vegetables in the produce list and in the Frische list's pre-cut range
+ *      alike. See `doc/reports/terra-category-codes.md`.
  * 33 = VAT code: 1 = reduced (7 %), 2 = standard (19 %)
  * 35 = Recommended retail price — see below, populated outside produce
  * 37 = Purchase price: the wholesaler's net price per unit, comma decimal
@@ -78,6 +83,7 @@ class BnnParser(
         private const val POS_CERTIFICATION = 13
         private const val POS_PACKAGE_SIZE = 22
         private const val POS_UNIT = 23
+        private const val POS_CATEGORY_CODE = 16
         private const val POS_TAX_CODE = 33
         private const val POS_ACQUIRE_PRICE = 37
         private const val POS_BASE_UNIT = 65
@@ -150,6 +156,7 @@ class BnnParser(
                 ProductPricing.sellPrice(acquirePrice, markupFactor, taxRate.rate)
             } else 0.0
 
+            val categoryCode = normalizeCategoryCode(fields.getOrEmpty(POS_CATEGORY_CODE))
             val baseUnit = normalizeBaseUnit(fields.getOrEmpty(POS_BASE_UNIT))
             val basePriceFactor = fields.getOrEmpty(POS_BASE_PRICE_FACTOR)
                 .replace(DECIMAL_SEPARATOR_DE, ".")
@@ -184,6 +191,7 @@ class BnnParser(
                 // types it on the product form, and until they do, a weight-priced
                 // article reports no piece count rather than a wrong one.
                 weightPerPiece = 0.0,
+                categoryCode = categoryCode,
                 baseUnit = baseUnit,
                 basePriceFactor = basePriceFactor,
                 origin = origin,
@@ -212,6 +220,21 @@ class BnnParser(
             Log.e(TAG) { "Error parsing line: ${e.message}" }
             null
         }
+    }
+
+    /**
+     * Terra's four-digit product group, zero-padded.
+     *
+     * The lists pad it inconsistently — the produce list writes both `312` and `0312`
+     * for root vegetables — so a raw code would split one group in two. Anything that
+     * is not a number is dropped: the field is blank on a handful of rows and holds
+     * `0` where no group was assigned, neither of which names a category.
+     */
+    private fun normalizeCategoryCode(raw: String): String {
+        val digits = raw.trim()
+        if (digits.isEmpty() || !digits.all { it.isDigit() }) return ""
+        val padded = digits.padStart(4, '0')
+        return if (padded.toIntOrNull() == 0) "" else padded
     }
 
     /**

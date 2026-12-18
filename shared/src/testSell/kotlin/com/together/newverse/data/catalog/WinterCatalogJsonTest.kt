@@ -289,6 +289,7 @@ class WinterCatalogJsonTest {
                     packageSize = row.packageSize,
                     baseUnit = row.baseUnit,
                     basePriceFactor = row.basePriceFactor,
+                    categoryCode = row.categoryCode,
                     // Nobody is warned about a refill until the seller asks to be.
                     reorderLevel = 0.0,
                     sellerAvailable = true,
@@ -352,7 +353,8 @@ class WinterCatalogJsonTest {
         val price: Double,
         val taxRate: TaxRate,
         val baseUnit: String,
-        val basePriceFactor: Double
+        val basePriceFactor: Double,
+        val categoryCode: String
     )
 
     /** Every priced row of the price list, by article number. */
@@ -384,7 +386,14 @@ class WinterCatalogJsonTest {
                         ?.replace(',', '.')
                         ?.toDoubleOrNull()
                         ?.takeIf { it > 0.0 }
-                        ?: 0.0
+                        ?: 0.0,
+                    // Terra's own product group, zero-padded as BnnParser pads it.
+                    categoryCode = f.getOrNull(16)
+                        ?.trim()
+                        ?.takeIf { it.isNotEmpty() && it.all(Char::isDigit) }
+                        ?.padStart(4, '0')
+                        ?.takeIf { it.toIntOrNull() != 0 }
+                        .orEmpty()
                 )
             }
             .associateBy { it.id }
@@ -497,7 +506,7 @@ class WinterCatalogJsonTest {
         /** What [ArticleNodes] writes per article, as a guard on the row count. */
         const val PUBLIC_FIELDS = 12
 
-        /** 11 until `baseUnit` and `basePriceFactor` joined the private half. */
-        const val PRIVATE_FIELDS = 13
+        /** 11 until `baseUnit`, `basePriceFactor` and `categoryCode` joined it. */
+        const val PRIVATE_FIELDS = 14
     }
 }

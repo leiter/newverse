@@ -18,6 +18,14 @@ data class SellerArticleData(
     val barcode: String = "",           // EAN, empty if unknown
     val packageSize: Double = 0.0,      // Gebinde size in [Article.unit]
     /**
+     * Terra's four-digit product group, zero-padded. Empty for anything not imported.
+     *
+     * Seller-only while the names behind the codes are unconfirmed; it is the honest
+     * taxonomy for the broad range, where guessing a category from the product name
+     * stops working.
+     */
+    val categoryCode: String = "",
+    /**
      * Unit the price list quotes a base price in — `KG`, `LT`, `ST`. Empty = unknown.
      */
     val baseUnit: String = "",

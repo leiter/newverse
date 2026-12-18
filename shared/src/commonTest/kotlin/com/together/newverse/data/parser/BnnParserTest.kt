@@ -58,6 +58,7 @@ class BnnParserTest {
         unit: String = "KG",
         acquirePrice: String = "12,50",
         taxCode: String = "1",
+        categoryCode: String = "0501",
         baseUnit: String = "KG",
         basePriceFactor: String = "1,000"
     ): String {
@@ -79,6 +80,7 @@ class BnnParserTest {
         fields[23] = unit
         fields[33] = taxCode
         fields[37] = acquirePrice
+        fields[16] = categoryCode
         fields[65] = baseUnit
         fields[66] = basePriceFactor
 
@@ -291,6 +293,31 @@ class BnnParserTest {
         val product = parser.parse(createBnnFile(line)).single()
 
         assertEquals(0.0, product.basePriceFactor, 0.001)
+    }
+
+    @Test
+    fun `parse reads Terra's category code from field 16`() {
+        val product = parser.parse(createBnnFile(createBnnLine(categoryCode = "1211"))).single()
+
+        assertEquals("1211", product.categoryCode)
+    }
+
+    @Test
+    fun `parse zero-pads a short category code`() {
+        // The produce list writes both "312" and "0312" for root vegetables; left raw
+        // they would split one group in two.
+        val product = parser.parse(createBnnFile(createBnnLine(categoryCode = "312"))).single()
+
+        assertEquals("0312", product.categoryCode)
+    }
+
+    @Test
+    fun `parse treats an unassigned category code as none`() {
+        for (raw in listOf("", "0", "0000", "   ", "x")) {
+            val product = parser.parse(createBnnFile(createBnnLine(categoryCode = raw))).single()
+
+            assertEquals("", product.categoryCode, "category code from ${'$'}{raw.trim()}")
+        }
     }
 
     @Test

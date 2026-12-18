@@ -669,8 +669,33 @@ The following features are planned but not yet implemented, or are only partiall
   - Consider whether "Nur ausblenden" should be the default action in that case.
 
 ### Medium Priority: BNN Import (Sell App)
+- **Category comes from guessing at the product name**
+  - **Status:** Half done 2026-12-18 — see `doc/reports/terra-category-codes.md`.
+  - **Done:** BNN field 16 is Terra's own four-digit product group, one taxonomy across
+    all three assortments (150 codes over 9,807 rows). `BnnParser` reads and zero-pads
+    it onto `Product.categoryCode` and `SellerArticleData`.
+  - **Open:** the names behind the codes. `tmp/Terra/category-codes.tsv` is a worksheet
+    with Terra's own headings, vote shares and real examples per code; the dominant
+    heading alone is right about 80 % of the time and names the rest after a brand, so
+    it cannot be adopted unattended.
+  - **Blocked on that:** `category` still holds the guessed name, because
+    `CategoryChips` hardcodes `ProductCategory.OBST.displayName` and
+    `GEMUESE.displayName` — writing Terra's finer names into it would empty both chips.
+    Making the chip row data-driven comes first; the Sortiment page already is, via
+    `presentCategories()`. And `ProductCategory`'s 13 produce values need rethinking
+    once the shop is wider than produce.
+- **Allergens and manufacturer names are in the XLSX, not the BNN**
+  - **Status:** Open — found 2026-12-18.
+  - **Issue:** The `.xlsx` edition carries 15 allergen columns (Gluten, Milch, Lactose,
+    Eier, Soja, Erdnüsse, Schalenfrüchte, Sesam, Senf, Sellerie, Lupinen, Fisch,
+    Krebstiere, Weichtiere, Schwefeldioxid) as `J`/`N`/`S`, plus a `Hinweise` column of
+    property codes. The BNN edition has none of it, and the importer reads BNN only.
+    Selling packaged food makes allergens a thing a buyer may reasonably expect to see.
 - **Producer names resolve for only ~10 of 52 supplier codes**
-  - **Status:** Open — found 2026-09-20. **The action is a question to Terra, not a code change.**
+  - **Status:** Open — found 2026-09-20. **Half of it is now answerable:**
+    `info_herstellerkuerzel.xlsx` (in `tmp/Terra/`) holds 627 manufacturer codes with
+    names, which is a superset of what `BnnCodeTables` carries. Still a question to
+    Terra for the produce codes if they are absent from that list too.
   - **Issue:** The gastro catalogue covers Terra's dry and dairy assortment. The produce codes (`SCH`, `RHO`, `AHR`, `BOA`, `ZAN`, and the lower-case regional ones) appear in no file we hold, so those products import with origin and certification but no "Erzeuger:" line.
   - **Tasks:**
     - Ask Terra for the produce supplier list.

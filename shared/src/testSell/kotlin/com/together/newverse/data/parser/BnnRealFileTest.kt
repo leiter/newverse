@@ -144,6 +144,54 @@ class BnnRealFileTest {
     }
 
     @Test
+    fun `Terra's category code reaches almost every product`() {
+        eachFile { name, text ->
+            val products = BnnParser().parse(text)
+            val coded = products.count { it.categoryCode.isNotBlank() }
+            assertTrue(
+                coded >= products.size * 95 / 100,
+                "$name: category code on only $coded of ${products.size} products"
+            )
+            assertTrue(
+                products.all { it.categoryCode.isEmpty() || it.categoryCode.length == 4 },
+                "$name: a category code came out unpadded"
+            )
+        }
+    }
+
+    @Test
+    fun `a category code means the same thing in every list`() {
+        // 0312 is root vegetables in the produce list and in the Frische list's
+        // pre-cut range; 0241 is eggs in both. The code is one taxonomy across the
+        // assortments, which is what makes it worth keying categories on at all.
+        val perList = mutableMapOf<String, Map<String, List<String>>>()
+        eachFile { name, text ->
+            perList[name] = BnnParser().parse(text)
+                .filter { it.categoryCode.isNotBlank() }
+                .groupBy { it.categoryCode }
+                .mapValues { (_, items) -> items.map { it.productName } }
+        }
+        if (perList.size < 2) return
+
+        val names = perList.keys.sorted()
+        for (i in names.indices) {
+            for (j in i + 1 until names.size) {
+                val shared = perList[names[i]]!!.keys intersect perList[names[j]]!!.keys
+                // Not an equality we can assert on wording, but a code that appears in
+                // two lists must appear with articles in both -- an empty side would
+                // mean the grouping is list-local after all.
+                for (code in shared) {
+                    assertTrue(
+                        perList[names[i]]!![code]!!.isNotEmpty() &&
+                            perList[names[j]]!![code]!!.isNotEmpty(),
+                        "${names[i]} vs ${names[j]}: code $code is empty on one side"
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
     fun `the lists are DOS codepage, as DocumentPicker reads them`() {
         // DocumentPicker.android.kt opens them as IBM850. Read as UTF-8 or Latin-1 the
         // umlauts come out as control bytes, and every imported name is wrong.

@@ -26,6 +26,17 @@ data class Product(
     val packageSize: Double = 0.0,          // Package size (e.g., 6.0 for "6 KG")
     val weightPerPiece: Double = 0.0,       // Weight of individual piece (for calculation)
     /**
+     * Terra's four-digit product group from the price list, zero-padded; empty when
+     * unknown.
+     *
+     * Terra's own taxonomy, and a far better one than [category], which is still
+     * guessed from words in the product name. Carried but not yet shown: the names
+     * behind these codes need confirming before buyers see them, and the buy app's
+     * chip row filters on [category] by its literal value. See
+     * `doc/reports/terra-category-codes.md`.
+     */
+    val categoryCode: String = "",
+    /**
      * Unit the base price is quoted in — `KG`, `LT`, `ST` — from the price list.
      * Empty when unknown, which is every article the seller typed by hand.
      */
@@ -100,6 +111,7 @@ fun Product.toSellerArticle(): SellerArticle = SellerArticle(
         quality = quality,
         barcode = barcode.orEmpty(),
         packageSize = packageSize,
+        categoryCode = categoryCode,
         baseUnit = baseUnit,
         basePriceFactor = basePriceFactor
     )

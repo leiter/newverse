@@ -55,6 +55,7 @@ internal object ArticleNodes {
         "quality" to data.quality,
         "barcode" to data.barcode,
         "packageSize" to data.packageSize,
+        "categoryCode" to data.categoryCode,
         "baseUnit" to data.baseUnit,
         "basePriceFactor" to data.basePriceFactor,
         "reorderLevel" to data.reorderLevel,
@@ -155,6 +156,7 @@ internal object ArticleNodes {
         packageSize = value.double("packageSize") ?: 0.0,
         // Empty and 0 for every article saved before the import read fields 65/66,
         // and for every article the seller typed rather than imported.
+        categoryCode = value.string("categoryCode"),
         baseUnit = value.string("baseUnit"),
         basePriceFactor = value.double("basePriceFactor") ?: 0.0,
         // Articles saved before refill watching existed are simply not watched.
