@@ -55,7 +55,8 @@ data class Product(
      * Keyed to net content, so it is not the same as dividing by whatever weight the
      * product name mentions. Seller-only for now: nothing renders a base price yet,
      * and when something does it will be the buy app, which means moving this onto
-     * [Article]. See `doc/guides/price-display-unit.md`.
+     * [Article] — which is where the unmerged `price-per-100g` branch would want it,
+     * and `doc/guides/price-display-unit.md` on that branch is the reasoning.
      */
     val basePriceFactor: Double = 0.0,
 

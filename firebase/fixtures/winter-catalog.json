@@ -11,13 +11,8 @@
     "searchTerms": "kartoffel kartoffeln leyla festkochend salat",
     "detailInfo": "Vorwiegend festkochend - für Salzkartoffeln, Salat und Auflauf. Aus regionalem Anbau, zertifiziert nach EU-Öko-Verordnung.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/122803": {
     "acquirePrice": 1.29,
@@ -47,13 +42,8 @@
     "searchTerms": "kartoffel kartoffeln karelia mehlig püree",
     "detailInfo": "Mehligkochend - für Püree, Suppe und Knödel. Aus regionalem Anbau nach Demeter-Richtlinien.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/122776": {
     "acquirePrice": 1.29,
@@ -83,13 +73,8 @@
     "searchTerms": "zwiebel zwiebeln gelb kochen",
     "detailInfo": "Aus regionalem Anbau nach Demeter-Richtlinien. Erzeuger: Brodowin Ökodorf.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/124229": {
     "acquirePrice": 1.6,
@@ -119,13 +104,8 @@
     "searchTerms": "zwiebel zwiebeln rot salat",
     "detailInfo": "Aus regionalem Anbau nach Bioland-Richtlinien.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/124249": {
     "acquirePrice": 1.88,
@@ -155,13 +135,8 @@
     "searchTerms": "knoblauch knolle",
     "detailInfo": "Getrocknet, je Knolle. Angebaut in Spanien, zertifiziert nach EU-Öko-Verordnung.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/124410": {
     "acquirePrice": 0.37,
@@ -191,13 +166,8 @@
     "searchTerms": "möhre möhren karotte karotten robila",
     "detailInfo": "Aus regionalem Anbau nach Demeter-Richtlinien.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/120631": {
     "acquirePrice": 1.75,
@@ -227,13 +197,8 @@
     "searchTerms": "rote bete beete rande robuschka",
     "detailInfo": "Aus regionalem Anbau nach Bioland-Richtlinien.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/122407": {
     "acquirePrice": 1.54,
@@ -263,13 +228,8 @@
     "searchTerms": "pastinake pastinaken wurzel suppe",
     "detailInfo": "Samenfest - süßlich, für Suppe, Püree und Ofengemüse. Aus regionalem Anbau nach Demeter-Richtlinien.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/120900": {
     "acquirePrice": 2.79,
@@ -299,13 +259,8 @@
     "searchTerms": "sellerie knollensellerie suppe",
     "detailInfo": "Aus regionalem Anbau nach Bioland-Richtlinien.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/122504": {
     "acquirePrice": 2.06,
@@ -335,13 +290,8 @@
     "searchTerms": "rettich weiss scharf brotzeit",
     "detailInfo": "Angebaut in Deutschland nach Bioland-Richtlinien.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/121110": {
     "acquirePrice": 3.22,
@@ -371,13 +321,8 @@
     "searchTerms": "weisskohl weißkohl kohl kraut",
     "detailInfo": "Aus regionalem Anbau nach Bioland-Richtlinien.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/126044": {
     "acquirePrice": 1.89,
@@ -407,13 +352,8 @@
     "searchTerms": "rotkohl kohl blaukraut",
     "detailInfo": "Aus regionalem Anbau, zertifiziert nach EU-Öko-Verordnung.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/125895": {
     "acquirePrice": 2.06,
@@ -443,13 +383,8 @@
     "searchTerms": "grünkohl gruenkohl kohl winter",
     "detailInfo": "Nach dem ersten Frost geerntet. Aus regionalem Anbau nach Bioland-Richtlinien.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/125750": {
     "acquirePrice": 3.75,
@@ -479,13 +414,8 @@
     "searchTerms": "rosenkohl kohl winter",
     "detailInfo": "Angebaut in Deutschland nach Bioland-Richtlinien.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/125804": {
     "acquirePrice": 4.38,
@@ -515,13 +445,8 @@
     "searchTerms": "kohlrabi",
     "detailInfo": "Angebaut in Italien, zertifiziert nach IFOAM-Standard. Erzeuger: BioTropic.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/122235": {
     "acquirePrice": 1.09,
@@ -551,13 +476,8 @@
     "searchTerms": "kürbis kuerbis hokkaido orange suppe",
     "detailInfo": "Schale mitessbar. Aus regionalem Anbau, zertifiziert nach EU-Öko-Verordnung.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/127465": {
     "acquirePrice": 1.45,
@@ -587,13 +507,8 @@
     "searchTerms": "lauch porree",
     "detailInfo": "Aus regionalem Anbau nach Bioland-Richtlinien.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/124505": {
     "acquirePrice": 2.79,
@@ -623,13 +538,8 @@
     "searchTerms": "spinat blattspinat",
     "detailInfo": "Aus regionalem Anbau nach Bioland-Richtlinien.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/125615": {
     "acquirePrice": 4.14,
@@ -659,13 +569,8 @@
     "searchTerms": "radieschen radies bund",
     "detailInfo": "Angebaut in Italien, zertifiziert nach IFOAM-Standard. Erzeuger: BioTropic.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/120950": {
     "acquirePrice": 1.08,
@@ -695,13 +600,8 @@
     "searchTerms": "suppengrün suppengruen suppe bund brühe",
     "detailInfo": "Bund aus Möhre, Lauch, Sellerie und Petersilie. Aus regionalem Anbau nach Bioland-Richtlinien.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/126702": {
     "acquirePrice": 2.03,
@@ -731,13 +631,8 @@
     "searchTerms": "petersilie glatt kraut bund",
     "detailInfo": "Angebaut in Deutschland nach Demeter-Richtlinien.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/126707": {
     "acquirePrice": 1.32,
@@ -767,13 +662,8 @@
     "searchTerms": "zucchini",
     "detailInfo": "Angebaut in Italien, zertifiziert nach IFOAM-Standard. Erzeuger: BioTropic.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/1273821": {
     "acquirePrice": 2.84,
@@ -803,13 +693,8 @@
     "searchTerms": "tomate tomaten strauchtomaten",
     "detailInfo": "Angebaut in Spanien, zertifiziert nach EU-Öko-Verordnung.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/1271758": {
     "acquirePrice": 3.89,
@@ -839,13 +724,8 @@
     "searchTerms": "paprika rot",
     "detailInfo": "Angebaut in Spanien, zertifiziert nach EU-Öko-Verordnung.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/127222": {
     "acquirePrice": 5.44,
@@ -875,13 +755,8 @@
     "searchTerms": "stangenbohnen bohnen grüne bohnen",
     "detailInfo": "Angebaut in Spanien, zertifiziert nach EU-Öko-Verordnung.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/127579": {
     "acquirePrice": 8.48,
@@ -911,13 +786,8 @@
     "searchTerms": "apfel äpfel jonagold tafelapfel",
     "detailInfo": "Saftig-süß, zum Essen. Aus regionalem Anbau nach Bioland-Richtlinien. Erzeuger: Senst Biofrucht.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/1121841": {
     "acquirePrice": 2.12,
@@ -947,13 +817,8 @@
     "searchTerms": "apfel äpfel boskoop backapfel",
     "detailInfo": "Säuerlich, zum Backen und für Mus. Angebaut in Deutschland nach Demeter-Richtlinien.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/112076": {
     "acquirePrice": 2.32,
@@ -983,13 +848,8 @@
     "searchTerms": "birne birnen alexander lucas",
     "detailInfo": "Angebaut in Deutschland nach Demeter-Richtlinien.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/112228": {
     "acquirePrice": 2.56,
@@ -1019,13 +879,8 @@
     "searchTerms": "trauben weintrauben weiss kernlos",
     "detailInfo": "Angebaut in Italien, zertifiziert nach IFOAM-Standard. Erzeuger: BioTropic.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/117099": {
     "acquirePrice": 4.64,
@@ -1055,13 +910,8 @@
     "searchTerms": "zitrone zitronen fino",
     "detailInfo": "Angebaut in Spanien, zertifiziert nach EU-Öko-Verordnung.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/111120": {
     "acquirePrice": 2.42,
@@ -1091,13 +941,8 @@
     "searchTerms": "banane bananen",
     "detailInfo": "Angebaut in der Dominikanischen Republik, zertifiziert nach EU-Öko-Verordnung. Erzeuger: BioTropic.",
     "taxRate": 0.07,
-<<<<<<< HEAD
-    "scarcity": "UNKNOWN"
-=======
     "scarcity": "UNKNOWN",
-    "priceUnitDisplay": "AUTO",
     "allergens": ""
->>>>>>> 82442f71 (Read allergens out of the price list spreadsheet)
   },
   "seller_articles/cPkcZSiF3LMXjWoqW6AqpA9paoO2/116404": {
     "acquirePrice": 1.59,
